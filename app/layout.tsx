@@ -29,6 +29,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: 'cover',
+  interactiveWidget: 'resizes-content',
   themeColor: '#0B0A0E',
 };
 
@@ -68,7 +69,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="font-sans antialiased bg-background text-brand selection:bg-gothic/30 selection:text-brand">
+      <body className="min-h-[100dvh] overflow-x-clip font-sans antialiased bg-background text-brand selection:bg-gothic/30 selection:text-brand">
         {children}
       </body>
     </html>

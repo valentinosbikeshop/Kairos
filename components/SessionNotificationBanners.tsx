@@ -36,27 +36,27 @@ export function SessionNotificationBanners() {
           aria-modal="true"
           aria-labelledby="autosave-title"
           onClick={dismissSessionAutoSavedNotice}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+          className="k-backdrop-enter fixed inset-0 z-50 flex items-center justify-center p-4 pt-[calc(var(--k-safe-top)+1rem)] pb-[calc(var(--k-safe-bottom)+1rem)] bg-black/80"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[390px] rounded-3xl border border-status-advance/45 bg-surface p-5 shadow-2xl space-y-4"
+            className="k-sheet-enter relative w-full max-w-[400px] max-h-[calc(100dvh-var(--k-safe-top)-var(--k-safe-bottom)-2rem)] overflow-y-auto overscroll-contain rounded-3xl border border-status-advance/45 bg-surface p-5 space-y-4"
           >
             <button
               type="button"
               onClick={dismissSessionAutoSavedNotice}
               aria-label="Cerrar aviso de auto-guardado"
-              className="absolute top-4 right-4 rounded-xl p-1.5 text-brand-subtle hover:text-brand hover:bg-elevated active:scale-95 transition-all"
+              className="k-press absolute top-3.5 right-3.5 flex h-9 w-9 items-center justify-center rounded-xl text-brand-subtle hover:text-brand hover:bg-elevated transition-colors duration-200 ease-kairos"
             >
               <X className="h-4 w-4" />
             </button>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 pr-9">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-status-advance/40 bg-status-advance/15 text-status-advance">
                 <CheckCircle2 className="h-6 w-6 stroke-[2.2]" />
               </div>
               <div className="min-w-0 flex-1">
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-status-advance">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-status-advance tabular-nums">
                   <span className="h-1.5 w-1.5 rounded-full bg-status-advance animate-pulse" />
                   Auto-guardado · 2h 15m
                 </span>
@@ -83,7 +83,7 @@ export function SessionNotificationBanners() {
                   dismissSessionAutoSavedNotice();
                   setActiveTab('history');
                 }}
-                className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-stoneborder bg-elevated py-2.5 px-3 text-xs font-semibold text-brand hover:border-gothic/50 active:scale-95 transition-all"
+                className="k-press flex-1 flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-stoneborder bg-elevated px-3 text-xs font-semibold text-brand hover:border-gothic/50 transition-colors duration-200 ease-kairos"
               >
                 Ver en Historial
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -91,7 +91,7 @@ export function SessionNotificationBanners() {
               <button
                 type="button"
                 onClick={dismissSessionAutoSavedNotice}
-                className="flex-1 flex items-center justify-center rounded-xl bg-gothic py-2.5 px-3 text-xs font-bold text-background uppercase tracking-wider shadow-md hover:opacity-95 active:scale-95 transition-all"
+                className="k-press flex-1 flex min-h-[42px] items-center justify-center rounded-xl bg-gothic px-3 text-xs font-bold text-background hover:opacity-95 transition-opacity duration-200 ease-kairos"
               >
                 Entendido
               </button>
@@ -105,27 +105,27 @@ export function SessionNotificationBanners() {
         <aside
           role="alert"
           aria-label="Recordatorio para guardar sesión"
-          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] inset-x-3 z-40 mx-auto max-w-[406px] rounded-2xl border border-gothic/50 bg-surface/95 p-4 shadow-2xl backdrop-blur-xl animate-in slide-in-from-bottom-4 duration-300"
+          className="k-sheet-enter fixed bottom-[calc(var(--k-nav-h)+var(--k-safe-bottom)+0.75rem)] inset-x-3 z-40 mx-auto w-[calc(100%-1.5rem)] max-w-[436px] rounded-2xl border border-gothic/50 bg-surface p-3.5"
         >
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gothic/40 bg-gothic/15 text-gothic">
-              <Clock className="h-5 w-5 stroke-[2.2]" />
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-gothic/40 bg-gothic/15 text-gothic">
+              <Clock className="h-4.5 w-4.5 stroke-[2.2]" />
             </div>
 
-            <div className="flex-1 min-w-0 pr-1">
-              <div className="flex items-center gap-1.5">
-                <span className="rounded-md border border-gothic/40 bg-gothic/15 px-1.5 py-0.5 text-[9.5px] font-mono font-bold uppercase tracking-wider text-gothic">
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="rounded-md border border-gothic/40 bg-gothic/15 px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums text-gothic">
                   1h 45m activo
                 </span>
-                <span className="text-[10px] text-brand-muted">Recordatorio de Sesión</span>
+                <span className="text-[11px] text-brand-muted">Recordatorio de sesión</span>
               </div>
               <h4 className="font-gothic text-sm font-bold text-brand mt-1 tracking-wide">
                 ¿Deseas guardar tu sesión del día?
               </h4>
-              <p className="text-[11.5px] text-brand-muted leading-snug mt-1">
+              <p className="text-[11.5px] text-brand-muted leading-snug mt-0.5">
                 Han pasado 1h 45m desde tu primer ejercicio. Guarda tu sesión para registrar tu volumen y nivel de fatiga.{' '}
                 <span className="text-gothic font-medium">
-                  Se guardará automáticamente a las 2h 15m.
+                  Auto-guardado a las 2h 15m.
                 </span>
               </p>
             </div>
@@ -134,19 +134,19 @@ export function SessionNotificationBanners() {
               type="button"
               onClick={dismissSessionReminderBanner}
               aria-label="Ocultar recordatorio"
-              className="rounded-lg p-1 text-brand-subtle hover:text-brand hover:bg-elevated active:scale-95 transition-all -mr-1 -mt-1"
+              className="k-press flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-brand-subtle hover:text-brand hover:bg-elevated transition-colors duration-200 ease-kairos -mr-1 -mt-1"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="flex items-center gap-2 mt-3 pt-2 border-t border-stoneborder/60">
+          <div className="flex items-center gap-2 mt-2.5 pt-2 border-t border-stoneborder/60">
             <button
               type="button"
               onClick={dismissSessionReminderBanner}
-              className="flex-1 rounded-xl border border-stoneborder bg-background py-2.5 px-3 text-[11px] font-semibold text-brand-muted hover:text-brand active:scale-95 transition-all text-center"
+              className="k-press flex-1 min-h-[42px] rounded-xl border border-stoneborder bg-background px-3 text-xs font-semibold text-brand-muted hover:text-brand transition-colors duration-200 ease-kairos text-center"
             >
-              Continuar Entrenando
+              Continuar
             </button>
             <button
               type="button"
@@ -154,10 +154,10 @@ export function SessionNotificationBanners() {
                 dismissSessionReminderBanner();
                 finishAndAnalyzeWorkout();
               }}
-              className="flex-[1.4] flex items-center justify-center gap-1.5 rounded-xl bg-gothic py-2.5 px-3 text-[11px] font-bold uppercase tracking-wider text-background shadow-md hover:opacity-95 active:scale-95 transition-all text-center"
+              className="k-press flex-[1.35] flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-gothic px-3 text-xs font-bold text-background hover:opacity-95 transition-opacity duration-200 ease-kairos text-center"
             >
               <CheckCircle2 className="h-3.5 w-3.5 stroke-[2.5]" />
-              Guardar Sesión Ahora
+              Guardar sesión
             </button>
           </div>
         </aside>

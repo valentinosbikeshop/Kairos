@@ -48,22 +48,40 @@ export function ExerciseOutOfContextPromptModal({
     }
   }, [analysis]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCancel();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onCancel]);
+
   if (!isOpen || !analysis) return null;
 
   return (
-    <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/70 p-4 backdrop-blur-md animate-fadeIn">
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-mode-strength/45 bg-surface shadow-2xl">
+    <div
+      className="k-backdrop-enter fixed inset-0 z-[95] flex items-center justify-center bg-black/75 px-3 pt-[calc(var(--k-safe-top,0px)+0.75rem)] pb-[calc(var(--k-safe-bottom,0px)+0.75rem)] backdrop-blur-md"
+      onClick={(e) => {
+        e.stopPropagation();
+        onCancel();
+      }}
+    >
+      <div
+        className="k-pop-in w-full max-w-md max-h-[calc(100dvh-var(--k-safe-top,0px)-var(--k-safe-bottom,0px)-1.5rem)] flex flex-col overflow-hidden rounded-2xl border border-mode-strength/45 bg-surface shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
-        <div className="flex items-start justify-between border-b border-stoneborder bg-mode-strength/10 px-5 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-mode-strength/45 bg-mode-strength/15 text-mode-strength">
-              <AlertTriangle className="h-5 w-5" />
+        <div className="shrink-0 flex items-start justify-between border-b border-stoneborder bg-mode-strength/10 px-4 py-3.5">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-mode-strength/45 bg-mode-strength/15 text-mode-strength">
+              <AlertTriangle className="h-4.5 w-4.5" />
             </div>
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-mode-strength">
+            <div className="min-w-0">
+              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-mode-strength">
                 Filtro Contextual KAIROS
               </span>
-              <h3 className="font-gothic text-base font-bold text-brand">
+              <h3 className="font-gothic text-sm font-bold text-brand leading-tight">
                 ¿Palabras fuera del ejercicio?
               </h3>
             </div>
@@ -71,7 +89,7 @@ export function ExerciseOutOfContextPromptModal({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg p-2 text-brand-muted hover:bg-elevated hover:text-brand"
+            className="k-press min-h-[40px] min-w-[40px] shrink-0 flex items-center justify-center rounded-xl text-brand-muted hover:bg-elevated hover:text-brand"
             aria-label="Cerrar"
           >
             <X className="h-4 w-4" />
@@ -79,7 +97,7 @@ export function ExerciseOutOfContextPromptModal({
         </div>
 
         {/* Body */}
-        <div className="space-y-4 p-5">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y space-y-3.5 p-4">
           <p className="text-xs leading-relaxed text-brand-muted">
             Al analizar <span className="font-semibold text-brand">«{analysis.originalInput}»</span>,
             se detectaron {analysis.suspiciousWords.length === 1 ? 'una palabra que parece no pertenecer' : 'palabras que parecen no pertenecer'} al contexto biomecánico habitual:
@@ -134,7 +152,7 @@ export function ExerciseOutOfContextPromptModal({
                   editableCleanName.trim() || analysis.suggestedCleanName || analysis.originalInput
                 )
               }
-              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-status-advance px-4 py-3 text-xs font-bold uppercase tracking-wider text-background shadow-md transition hover:opacity-90"
+              className="k-press flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-status-advance px-4 py-3 text-xs font-bold uppercase tracking-wider text-background shadow-md transition-opacity duration-200 hover:opacity-90"
             >
               <Check className="h-4 w-4" />
               Corregir y usar «{editableCleanName.trim() || analysis.suggestedCleanName}»
@@ -143,7 +161,7 @@ export function ExerciseOutOfContextPromptModal({
             <button
               type="button"
               onClick={() => onConfirmIntentional(analysis.originalInput)}
-              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-stoneborder bg-elevated px-4 py-2.5 text-xs font-semibold text-brand transition hover:border-mode-strength/50"
+              className="k-press flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-stoneborder bg-elevated px-4 py-2.5 text-xs font-semibold text-brand transition-colors duration-200 hover:border-mode-strength/50"
             >
               <Sparkles className="h-3.5 w-3.5 text-mode-strength" />
               Mantener «{analysis.originalInput}» tal cual
@@ -195,6 +213,15 @@ export function ExerciseDeepProfileModal({
     }
   }, [isOpen, exerciseName, profile.primaryMuscles, profile.secondaryMuscles]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const isVerifiedByGemini =
@@ -228,12 +255,21 @@ export function ExerciseDeepProfileModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-3 sm:p-4 backdrop-blur-md animate-fadeIn">
-      <div className="flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-stoneborder bg-surface shadow-2xl">
+    <div
+      className="k-backdrop-enter fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-black/75 px-0 sm:px-4 pt-[calc(var(--k-safe-top,0px)+0.75rem)] sm:pb-[calc(var(--k-safe-bottom,0px)+0.75rem)] backdrop-blur-md"
+      onClick={(e) => {
+        e.stopPropagation();
+        onClose();
+      }}
+    >
+      <div
+        className="k-sheet-enter flex max-h-[calc(100dvh-var(--k-safe-top,0px)-0.75rem)] sm:max-h-[calc(100dvh-var(--k-safe-top,0px)-var(--k-safe-bottom,0px)-1.5rem)] w-full md:max-w-[460px] sm:max-w-xl flex-col overflow-hidden rounded-t-3xl sm:rounded-2xl border-t sm:border border-stoneborder bg-surface shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
-        <div className="flex items-start justify-between border-b border-stoneborder bg-elevated px-5 py-4">
-          <div className="min-w-0 pr-3">
-            <div className="flex flex-wrap items-center gap-2">
+        <div className="shrink-0 flex items-start justify-between border-b border-stoneborder bg-elevated px-4 py-3.5">
+          <div className="min-w-0 pr-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               <span className="inline-flex items-center gap-1 rounded-md border border-gothic/40 bg-gothic/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-gothic">
                 <Brain className="h-3 w-3" />
                 Biomecánica KAIROS
@@ -245,11 +281,11 @@ export function ExerciseDeepProfileModal({
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 rounded-md border border-stoneborder bg-background px-2 py-0.5 text-[10px] font-semibold text-brand-muted">
-                  Clasificación Biomecánica Local
+                  Clasificación Local
                 </span>
               )}
             </div>
-            <h3 className="mt-1.5 truncate font-gothic text-lg font-bold text-brand">
+            <h3 className="mt-1 truncate font-gothic text-base font-bold text-brand">
               {exerciseName}
             </h3>
             <p className="text-[11px] text-brand-muted">
@@ -261,7 +297,7 @@ export function ExerciseDeepProfileModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl border border-stoneborder bg-background text-brand-muted transition hover:text-brand"
+            className="k-press min-h-[40px] min-w-[40px] shrink-0 flex items-center justify-center rounded-xl border border-stoneborder bg-background text-brand-muted transition-colors duration-200 hover:text-brand"
             aria-label="Cerrar ficha biomecánica"
           >
             <X className="h-4 w-4" />
@@ -269,7 +305,7 @@ export function ExerciseDeepProfileModal({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 space-y-4 overflow-y-auto p-5">
+        <div className="min-h-0 flex-1 space-y-3.5 overflow-y-auto overscroll-contain touch-pan-y p-4">
           {isResearching && (
             <div className="flex items-center gap-3 rounded-xl border border-mode-strength/40 bg-mode-strength/10 px-4 py-3 text-xs text-brand">
               <RefreshCw className="h-4 w-4 shrink-0 animate-spin text-mode-strength" />
@@ -530,13 +566,13 @@ export function ExerciseDeepProfileModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between gap-2 border-t border-stoneborder bg-elevated px-5 py-3">
+        <div className="shrink-0 flex items-center justify-between gap-2 border-t border-stoneborder bg-elevated px-4 pt-3 pb-[calc(var(--k-safe-bottom,0px)+0.75rem)] sm:pb-3">
           {onTriggerResearch ? (
             <button
               type="button"
               disabled={isResearching}
               onClick={onTriggerResearch}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-stoneborder bg-surface px-3 py-2 text-[11px] font-semibold text-brand transition hover:border-gothic/60 disabled:opacity-50"
+              className="k-press inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-stoneborder bg-surface px-3 py-2 text-[11px] font-semibold text-brand transition-colors duration-200 hover:border-gothic/60 disabled:opacity-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isResearching ? 'animate-spin' : ''}`} />
               {isResearching ? 'Analizando...' : 'Recalibrar con IA'}
@@ -547,7 +583,7 @@ export function ExerciseDeepProfileModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[40px] rounded-xl bg-gothic px-4 py-2 text-xs font-bold uppercase tracking-wider text-background transition hover:opacity-90"
+            className="k-press min-h-[42px] rounded-xl bg-gothic px-4 py-2 text-xs font-bold uppercase tracking-wider text-background transition-opacity duration-200 hover:opacity-90"
           >
             Entendido
           </button>

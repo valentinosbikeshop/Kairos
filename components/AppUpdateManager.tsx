@@ -222,12 +222,12 @@ export function AppUpdateBanner() {
   if (!updateAvailable) return null;
 
   return (
-    <div className="sticky top-0 z-50 mx-auto w-full max-w-[430px] px-4 ios-header-safe-pt pb-1">
-      <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-gothic/60 bg-surface/95 px-3.5 py-2 shadow-2xl backdrop-blur-xl animate-fade-up">
+    <div className="sticky top-0 z-50 mx-auto w-full md:max-w-[460px] bg-background/95 backdrop-blur-md px-3.5 pt-[calc(var(--k-safe-top)+0.5rem)] pb-2 border-b border-stoneborder/60">
+      <div className="k-pop-in flex items-center justify-between gap-2.5 rounded-2xl border border-gothic/55 bg-surface px-3.5 py-2">
         <div className="flex items-center gap-2 min-w-0">
           <Sparkles className="h-4 w-4 shrink-0 text-gothic" />
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-brand leading-tight">
+            <p className="text-xs font-semibold text-brand leading-tight truncate">
               Nueva versión disponible
             </p>
             <p className="text-[11px] text-brand-muted leading-tight">
@@ -240,7 +240,7 @@ export function AppUpdateBanner() {
           type="button"
           onClick={() => void applyUpdateNow()}
           disabled={updating}
-          className="shrink-0 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-gothic px-3.5 text-[11px] font-bold uppercase tracking-wider text-background active:scale-95 disabled:opacity-60"
+          className="k-press shrink-0 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-gothic px-3.5 text-xs font-bold text-background transition-colors duration-200 ease-kairos disabled:opacity-60"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${updating ? 'animate-spin' : ''}`} />
           <span>{updating ? 'Cargando' : 'Actualizar'}</span>
@@ -290,7 +290,7 @@ export function AppUpdateButton({ compact = false }: { compact?: boolean } = {})
             : 'Buscar actualizaciones de la aplicación'
       }
       title="Actualizar aplicación a la última versión sin eliminar el atajo de pantalla de inicio"
-      className={`relative shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border text-xs font-medium transition-colors active:scale-95 ${
+      className={`k-press relative shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border text-xs font-medium transition-colors duration-200 ease-kairos ${
         compact ? 'h-9 w-9 p-0' : 'min-h-[38px] px-2.5 py-1.5'
       } ${
         updateAvailable

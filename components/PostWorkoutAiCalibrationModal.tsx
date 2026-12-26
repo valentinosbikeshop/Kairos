@@ -77,6 +77,15 @@ export function PostWorkoutAiCalibrationModal({
     setDecisions(buildInitialDecisions(uncalibratedExercises));
   }, [uncalibratedExercises]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCancel();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onCancel]);
+
   if (!isOpen || uncalibratedExercises.length === 0) return null;
 
   const handleApply = () => {
@@ -102,13 +111,19 @@ export function PostWorkoutAiCalibrationModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-md">
-      <div className="relative flex h-[90dvh] max-h-[90dvh] w-full max-w-[430px] flex-col rounded-t-3xl border-t border-x border-stoneborder bg-surface p-5 shadow-2xl text-brand animate-fade-up pb-[env(safe-area-inset-bottom)]">
+    <div
+      className="k-backdrop-enter fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-md pt-[calc(var(--k-safe-top,0px)+0.75rem)]"
+      onClick={onCancel}
+    >
+      <div
+        className="k-sheet-enter relative flex h-[88dvh] max-h-[calc(100dvh-var(--k-safe-top,0px)-0.75rem)] w-full md:max-w-[460px] flex-col rounded-t-3xl border-t border-x border-stoneborder bg-surface px-4 pt-4 pb-[calc(var(--k-safe-bottom,0px)+0.75rem)] shadow-2xl text-brand"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
-        <div className="flex items-start justify-between border-b border-stoneborder pb-3">
-          <div className="space-y-1">
+        <div className="shrink-0 flex items-start justify-between border-b border-stoneborder pb-3">
+          <div className="space-y-1 min-w-0 pr-2">
             <div className="flex items-center gap-1.5 text-gothic">
-              <Sparkles className="h-4 w-4" />
+              <Sparkles className="h-4 w-4 shrink-0" />
               <span className="font-gothic text-xs font-bold tracking-widest uppercase">
                 Calibración de Ejercicios
               </span>
@@ -125,14 +140,14 @@ export function PostWorkoutAiCalibrationModal({
             type="button"
             onClick={onCancel}
             aria-label="Cerrar calibración"
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl border border-stoneborder bg-background text-brand-muted hover:text-brand"
+            className="k-press min-h-[40px] min-w-[40px] shrink-0 flex items-center justify-center rounded-xl border border-stoneborder bg-background text-brand-muted hover:text-brand"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* List of exercises to calibrate */}
-        <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y py-3 space-y-4">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y py-3 space-y-3.5">
           {uncalibratedExercises.map((ex) => {
             const resolved = resolveExerciseIntelligently(ex.name, ex.mode);
             const currentDec = decisions[ex.id];
@@ -207,7 +222,7 @@ export function PostWorkoutAiCalibrationModal({
                             },
                           }))
                         }
-                        className={`min-h-[36px] rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all ${
+                        className={`k-press min-h-[38px] rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors duration-200 ease-kairos ${
                           currentDec?.isLinkedToCanonical
                             ? 'bg-gothic text-background'
                             : 'border border-stoneborder bg-background text-brand-muted hover:text-brand'
@@ -228,7 +243,7 @@ export function PostWorkoutAiCalibrationModal({
                             },
                           }))
                         }
-                        className={`min-h-[36px] rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all ${
+                        className={`k-press min-h-[38px] rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors duration-200 ease-kairos ${
                           !currentDec?.isLinkedToCanonical
                             ? 'bg-brand text-background'
                             : 'border border-stoneborder bg-background text-brand-muted hover:text-brand'
@@ -271,11 +286,11 @@ export function PostWorkoutAiCalibrationModal({
         </div>
 
         {/* Modal Actions */}
-        <div className="pt-3 border-t border-stoneborder space-y-2">
+        <div className="shrink-0 pt-3 border-t border-stoneborder space-y-2">
           <button
             type="button"
             onClick={handleApply}
-            className="min-h-[46px] w-full flex items-center justify-center gap-2 rounded-xl bg-gothic py-3 text-xs font-bold text-background uppercase tracking-wider hover:opacity-95 active:scale-95 transition-all"
+            className="k-press min-h-[46px] w-full flex items-center justify-center gap-2 rounded-xl bg-gothic py-3 text-xs font-bold text-background uppercase tracking-wider transition-opacity duration-200 hover:opacity-95"
           >
             <Check className="h-4 w-4" />
             <span>Confirmar y Ver Reporte de Impacto</span>

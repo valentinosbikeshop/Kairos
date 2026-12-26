@@ -998,7 +998,7 @@ export function RoutineSetupConfigurator({
             <button
               type="button"
               onClick={() => onSaveRoutine(generatedRoutine)}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-brand py-3.5 text-xs font-bold uppercase tracking-widest text-background active:scale-[0.99]"
+              className="k-press min-h-[46px] w-full flex items-center justify-center gap-2 rounded-xl bg-brand py-3 text-xs font-bold uppercase tracking-widest text-background"
             >
               <Check className="h-4 w-4" />
               Activar esta Rutina
@@ -1352,7 +1352,7 @@ export function RoutineSetupConfigurator({
                 {/* Synchronized horizontal swipe container for ALL exercises of this day */}
                 {day.exercises.length > 0 && (
                   <div className="space-y-1.5">
-                    <div className="overflow-x-auto no-scrollbar scroll-smooth touch-auto overscroll-x-contain rounded-xl border border-stoneborder/70 bg-surface/40 p-2 shadow-inner">
+                    <div className="min-w-0 max-w-full overflow-x-auto no-scrollbar scroll-smooth touch-auto overscroll-x-contain rounded-xl border border-stoneborder/70 bg-surface/40 p-2 shadow-inner">
                       <div className="min-w-[520px] space-y-2">
                         {day.exercises.map((ex, idx) => (
                           <div
@@ -1751,7 +1751,7 @@ export function RoutineSetupConfigurator({
       <button
         type="button"
         onClick={handleSaveManual}
-        className="w-full flex items-center justify-center gap-2 rounded-xl bg-brand py-3.5 text-xs font-bold uppercase tracking-widest text-background active:scale-[0.99]"
+        className="k-press min-h-[46px] w-full flex items-center justify-center gap-2 rounded-xl bg-brand py-3 text-xs font-bold uppercase tracking-widest text-background"
       >
         <Check className="h-4 w-4" />
         Guardar Mi Rutina
@@ -1882,15 +1882,15 @@ export function RoutineModalsHost({
   if (isRationaleOpen && routine?.rationale) {
     return createPortal(
       <div
-        className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
+        className="k-backdrop-enter fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 pt-[calc(var(--k-safe-top,0px)+0.75rem)] sm:p-4 sm:pt-[calc(var(--k-safe-top,0px)+1rem)] sm:pb-[calc(var(--k-safe-bottom,0px)+1rem)]"
         onClick={onCloseRationale}
       >
         <div
-          className="w-full max-w-[430px] h-[88dvh] max-h-[88dvh] flex flex-col rounded-t-3xl sm:rounded-3xl border border-stoneborder bg-surface shadow-2xl animate-fade-up pb-[max(1rem,env(safe-area-inset-bottom))]"
+          className="k-sheet-enter w-full md:max-w-[460px] h-[86dvh] max-h-[calc(100dvh-var(--k-safe-top,0px)-0.75rem)] sm:max-h-[calc(100dvh-var(--k-safe-top,0px)-var(--k-safe-bottom,0px)-2rem)] flex flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl border border-stoneborder bg-surface shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex items-start justify-between border-b border-stoneborder p-4">
-            <div>
+          <div className="shrink-0 flex items-start justify-between border-b border-stoneborder px-4 py-3.5">
+            <div className="min-w-0 pr-2">
               <span className="text-[10px] uppercase tracking-widest text-gothic">
                 Fundamento en Lenguaje Sencillo
               </span>
@@ -1902,12 +1902,12 @@ export function RoutineModalsHost({
               type="button"
               onClick={onCloseRationale}
               aria-label="Cerrar fundamento"
-              className="rounded-xl border border-stoneborder bg-background p-2 text-brand-muted hover:text-brand"
+              className="k-press min-h-[40px] min-w-[40px] shrink-0 flex items-center justify-center rounded-xl border border-stoneborder bg-background text-brand-muted hover:text-brand"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y p-4">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y px-4 pt-4 pb-[calc(var(--k-safe-bottom,0px)+1rem)]">
             <RationaleInlineContent rationale={routine.rationale} />
           </div>
         </div>
@@ -1919,22 +1919,22 @@ export function RoutineModalsHost({
   if (isRoutineOpen) {
     return createPortal(
       <div
-        className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
+        className="k-backdrop-enter fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 pt-[calc(var(--k-safe-top,0px)+0.75rem)] sm:p-4 sm:pt-[calc(var(--k-safe-top,0px)+1rem)] sm:pb-[calc(var(--k-safe-bottom,0px)+1rem)]"
         onClick={onCloseRoutine}
       >
         <div
-          className="w-full max-w-[430px] h-[90dvh] max-h-[90dvh] flex flex-col rounded-t-3xl sm:rounded-3xl border border-stoneborder bg-background shadow-2xl animate-fade-up pb-[max(1rem,env(safe-area-inset-bottom))]"
+          className="k-sheet-enter w-full md:max-w-[460px] h-[88dvh] max-h-[calc(100dvh-var(--k-safe-top,0px)-0.75rem)] sm:max-h-[calc(100dvh-var(--k-safe-top,0px)-var(--k-safe-bottom,0px)-2rem)] flex flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl border border-stoneborder bg-background shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex items-center justify-between border-b border-stoneborder p-4">
-            <div className="flex items-center gap-2">
-              <h3 className="font-gothic text-sm font-semibold tracking-wide text-brand">
+          <div className="shrink-0 flex items-center justify-between gap-2 border-b border-stoneborder px-4 py-3">
+            <div className="flex items-center gap-2 min-w-0">
+              <h3 className="font-gothic text-sm font-semibold tracking-wide text-brand truncate">
                 Gestionar Mi Rutina
               </h3>
               <button
                 type="button"
                 onClick={() => setAiCoachOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-gothic/50 bg-gothic/15 px-2.5 py-1 text-[11px] font-semibold text-brand hover:border-gothic active:scale-95 shadow-sm transition-all"
+                className="k-press shrink-0 inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-gothic/50 bg-gothic/15 px-2.5 py-1 text-[11px] font-semibold text-brand hover:border-gothic shadow-sm transition-colors duration-200 ease-kairos"
                 title="Consultar al Asistente IA KAIROS para armar o editar tu rutina"
               >
                 <Sparkles className="h-3.5 w-3.5 text-gothic animate-pulse" />
@@ -1945,12 +1945,12 @@ export function RoutineModalsHost({
               type="button"
               onClick={onCloseRoutine}
               aria-label="Cerrar rutina"
-              className="rounded-xl border border-stoneborder bg-surface p-2 text-brand-muted hover:text-brand"
+              className="k-press min-h-[40px] min-w-[40px] shrink-0 flex items-center justify-center rounded-xl border border-stoneborder bg-surface text-brand-muted hover:text-brand"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y p-4">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y px-4 pt-3.5 pb-[calc(var(--k-safe-bottom,0px)+1rem)]">
             <RoutineSetupConfigurator
               profile={profile}
               existingRoutine={routine}

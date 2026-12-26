@@ -49,14 +49,14 @@ export function SoundSettingsButton() {
           setOpen(true);
         }}
         aria-label="Configurar volumen y tonos"
-        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border border-stoneborder bg-surface px-2 text-[11px] font-medium text-brand-muted hover:border-gothic/50 hover:text-brand active:scale-95 whitespace-nowrap"
+        className="inline-flex h-8 min-w-[32px] shrink-0 items-center justify-center gap-0.5 min-[380px]:gap-1 rounded-xl border border-stoneborder bg-surface px-1.5 min-[380px]:px-2 text-[11px] font-medium text-brand-muted hover:border-gothic/50 hover:text-brand transition-colors whitespace-nowrap k-press"
       >
         {isMuted ? (
           <VolumeX className="h-3.5 w-3.5 text-brand-subtle shrink-0" />
         ) : (
           <Volume2 className="h-3.5 w-3.5 text-gothic shrink-0" />
         )}
-        <span className="tabular-nums">
+        <span className="hidden min-[380px]:inline tabular-nums">
           {isMuted ? 'Mute' : `${safeGain}%`}
         </span>
       </button>
@@ -65,28 +65,28 @@ export function SoundSettingsButton() {
         mounted &&
         createPortal(
           <div
-            className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
+            className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/75 p-0 pt-[var(--k-safe-top)] sm:p-4"
             onClick={() => setOpen(false)}
           >
             <div
-              className="w-full max-w-[430px] max-h-[90dvh] overflow-y-auto overscroll-contain touch-pan-y rounded-t-3xl sm:rounded-3xl border border-stoneborder bg-surface p-5 shadow-2xl animate-fade-up pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-4"
+              className="w-full md:max-w-[460px] max-h-[calc(100dvh-var(--k-safe-top)-1rem)] overflow-y-auto overscroll-contain touch-pan-y rounded-t-3xl sm:rounded-3xl border border-stoneborder bg-surface p-4 sm:p-5 shadow-md k-sheet-enter pb-[calc(var(--k-safe-bottom)+0.75rem)] space-y-4"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between border-b border-stoneborder pb-3">
                 <div>
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-gothic">
-                    Audio no intrusivo
-                  </span>
-                  <h3 className="font-gothic text-base font-semibold text-brand mt-0.5">
+                  <h3 className="font-gothic text-base font-semibold text-brand">
                     Volumen y Tonos del Timer
                   </h3>
+                  <p className="text-xs text-brand-muted mt-0.5">
+                    Audio no intrusivo mezclado con tu música
+                  </p>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Cerrar ajustes de sonido"
-                  className="rounded-xl border border-stoneborder bg-background p-2 text-brand-muted hover:text-brand"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-stoneborder bg-background text-brand-muted hover:text-brand transition-colors k-press"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -186,7 +186,7 @@ export function AudioMixerPanel() {
             type="button"
             onClick={() => setGain(audioSettings.gainPercent - 15)}
             aria-label="Disminuir volumen"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stoneborder bg-surface text-brand-muted hover:text-brand active:scale-95"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stoneborder bg-surface text-brand-muted hover:text-brand transition-colors k-press"
           >
             <Minus className="h-4 w-4" />
           </button>
@@ -206,15 +206,15 @@ export function AudioMixerPanel() {
             type="button"
             onClick={() => setGain(audioSettings.gainPercent + 15)}
             aria-label="Aumentar volumen"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stoneborder bg-surface text-brand-muted hover:text-brand active:scale-95"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stoneborder bg-surface text-brand-muted hover:text-brand transition-colors k-press"
           >
             <Plus className="h-4 w-4" />
           </button>
         </div>
 
         {/* Quick Volume Presets + Preview Button */}
-        <div className="flex items-center justify-between gap-1.5 pt-0.5">
-          <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {[
               { label: 'Silencio', val: 0 },
               { label: '75%', val: 75 },
@@ -225,7 +225,7 @@ export function AudioMixerPanel() {
                 key={preset.val}
                 type="button"
                 onClick={() => setGain(preset.val)}
-                className={`rounded-lg border px-2.5 py-1 text-[11px] tabular-nums transition-colors ${
+                className={`min-h-[34px] rounded-lg border px-2 py-1 text-[11px] tabular-nums transition-colors k-press ${
                   audioSettings.gainPercent === preset.val
                     ? 'border-gothic bg-gothic/20 text-brand font-medium'
                     : 'border-stoneborder bg-surface text-brand-muted hover:text-brand'
@@ -240,7 +240,7 @@ export function AudioMixerPanel() {
             type="button"
             onClick={handlePreviewTone}
             disabled={testingSound}
-            className="rounded-lg border border-gothic/50 bg-gothic/15 px-3 py-1 text-[11px] font-semibold text-brand active:scale-95 disabled:opacity-60"
+            className="min-h-[34px] shrink-0 rounded-lg border border-gothic/50 bg-gothic/15 px-3 py-1 text-[11px] font-semibold text-brand transition-colors disabled:opacity-60 k-press"
           >
             {testingSound ? 'Sonando...' : 'Probar'}
           </button>
@@ -259,7 +259,7 @@ export function AudioMixerPanel() {
                 key={id}
                 type="button"
                 onClick={() => handleProfileSelect(id)}
-                className={`w-full flex items-center justify-between gap-3 rounded-2xl border p-3 text-left transition-colors active:scale-[0.99] ${
+                className={`w-full flex items-center justify-between gap-3 rounded-2xl border p-3 text-left transition-colors k-press ${
                   active
                     ? 'border-gothic/60 bg-elevated'
                     : 'border-stoneborder bg-background/60 hover:border-stoneborder'
@@ -306,8 +306,8 @@ export function AudioMixerPanel() {
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span
-              className={`h-2 w-2 rounded-full ${
-                audioHealth === 'running' ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'
+              className={`h-2 w-2 shrink-0 rounded-full ${
+                audioHealth === 'running' ? 'bg-status-advance' : 'bg-mode-strength motion-safe:animate-pulse'
               }`}
             />
             <span className="text-xs font-medium text-brand">
@@ -320,7 +320,7 @@ export function AudioMixerPanel() {
             <button
               type="button"
               onClick={handlePreviewTone}
-              className="rounded-lg bg-gothic/20 border border-gothic/50 px-2.5 py-1 text-[11px] font-semibold text-brand active:scale-95"
+              className="min-h-[34px] shrink-0 rounded-lg bg-gothic/20 border border-gothic/50 px-2.5 py-1 text-[11px] font-semibold text-brand transition-colors k-press"
             >
               Reactivar
             </button>

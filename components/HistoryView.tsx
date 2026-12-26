@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { TrainingMode, WorkoutSession } from '@/types/kairos';
 import { useKairos } from '@/lib/kairosContext';
 import { summarizeExerciseLastPerformance } from '@/lib/exerciseDatabase';
@@ -315,24 +316,24 @@ export function HistoryView() {
   };
 
   return (
-    <div className="px-5 ios-page-safe-pt pb-36 space-y-5">
+    <div className="px-4 sm:px-5 ios-page-safe-pt pb-[var(--k-content-pb)] space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="font-gothic text-xl font-semibold tracking-wide text-brand">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h1 className="font-gothic text-lg sm:text-xl font-semibold tracking-wide text-brand leading-tight">
             Calendario e Historial
           </h1>
-          <p className="text-xs text-brand-muted">
+          <p className="text-[11px] sm:text-xs text-brand-muted leading-snug mt-0.5">
             {sessions.length === 0
               ? 'Toca cualquier día para registrar un entrenamiento'
-              : `${sessions.length} ${sessions.length === 1 ? 'sesión registrada' : 'sesiones registradas'} · Toca un día para ver o agregar`}
+              : `${sessions.length} ${sessions.length === 1 ? 'sesión' : 'sesiones'} · Toca un día para ver o agregar`}
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => handleLogForgottenWorkoutOnDate(selectedDateYmd || todayYmd)}
-          className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border border-gothic/50 bg-gothic/15 px-3 py-1.5 text-xs font-semibold text-brand hover:border-gothic active:scale-95 transition-all"
+          className="min-h-[38px] inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border border-gothic/50 bg-gothic/15 px-3 py-1.5 text-xs font-semibold text-brand hover:border-gothic transition-colors k-press"
         >
           <PlusCircle className="h-3.5 w-3.5 text-gothic" />
           <span>Registrar día</span>
@@ -340,13 +341,13 @@ export function HistoryView() {
       </div>
 
       {/* ================= VISUAL MONTHLY TRAINING CALENDAR ================= */}
-      <section className="rounded-2xl border border-stoneborder bg-surface p-4 space-y-3.5 kairos-card-alive">
+      <section className="rounded-2xl border border-stoneborder bg-surface p-3 sm:p-4 space-y-3 kairos-card-alive">
         {/* Month Navigation Header */}
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <Calendar className="h-4 w-4 text-gothic shrink-0" />
-            <div>
-              <h2 className="font-gothic text-sm font-semibold text-brand">
+            <div className="min-w-0">
+              <h2 className="font-gothic text-sm font-semibold text-brand truncate">
                 {MONTH_NAMES_ES[calendarMonth.month]} {calendarMonth.year}
               </h2>
               <p className="text-[11px] text-brand-muted tabular-nums">
@@ -356,7 +357,7 @@ export function HistoryView() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 shrink-0">
               <button
                 type="button"
                 aria-label="Mes anterior"
@@ -367,7 +368,7 @@ export function HistoryView() {
                       : { year: prev.year, month: prev.month - 1 }
                   )
                 }
-                className="rounded-lg border border-stoneborder bg-background p-1.5 text-brand-muted hover:text-brand active:scale-95"
+                className="flex h-9 w-9 min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border border-stoneborder bg-background text-brand-muted hover:text-brand transition-colors k-press"
                 title="Mes anterior"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -381,7 +382,7 @@ export function HistoryView() {
                   });
                   setSelectedDateYmd(null);
                 }}
-                className="rounded-lg border border-stoneborder bg-background px-2.5 py-1 text-[11px] font-medium text-brand-muted hover:text-brand active:scale-95"
+                className="min-h-[38px] rounded-xl border border-stoneborder bg-background px-2.5 text-[11px] font-medium text-brand-muted hover:text-brand transition-colors k-press"
               >
                 Hoy
               </button>
@@ -395,7 +396,7 @@ export function HistoryView() {
                       : { year: prev.year, month: prev.month + 1 }
                   )
                 }
-                className="rounded-lg border border-stoneborder bg-background p-1.5 text-brand-muted hover:text-brand active:scale-95"
+                className="flex h-9 w-9 min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border border-stoneborder bg-background text-brand-muted hover:text-brand transition-colors k-press"
                 title="Mes siguiente"
               >
                 <ChevronRight className="h-4 w-4" />
@@ -416,7 +417,7 @@ export function HistoryView() {
         </div>
 
         {/* Calendar Days Grid */}
-        <div className="grid grid-cols-7 gap-1.5">
+        <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
           {calendarGrid.cells.map((cell) => {
             const isSelected = selectedDateYmd === cell.ymd;
             const hasSessions = cell.sessions.length > 0;
@@ -429,13 +430,13 @@ export function HistoryView() {
                 onClick={() =>
                   setSelectedDateYmd((prev) => (prev === cell.ymd ? null : cell.ymd))
                 }
-                className={`relative flex flex-col items-center justify-between rounded-xl border p-1.5 min-h-[52px] transition-all ${
+                className={`relative flex flex-col items-center justify-between rounded-xl border p-1 sm:p-1.5 min-h-[44px] sm:min-h-[50px] transition-colors k-press ${
                   !cell.inCurrentMonth ? 'opacity-35 ' : ''
                 }${
                   cell.isFuture
                     ? 'border-stoneborder/40 bg-background/25 cursor-default opacity-30'
                     : isSelected
-                      ? 'border-gothic bg-gothic/20 ring-2 ring-gothic/40 shadow-[0_0_12px_rgba(222,184,104,0.2)]'
+                      ? 'border-gothic bg-gothic/20 ring-2 ring-gothic/35 shadow-sm'
                       : hasSessions
                         ? 'border-stoneborder bg-elevated/90 hover:border-gothic/60 shadow-sm'
                         : cell.isToday
@@ -491,7 +492,12 @@ export function HistoryView() {
                     </div>
                   </div>
                 ) : (
-                  <span className="text-[9px] text-brand-subtle/40 leading-none mt-2">
+                  <span
+                    aria-hidden={!cell.isToday}
+                    className={`text-[10px] leading-none mt-1.5 ${
+                      cell.isToday ? 'font-semibold text-gothic' : 'text-brand-subtle'
+                    }`}
+                  >
                     {cell.isToday ? 'Hoy' : '·'}
                   </span>
                 )}
@@ -523,11 +529,14 @@ export function HistoryView() {
 
         {/* Selected Date Action Panel (Forgotten Workout / Day Filter) */}
         {selectedDateYmd && (
-          <div className="rounded-xl border border-gothic/45 bg-background/90 p-3 space-y-2.5 animate-fade-up">
+          <div className="rounded-xl border border-gothic/45 bg-background/90 p-3 space-y-2.5 k-pop-in">
             <div className="flex items-center justify-between gap-2">
-              <div>
-                <p className="text-xs font-semibold text-brand">
-                  📅 Día seleccionado: <span className="text-gothic font-mono">{selectedDateYmd}</span>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-brand flex items-center gap-1.5">
+                  <Calendar className="h-3.5 w-3.5 text-gothic shrink-0" />
+                  <span className="truncate">
+                    Día: <span className="text-gothic font-mono">{selectedDateYmd}</span>
+                  </span>
                 </p>
                 <p className="text-[11px] text-brand-muted">
                   {displayedSessions.length === 0
@@ -542,7 +551,7 @@ export function HistoryView() {
               <button
                 type="button"
                 onClick={() => setSelectedDateYmd(null)}
-                className="rounded-lg border border-stoneborder bg-surface px-2 py-1 text-[10px] text-brand-muted hover:text-brand"
+                className="min-h-[34px] shrink-0 rounded-lg border border-stoneborder bg-surface px-2.5 py-1 text-[10px] text-brand-muted hover:text-brand transition-colors k-press"
               >
                 Ver todos
               </button>
@@ -552,13 +561,13 @@ export function HistoryView() {
               <button
                 type="button"
                 onClick={() => handleLogForgottenWorkoutOnDate(selectedDateYmd)}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gothic/20 border border-gothic/60 py-2 px-3 text-xs font-semibold text-brand hover:bg-gothic/30 active:scale-95 transition-all"
+                className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-gothic/20 border border-gothic/60 py-2 px-3 text-xs font-semibold text-brand hover:bg-gothic/30 transition-colors k-press"
               >
-                <PlusCircle className="h-3.5 w-3.5 text-gothic" />
+                <PlusCircle className="h-3.5 w-3.5 text-gothic shrink-0" />
                 <span>
                   {displayedSessions.length === 0
-                    ? `Registrar entrenamiento olvidado (${selectedDateYmd})`
-                    : `Agregar otra sesión en ${selectedDateYmd}`}
+                    ? `Registrar el ${selectedDateYmd}`
+                    : `Agregar sesión (${selectedDateYmd})`}
                 </span>
               </button>
             </div>
@@ -606,7 +615,7 @@ export function HistoryView() {
           <button
             type="button"
             onClick={() => handleLogForgottenWorkoutOnDate(selectedDateYmd || todayYmd)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-gothic/60 bg-gothic/15 px-4 py-2 text-xs font-semibold text-brand hover:bg-gothic/25"
+            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-gothic/60 bg-gothic/15 px-4 py-2 text-xs font-semibold text-brand hover:bg-gothic/25 transition-colors k-press"
           >
             <PlusCircle className="h-3.5 w-3.5 text-gothic" />
             <span>
@@ -642,7 +651,7 @@ export function HistoryView() {
                         {sessionModes.map((m) => (
                           <span
                             key={m}
-                            className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[9px] font-mono font-semibold uppercase ${DISCIPLINE_CALENDAR_META[m].badgeClass}`}
+                            className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold tracking-normal ${DISCIPLINE_CALENDAR_META[m].badgeClass}`}
                           >
                             <span
                               className="h-1.5 w-1.5 rounded-full"
@@ -665,7 +674,7 @@ export function HistoryView() {
                       type="button"
                       aria-label={isExpanded ? 'Contraer detalles de la sesión' : 'Expandir detalles de la sesión'}
                       onClick={() => setExpandedSessionId(isExpanded ? null : session.id)}
-                      className="p-1.5 text-brand-subtle hover:text-brand"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-brand-subtle hover:text-brand transition-colors k-press"
                     >
                       {isExpanded ? (
                         <ChevronUp className="h-4 w-4" />
@@ -680,20 +689,21 @@ export function HistoryView() {
                     <button
                       type="button"
                       onClick={() => repeatSessionAsTemplate(session)}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-stoneborder bg-elevated py-2 px-3 text-xs font-medium text-brand hover:border-gothic/50"
+                      className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-stoneborder bg-elevated py-2 px-2.5 text-xs font-medium text-brand hover:border-gothic/50 transition-colors k-press"
                     >
-                      <Copy className="h-3.5 w-3.5 text-gothic" />
-                      Repetir hoy
+                      <Copy className="h-3.5 w-3.5 text-gothic shrink-0" />
+                      <span className="truncate">Repetir hoy</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setEditingSession(session)}
                       title="Editar fecha, título o duración"
-                      className="inline-flex items-center gap-1 rounded-xl border border-stoneborder bg-background px-3 py-2 text-xs text-brand-muted hover:text-brand"
+                      aria-label="Editar fecha o datos"
+                      className="min-h-[40px] shrink-0 inline-flex items-center gap-1 rounded-xl border border-stoneborder bg-background px-3 py-2 text-xs text-brand-muted hover:text-brand transition-colors k-press"
                     >
                       <Edit3 className="h-3.5 w-3.5" />
-                      <span>Editar fecha/datos</span>
+                      <span>Editar</span>
                     </button>
 
                     {confirmDeleteId === session.id ? (
@@ -703,7 +713,7 @@ export function HistoryView() {
                           deleteSession(session.id);
                           setConfirmDeleteId(null);
                         }}
-                        className="rounded-xl border border-status-regress/50 bg-status-regress/15 px-3 py-2 text-xs font-semibold text-brand"
+                        className="min-h-[40px] shrink-0 rounded-xl border border-status-regress/50 bg-status-regress/15 px-3 py-2 text-xs font-semibold text-brand k-press"
                       >
                         Confirmar
                       </button>
@@ -712,7 +722,7 @@ export function HistoryView() {
                         type="button"
                         aria-label="Eliminar sesión"
                         onClick={() => setConfirmDeleteId(session.id)}
-                        className="rounded-xl border border-stoneborder bg-background px-3 py-2 text-xs text-brand-subtle hover:text-status-regress"
+                        className="flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-xl border border-stoneborder bg-background px-2.5 py-2 text-xs text-brand-subtle hover:text-status-regress transition-colors k-press"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -721,7 +731,7 @@ export function HistoryView() {
                 </div>
 
                 {isExpanded && (
-                  <div className="border-t border-stoneborder bg-background/60 p-4 space-y-3 animate-fade-up">
+                  <div className="border-t border-stoneborder bg-background/60 p-4 space-y-3 k-pop-in">
                     {session.blocks.map((blk) => (
                       <div key={blk.id} className="space-y-1.5">
                         <span className="text-xs font-semibold text-gothic">{blk.title}</span>
@@ -866,6 +876,11 @@ function EditSessionModal({
     Math.max(1, Math.round(session.durationSeconds / 60))
   );
   const [notes, setNotes] = useState(session.notes || '');
+  const [mounted, setMounted] = useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   React.useEffect(() => {
     const orig = document.body.style.overflow;
@@ -880,13 +895,15 @@ function EditSessionModal({
     };
   }, [onClose]);
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
+      className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/75 p-0 pt-[var(--k-safe-top)] sm:p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[430px] max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-stoneborder bg-surface p-5 space-y-4 animate-fade-up pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+        className="w-full md:max-w-[460px] max-h-[calc(100dvh-var(--k-safe-top)-1rem)] overflow-y-auto overscroll-contain rounded-t-3xl sm:rounded-3xl border border-stoneborder bg-surface p-4 sm:p-5 space-y-4 k-sheet-enter pb-[calc(var(--k-safe-bottom)+0.75rem)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
@@ -897,7 +914,7 @@ function EditSessionModal({
             type="button"
             onClick={onClose}
             aria-label="Cerrar editor de sesión"
-            className="rounded-xl border border-stoneborder bg-background p-2 text-brand-muted hover:text-brand"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-stoneborder bg-background text-brand-muted hover:text-brand transition-colors k-press"
           >
             <X className="h-4 w-4" />
           </button>
@@ -980,12 +997,13 @@ function EditSessionModal({
               notes: notes.trim() || undefined,
             });
           }}
-          className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand py-3 text-xs font-bold uppercase tracking-wider text-background"
+          className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand py-3 text-xs font-bold uppercase tracking-wider text-background transition-opacity hover:opacity-90 k-press"
         >
           <Check className="h-4 w-4" />
           Guardar cambios
         </button>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -25,11 +25,35 @@
   --k-status-regress: 244 63 94;
   --k-card-highlight: 255 255 255;
   --k-shadow-rgb: 0 0 0;
+
+  /* Adaptive Viewport Safe-Area & Layout Tokens (0px on non-notch/browser, native env() on iOS PWA) */
+  --k-safe-top: 0px;
+  --k-safe-bottom: 0px;
+  --k-nav-h: 54px;
+  --k-content-pb: calc(var(--k-nav-h) + var(--k-safe-bottom) + 1rem);
+  --k-fab-bottom: calc(var(--k-nav-h) + var(--k-safe-bottom) + 0.625rem);
+  --k-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@supports (padding: env(safe-area-inset-top)) {
+  :root {
+    --k-safe-top: env(safe-area-inset-top, 0px);
+    --k-safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+@layer base {
+  button,
+  [role='button'],
+  a {
+    touch-action: manipulation;
+  }
 }
 
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -43,6 +67,7 @@ html,
 body {
   background-color: rgb(var(--k-bg));
   color: rgb(var(--k-brand));
+  overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   overscroll-behavior-y: contain;
@@ -140,21 +165,126 @@ input[type="range"]::-moz-range-thumb {
   scrollbar-width: none;
 }
 
-/* iOS Safe Area Utilities for iPhone Notch & Dynamic Island */
+/* Adaptive Safe-Area Utilities (0px on non-notch/browser/Android, native env() on iOS PWA) */
 .ios-header-safe-pt {
-  padding-top: calc(env(safe-area-inset-top, 54px) + 0.85rem);
+  padding-top: calc(var(--k-safe-top) + 0.55rem);
 }
 
 .ios-page-safe-pt {
-  padding-top: calc(env(safe-area-inset-top, 54px) + 1.25rem);
+  padding-top: calc(var(--k-safe-top) + 0.75rem);
 }
 
 .ios-bottom-safe-pb {
-  padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 0.5rem);
+  padding-bottom: var(--k-safe-bottom);
 }
 
 .ios-floating-ai-bottom {
-  bottom: calc(env(safe-area-inset-bottom, 20px) + 5.25rem);
+  bottom: var(--k-fab-bottom);
+}
+
+.k-content-pb {
+  padding-bottom: var(--k-content-pb);
+}
+
+/* GPU-Only Motion Choreography (transform & opacity only, zero layout thrash) */
+@keyframes k-view-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes k-sheet-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes k-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes k-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes k-pill-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0.35);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.k-view-enter {
+  animation: k-view-enter 260ms var(--k-ease-out) backwards;
+}
+
+.k-sheet-enter {
+  animation: k-sheet-enter 280ms var(--k-ease-out) backwards;
+}
+
+.k-pop-in {
+  animation: k-pop-in 220ms var(--k-ease-out) backwards;
+}
+
+.k-backdrop-enter {
+  animation: k-fade-in 200ms var(--k-ease-out) backwards;
+}
+
+.k-nav-pill-enter {
+  animation: k-pill-in 220ms var(--k-ease-out) backwards;
+  transform-origin: center;
+}
+
+.k-press {
+  transition: transform 120ms var(--k-ease-out), opacity 120ms ease;
+}
+
+.k-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-view-enter,
+  .k-sheet-enter,
+  .k-pop-in,
+  .k-backdrop-enter,
+  .k-nav-pill-enter {
+    animation: none;
+  }
+
+  .k-press {
+    transition: opacity 120ms ease;
+  }
+
+  .k-press:active:not(:disabled) {
+    transform: none;
+  }
 }
 
 /* Smooth Touch & Kinetic Interactions */

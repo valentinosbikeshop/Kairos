@@ -15,9 +15,9 @@ export function GabiHeaderCompanion({ active }: { active: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none select-none inline-flex shrink-0 items-center justify-center -my-1.5"
+      className="pointer-events-none select-none inline-flex shrink-0 items-center justify-center -my-1"
     >
-      <CloudPuppyMini className="h-[28px] w-[39px] gabi-mascot-bob" />
+      <CloudPuppyMini className="h-[24px] w-[34px] gabi-mascot-bob" />
     </span>
   );
 }
@@ -29,26 +29,26 @@ export function GabiCornerPeek({ active, tab }: { active: boolean; tab?: string 
   let mascot: React.ReactNode;
   switch (tab) {
     case 'timer':
-      mascot = <StarCloudMini className="h-[28px] w-[40px]" />;
+      mascot = <StarCloudMini className="h-[24px] w-[34px]" />;
       break;
     case 'analytics':
-      mascot = <CreamBearMini className="h-[32px] w-[36px]" />;
+      mascot = <CreamBearMini className="h-[26px] w-[30px]" />;
       break;
     case 'history':
-      mascot = <RibbonBunnyMini className="h-[33px] w-[36px]" />;
+      mascot = <RibbonBunnyMini className="h-[27px] w-[30px]" />;
       break;
     case 'workout':
     default:
-      mascot = <CloudPuppyMini className="h-[29px] w-[41px]" />;
+      mascot = <CloudPuppyMini className="h-[25px] w-[35px]" />;
       break;
   }
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none select-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,20px)+3.85rem)] z-[41] mx-auto flex max-w-[430px] justify-start px-2.5 opacity-90"
+      className="pointer-events-none select-none fixed inset-x-0 bottom-[calc(var(--k-nav-h)+var(--k-safe-bottom)-4px)] z-[41] mx-auto flex w-full md:max-w-[460px] justify-start px-2.5 opacity-95"
     >
-      <div className="gabi-mascot-peek drop-shadow-[0_2px_6px_rgba(98,81,91,0.16)]">
+      <div className="gabi-mascot-peek drop-shadow-[0_2px_6px_rgb(var(--gabi-shadow-ink)/0.16)]">
         {mascot}
       </div>
     </div>
@@ -62,7 +62,7 @@ export function GabiNavAccent({ active }: { active: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none select-none absolute -top-1.5 flex items-center gap-0.5"
+      className="k-nav-pill-enter pointer-events-none select-none absolute top-[1px] flex items-center gap-0.5"
     >
       <span className="h-[2.5px] w-4 rounded-full bg-gothic" />
       <svg

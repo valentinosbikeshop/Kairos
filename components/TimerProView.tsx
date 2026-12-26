@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTimerEngine } from '@/components/TimerEngine';
 import { SoundSettingsButton } from '@/components/AudioMixerPanel';
 import { formatMmSs, formatTimerMs, getDailyMotivationalQuote } from '@/lib/formatters';
@@ -8,6 +9,7 @@ import { TimerKind } from '@/types/kairos';
 import { HeartRateMonitorWidget } from '@/components/HeartRateMonitorWidget';
 import {
   AlertTriangle,
+  Bell,
   Check,
   FastForward,
   Flame,
@@ -193,9 +195,9 @@ export function TimerProView() {
         : isoHoldSec * 1000;
 
   return (
-    <div className="px-5 ios-page-safe-pt pb-36 space-y-5">
+    <div className="px-4 sm:px-5 ios-page-safe-pt pb-[var(--k-content-pb)] space-y-3.5">
       {/* Clean Header with Full Sound Settings Modal Trigger */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <h1 className="font-gothic text-xl font-semibold tracking-wide text-brand">
           Temporizador
         </h1>
@@ -208,20 +210,20 @@ export function TimerProView() {
         <button
           type="button"
           onClick={() => void requestNotificationPermission()}
-          className="w-full flex items-center justify-between rounded-2xl border border-gothic/40 bg-gothic/10 px-3.5 py-2.5 text-xs text-brand hover:bg-gothic/15 transition-colors animate-fade-up"
+          className="w-full flex items-center justify-between gap-2 rounded-2xl border border-gothic/40 bg-gothic/10 px-3 py-2 text-xs text-brand hover:bg-gothic/15 transition-colors k-pop-in k-press"
         >
-          <div className="flex items-center gap-2.5 text-left">
-            <span className="text-base">🔔</span>
-            <div>
-              <p className="font-semibold text-gothic text-[11px]">
+          <div className="flex items-center gap-2 text-left min-w-0">
+            <Bell className="h-4 w-4 text-gothic shrink-0" />
+            <div className="min-w-0">
+              <p className="font-semibold text-gothic text-[11px] truncate">
                 Activar avisos en Pantalla de Bloqueo
               </p>
-              <p className="text-[10px] text-brand-muted">
-                Controla el timer y recibe avisos sonoros urgentes al bloquear la pantalla
+              <p className="text-[10px] text-brand-muted leading-tight">
+                Recibe avisos sonoros urgentes al bloquear
               </p>
             </div>
           </div>
-          <span className="rounded-lg bg-gothic px-2.5 py-1 text-[10px] font-bold text-background uppercase tracking-wider shrink-0">
+          <span className="rounded-lg bg-gothic px-2.5 py-1 text-[10px] font-semibold text-background shrink-0">
             Activar
           </span>
         </button>
@@ -240,29 +242,34 @@ export function TimerProView() {
             key={id}
             type="button"
             onClick={() => setLabTab(id)}
-            className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-medium transition-colors ${
+            className={`min-h-[40px] flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-medium transition-colors k-press ${
               labTab === id
-                ? 'bg-elevated text-brand border border-stoneborder'
+                ? 'bg-elevated text-brand border border-stoneborder shadow-sm'
                 : 'text-brand-muted hover:text-brand'
             }`}
           >
-            <Icon className="h-3.5 w-3.5" />
-            {label}
+            <Icon className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{label}</span>
           </button>
         ))}
       </div>
 
-      {/* Serene Circular Clock */}
-      <div className="rounded-3xl border border-stoneborder bg-surface p-5 flex flex-col items-center space-y-5">
+      {/* Serene Circular Clock — Sized to fit inside ONE viewport on SE & iPhone 17 */}
+      <div className="rounded-3xl border border-stoneborder bg-surface p-3.5 sm:p-4 flex flex-col items-center space-y-2.5 kairos-card-alive">
         <div className="relative flex items-center justify-center">
-          <svg className="h-56 w-56 -rotate-90 transform" viewBox="0 0 250 250">
+          <svg
+            aria-hidden="true"
+            focusable="false"
+            className="h-44 w-44 sm:h-48 sm:w-48 -rotate-90 transform"
+            viewBox="0 0 250 250"
+          >
             <circle
               cx="125"
               cy="125"
               r={ringRadius}
               fill="none"
               stroke="rgb(var(--k-elevated))"
-              strokeWidth="5"
+              strokeWidth="5.5"
             />
             <circle
               cx="125"
@@ -270,7 +277,7 @@ export function TimerProView() {
               r={ringRadius}
               fill="none"
               stroke={ringStrokeHex}
-              strokeWidth="5"
+              strokeWidth="5.5"
               strokeLinecap="round"
               strokeDasharray={ringCircumference}
               strokeDashoffset={strokeDashoffset}
@@ -279,11 +286,11 @@ export function TimerProView() {
           </svg>
 
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
-            <span className="font-gothic text-[11px] uppercase tracking-[0.18em] text-gothic">
+            <span className="font-gothic text-xs font-medium tracking-normal text-gothic">
               {statusHeadline}
             </span>
 
-            <div className="mt-1.5 font-mono text-4xl font-semibold tabular-nums tracking-tight text-brand">
+            <div className="mt-1 font-mono text-[32px] sm:text-4xl font-semibold tabular-nums tracking-tight text-brand">
               {snapshot.isActive
                 ? snapshot.phase === 'finished'
                   ? '00:00.0'
@@ -292,7 +299,7 @@ export function TimerProView() {
             </div>
 
             {snapshot.isActive && snapshot.kind === 'intervals' && (
-              <span className="mt-2 text-xs text-brand-muted tabular-nums">
+              <span className="mt-1 text-xs text-brand-muted tabular-nums">
                 Ronda {snapshot.currentRound} de {snapshot.totalRounds}
               </span>
             )}
@@ -305,7 +312,7 @@ export function TimerProView() {
             type="button"
             onClick={() => adjustCurrentPhaseSeconds(-15)}
             disabled={!snapshot.isActive}
-            className="rounded-xl border border-stoneborder bg-background py-3 text-xs font-medium tabular-nums text-brand-muted disabled:opacity-35 active:scale-95"
+            className="min-h-[44px] rounded-xl border border-stoneborder bg-background py-2.5 text-xs font-medium tabular-nums text-brand-muted hover:text-brand disabled:opacity-45 transition-colors k-press"
           >
             -15s
           </button>
@@ -313,7 +320,7 @@ export function TimerProView() {
           <button
             type="button"
             onClick={handlePrimaryPlay}
-            className="col-span-2 flex items-center justify-center gap-2 rounded-xl bg-brand py-3 text-xs font-bold uppercase tracking-widest text-background active:scale-[0.98]"
+            className="min-h-[44px] col-span-2 flex items-center justify-center gap-2 rounded-xl bg-brand py-2.5 text-xs font-bold uppercase tracking-widest text-background transition-opacity hover:opacity-90 k-press"
           >
             {snapshot.isActive && snapshot.isRunning ? (
               <>
@@ -332,19 +339,19 @@ export function TimerProView() {
             type="button"
             onClick={() => adjustCurrentPhaseSeconds(15)}
             disabled={!snapshot.isActive}
-            className="rounded-xl border border-stoneborder bg-background py-3 text-xs font-medium tabular-nums text-brand-muted disabled:opacity-35 active:scale-95"
+            className="min-h-[44px] rounded-xl border border-stoneborder bg-background py-2.5 text-xs font-medium tabular-nums text-brand-muted hover:text-brand disabled:opacity-45 transition-colors k-press"
           >
             +15s
           </button>
         </div>
 
         {snapshot.isActive && (
-          <div className="w-full space-y-2">
+          <div className="w-full space-y-2 k-pop-in">
             <div className="w-full grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={resetTimer}
-                className="flex items-center justify-center gap-1 rounded-xl border border-stoneborder bg-background py-2.5 text-xs text-brand-muted active:scale-95"
+                className="min-h-[40px] flex items-center justify-center gap-1 rounded-xl border border-stoneborder bg-background py-2 text-xs text-brand-muted hover:text-brand transition-colors k-press"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reiniciar
@@ -352,7 +359,7 @@ export function TimerProView() {
               <button
                 type="button"
                 onClick={skipCurrentPhase}
-                className="flex items-center justify-center gap-1 rounded-xl border border-stoneborder bg-elevated py-2.5 text-xs text-brand active:scale-95"
+                className="min-h-[40px] flex items-center justify-center gap-1 rounded-xl border border-stoneborder bg-elevated py-2 text-xs text-brand transition-colors k-press"
               >
                 <FastForward className="h-3.5 w-3.5" />
                 Saltar
@@ -360,7 +367,7 @@ export function TimerProView() {
               <button
                 type="button"
                 onClick={stopTimer}
-                className="flex items-center justify-center gap-1 rounded-xl border border-stoneborder bg-background py-2.5 text-xs text-brand-muted hover:text-brand active:scale-95"
+                className="min-h-[40px] flex items-center justify-center gap-1 rounded-xl border border-stoneborder bg-background py-2 text-xs text-brand-muted hover:text-brand transition-colors k-press"
               >
                 <Square className="h-3 w-3 fill-current text-gothic" />
                 Guardar
@@ -369,9 +376,9 @@ export function TimerProView() {
 
             {/* Cancel Running Interval with Double Confirmation */}
             {snapshot.kind === 'intervals' && (
-              <div className="pt-1">
+              <div className="pt-0.5">
                 {confirmCancelInterval ? (
-                  <div className="rounded-xl border border-status-regress/50 bg-status-regress/15 p-3 space-y-2 animate-fade-up">
+                  <div className="rounded-xl border border-status-regress/50 bg-status-regress/15 p-3 space-y-2 k-pop-in">
                     <div className="flex items-center gap-2 text-status-regress">
                       <AlertTriangle className="h-4 w-4 shrink-0" />
                       <span className="text-xs font-semibold text-brand">
@@ -385,7 +392,7 @@ export function TimerProView() {
                       <button
                         type="button"
                         onClick={() => setConfirmCancelInterval(false)}
-                        className="rounded-lg border border-stoneborder bg-background py-1.5 text-xs font-medium text-brand-muted hover:text-brand"
+                        className="min-h-[38px] rounded-lg border border-stoneborder bg-background py-1.5 text-xs font-medium text-brand-muted hover:text-brand transition-colors k-press"
                       >
                         Continuar intervalo
                       </button>
@@ -395,7 +402,7 @@ export function TimerProView() {
                           cancelTimer();
                           setConfirmCancelInterval(false);
                         }}
-                        className="rounded-lg bg-status-regress py-1.5 text-xs font-bold text-white shadow active:scale-95"
+                        className="min-h-[38px] rounded-lg bg-gothic-crimson py-1.5 text-xs font-bold text-white shadow k-press"
                       >
                         Sí, cancelar ahora
                       </button>
@@ -405,7 +412,7 @@ export function TimerProView() {
                   <button
                     type="button"
                     onClick={() => setConfirmCancelInterval(true)}
-                    className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-status-regress/35 bg-status-regress/10 py-2.5 text-xs font-medium text-brand hover:border-status-regress/60 hover:bg-status-regress/15 active:scale-98 transition-colors"
+                    className="w-full min-h-[40px] flex items-center justify-center gap-1.5 rounded-xl border border-status-regress/35 bg-status-regress/10 py-2 text-xs font-medium text-brand hover:border-status-regress/60 hover:bg-status-regress/15 transition-colors k-press"
                   >
                     <XCircle className="h-4 w-4 text-status-regress" />
                     <span>Cancelar intervalo en curso</span>
@@ -415,9 +422,9 @@ export function TimerProView() {
             )}
             {/* Cancel Running Isometric with Double Confirmation */}
             {snapshot.kind === 'isometric' && (
-              <div className="pt-1">
+              <div className="pt-0.5">
                 {confirmCancelIsometric ? (
-                  <div className="rounded-xl border border-status-regress/50 bg-status-regress/15 p-3 space-y-2 animate-fade-up">
+                  <div className="rounded-xl border border-status-regress/50 bg-status-regress/15 p-3 space-y-2 k-pop-in">
                     <div className="flex items-center gap-2 text-status-regress">
                       <AlertTriangle className="h-4 w-4 shrink-0" />
                       <span className="text-xs font-semibold text-brand">
@@ -431,7 +438,7 @@ export function TimerProView() {
                       <button
                         type="button"
                         onClick={() => setConfirmCancelIsometric(false)}
-                        className="rounded-lg border border-stoneborder bg-background py-1.5 text-xs font-medium text-brand-muted hover:text-brand"
+                        className="min-h-[38px] rounded-lg border border-stoneborder bg-background py-1.5 text-xs font-medium text-brand-muted hover:text-brand transition-colors k-press"
                       >
                         Continuar isometría
                       </button>
@@ -441,7 +448,7 @@ export function TimerProView() {
                           cancelTimer();
                           setConfirmCancelIsometric(false);
                         }}
-                        className="rounded-lg bg-status-regress py-1.5 text-xs font-bold text-white shadow active:scale-95"
+                        className="min-h-[38px] rounded-lg bg-gothic-crimson py-1.5 text-xs font-bold text-white shadow k-press"
                       >
                         Sí, cancelar ahora
                       </button>
@@ -451,7 +458,7 @@ export function TimerProView() {
                   <button
                     type="button"
                     onClick={() => setConfirmCancelIsometric(true)}
-                    className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-status-regress/35 bg-status-regress/10 py-2.5 text-xs font-medium text-brand hover:border-status-regress/60 hover:bg-status-regress/15 active:scale-98 transition-colors"
+                    className="w-full min-h-[40px] flex items-center justify-center gap-1.5 rounded-xl border border-status-regress/35 bg-status-regress/10 py-2 text-xs font-medium text-brand hover:border-status-regress/60 hover:bg-status-regress/15 transition-colors k-press"
                   >
                     <XCircle className="h-4 w-4 text-status-regress" />
                     <span>Cancelar isometría en curso</span>
@@ -465,7 +472,7 @@ export function TimerProView() {
 
       {/* Simple Mode Presets */}
       {labTab === 'rest' && (
-        <div className="rounded-2xl border border-stoneborder bg-surface p-4 space-y-3">
+        <div className="rounded-2xl border border-stoneborder bg-surface p-3.5 space-y-2.5 k-view-enter">
           <div className="grid grid-cols-3 gap-2">
             {[
               { label: '60s', sec: 60 },
@@ -482,26 +489,26 @@ export function TimerProView() {
                   setCustomRestSec(p.sec);
                   startRestTimer(p.sec, `Descanso ${p.label}`);
                 }}
-                className="rounded-xl border border-stoneborder bg-background py-2.5 text-xs font-medium tabular-nums text-brand hover:border-gothic/60 active:scale-95"
+                className="min-h-[40px] rounded-xl border border-stoneborder bg-background py-2 text-xs font-medium tabular-nums text-brand hover:border-gothic/60 transition-colors k-press"
               >
                 {p.label}
               </button>
             ))}
           </div>
 
-          <div className="flex items-center gap-2 pt-1">
+          <div className="flex items-center gap-2 pt-0.5">
             <input
               type="number"
               inputMode="numeric"
               aria-label="Segundos personalizados"
               value={customRestSec || ''}
               onChange={(e) => setCustomRestSec(Math.max(5, parseInt(e.target.value, 10) || 0))}
-              className="flex-1 rounded-xl border border-stoneborder bg-background px-3 py-2 text-[16px] tabular-nums text-brand focus:border-gothic focus:outline-none"
+              className="min-h-[42px] flex-1 min-w-0 rounded-xl border border-stoneborder bg-background px-3 py-2 text-[16px] tabular-nums text-brand focus:border-gothic focus:outline-none"
             />
             <button
               type="button"
               onClick={() => startRestTimer(customRestSec, `Descanso ${customRestSec}s`)}
-              className="rounded-xl border border-gothic/50 bg-gothic/15 px-4 py-2.5 text-xs font-semibold text-brand active:scale-95"
+              className="min-h-[42px] shrink-0 rounded-xl border border-gothic/50 bg-gothic/15 px-4 py-2 text-xs font-semibold text-brand transition-colors k-press"
             >
               Iniciar {formatMmSs(customRestSec)}
             </button>
@@ -510,7 +517,7 @@ export function TimerProView() {
       )}
 
       {labTab === 'intervals' && (
-        <div className="rounded-2xl border border-stoneborder bg-surface p-4 space-y-3">
+        <div className="rounded-2xl border border-stoneborder bg-surface p-3.5 space-y-2.5 k-view-enter">
           <div className="grid grid-cols-2 gap-2">
             {intervalPresets.map((pr) => (
               <div key={pr.id} className="relative group">
@@ -529,7 +536,7 @@ export function TimerProView() {
                       label: pr.name,
                     });
                   }}
-                  className="w-full rounded-xl border border-stoneborder bg-background p-2.5 text-left hover:border-gothic/60 active:scale-95 transition-colors pr-7"
+                  className="w-full min-h-[50px] rounded-xl border border-stoneborder bg-background p-2.5 text-left hover:border-gothic/60 transition-colors pr-9 k-press"
                 >
                   <div className="text-xs font-semibold text-brand truncate">{pr.name}</div>
                   <div className="text-[11px] text-brand-muted tabular-nums">
@@ -544,17 +551,17 @@ export function TimerProView() {
                   }}
                   title="Editar y guardar como predeterminado"
                   aria-label={`Editar preset ${pr.name}`}
-                  className="absolute top-1.5 right-1.5 p-1 rounded-lg text-brand-subtle hover:text-brand hover:bg-surface border border-transparent hover:border-stoneborder transition-colors active:scale-95"
+                  className="absolute top-1/2 -translate-y-1/2 right-1 flex h-9 w-9 items-center justify-center rounded-lg text-brand-subtle hover:text-brand hover:bg-surface border border-transparent hover:border-stoneborder transition-colors k-press"
                 >
-                  <Sliders className="h-3 w-3" />
+                  <Sliders className="h-3.5 w-3.5" />
                 </button>
               </div>
             ))}
           </div>
 
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
             <div>
-              <label className="block text-[11px] text-brand-muted mb-1 text-center">Prep (s)</label>
+              <label className="block text-[10px] sm:text-[11px] text-brand-muted mb-1 text-center">Prep (s)</label>
               <input
                 type="number"
                 inputMode="numeric"
@@ -565,11 +572,11 @@ export function TimerProView() {
                   const val = e.target.value.trim();
                   setPrepSec(val === '' ? 0 : Math.max(0, Math.min(120, parseInt(val, 10) || 0)));
                 }}
-                className="w-full rounded-xl border border-stoneborder bg-background px-1 py-2 text-center text-[16px] tabular-nums text-brand focus:border-gothic focus:outline-none"
+                className="w-full min-h-[40px] rounded-xl border border-stoneborder bg-background px-1 py-1.5 text-center text-[16px] tabular-nums text-brand focus:border-gothic focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-[11px] text-brand-muted mb-1 text-center">Trabajo (s)</label>
+              <label className="block text-[10px] sm:text-[11px] text-brand-muted mb-1 text-center">Trabajo (s)</label>
               <input
                 type="number"
                 inputMode="numeric"
@@ -583,11 +590,11 @@ export function TimerProView() {
                 onBlur={() => {
                   if (!workSec || workSec < 3) setWorkSec(45);
                 }}
-                className="w-full rounded-xl border border-stoneborder bg-background px-1 py-2 text-center text-[16px] tabular-nums text-brand focus:border-gothic focus:outline-none"
+                className="w-full min-h-[40px] rounded-xl border border-stoneborder bg-background px-1 py-1.5 text-center text-[16px] tabular-nums text-brand focus:border-gothic focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-[11px] text-brand-muted mb-1 text-center">Descanso (s)</label>
+              <label className="block text-[10px] sm:text-[11px] text-brand-muted mb-1 text-center">Descanso (s)</label>
               <input
                 type="number"
                 inputMode="numeric"
@@ -598,11 +605,11 @@ export function TimerProView() {
                   const val = e.target.value.trim();
                   setIntervalRestSec(val === '' ? 0 : Math.max(0, Math.min(600, parseInt(val, 10) || 0)));
                 }}
-                className="w-full rounded-xl border border-stoneborder bg-background px-1 py-2 text-center text-[16px] tabular-nums text-brand focus:border-gothic focus:outline-none"
+                className="w-full min-h-[40px] rounded-xl border border-stoneborder bg-background px-1 py-1.5 text-center text-[16px] tabular-nums text-brand focus:border-gothic focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-[11px] text-brand-muted mb-1 text-center">Rondas</label>
+              <label className="block text-[10px] sm:text-[11px] text-brand-muted mb-1 text-center">Rondas</label>
               <input
                 type="number"
                 inputMode="numeric"
@@ -616,20 +623,20 @@ export function TimerProView() {
                 onBlur={() => {
                   if (!rounds || rounds < 1) setRounds(8);
                 }}
-                className="w-full rounded-xl border border-stoneborder bg-background px-1 py-2 text-center text-[16px] tabular-nums text-brand focus:border-gothic focus:outline-none"
+                className="w-full min-h-[40px] rounded-xl border border-stoneborder bg-background px-1 py-1.5 text-center text-[16px] tabular-nums text-brand focus:border-gothic focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-[11px] pt-0.5 text-brand-muted">
-            <span>Preparación rápida:</span>
+          <div className="flex flex-wrap items-center justify-start gap-2 text-[11px] pt-0.5 text-brand-muted">
+            <span className="shrink-0">Prep:</span>
             <div className="flex items-center gap-1.5">
               {[0, 3, 5, 10, 15].map((s) => (
                 <button
                   key={s}
                   type="button"
                   onClick={() => setPrepSec(s)}
-                  className={`rounded-lg border px-2 py-0.5 tabular-nums transition-colors ${
+                  className={`min-h-[36px] min-w-[36px] rounded-lg border px-2 py-1 tabular-nums transition-colors k-press ${
                     prepSec === s
                       ? 'border-gothic/60 bg-gothic/20 text-brand font-medium'
                       : 'border-stoneborder bg-background text-brand-muted hover:text-brand'
@@ -644,7 +651,7 @@ export function TimerProView() {
       )}
 
       {labTab === 'isometric' && (
-        <div className="rounded-2xl border border-stoneborder bg-surface p-4 space-y-3">
+        <div className="rounded-2xl border border-stoneborder bg-surface p-3.5 space-y-2.5 k-view-enter">
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] text-brand-muted mb-1">Preparación (s)</label>
@@ -653,7 +660,7 @@ export function TimerProView() {
                 inputMode="numeric"
                 value={isoPrepSec}
                 onChange={(e) => setIsoPrepSec(Math.max(0, parseInt(e.target.value, 10) || 0))}
-                className="w-full rounded-xl border border-stoneborder bg-background px-3 py-2 text-center text-[16px] tabular-nums text-brand"
+                className="w-full min-h-[40px] rounded-xl border border-stoneborder bg-background px-3 py-1.5 text-center text-[16px] tabular-nums text-brand focus:border-gothic focus:outline-none"
               />
             </div>
             <div>
@@ -663,7 +670,7 @@ export function TimerProView() {
                 inputMode="numeric"
                 value={isoHoldSec}
                 onChange={(e) => setIsoHoldSec(Math.max(3, parseInt(e.target.value, 10) || 3))}
-                className="w-full rounded-xl border border-stoneborder bg-background px-3 py-2 text-center text-[16px] tabular-nums text-brand"
+                className="w-full min-h-[40px] rounded-xl border border-stoneborder bg-background px-3 py-1.5 text-center text-[16px] tabular-nums text-brand focus:border-gothic focus:outline-none"
               />
             </div>
           </div>
@@ -681,7 +688,7 @@ export function TimerProView() {
                     label: `Isometría ${sec}s`,
                   });
                 }}
-                className="rounded-xl border border-stoneborder bg-background py-2 text-xs tabular-nums text-brand hover:border-gothic/60 active:scale-95"
+                className="min-h-[38px] rounded-xl border border-stoneborder bg-background py-1.5 text-xs tabular-nums text-brand hover:border-gothic/60 transition-colors k-press"
               >
                 {sec}s
               </button>
@@ -694,13 +701,13 @@ export function TimerProView() {
       <HeartRateMonitorWidget />
 
       {/* ================= FRASE MOTIVADORA DEL DÍA ================= */}
-      <div className="rounded-2xl border border-stoneborder bg-surface px-5 py-5 text-center space-y-2.5">
-        <div className="flex items-center justify-center gap-2 text-[10px] uppercase tracking-[0.25em] text-gothic">
+      <div className="rounded-2xl border border-stoneborder bg-surface px-4 py-3.5 text-center space-y-1.5">
+        <div className="flex items-center justify-center gap-2 text-xs font-medium tracking-normal text-gothic">
           <span>❖</span>
           <span className="font-gothic">Frase del Día</span>
           <span>❖</span>
         </div>
-        <p className="font-gothic text-sm text-brand leading-relaxed">
+        <p className="font-gothic text-xs sm:text-sm text-brand leading-relaxed">
           {dailyQuote.text}
         </p>
       </div>
@@ -730,6 +737,11 @@ function EditIntervalPresetModal({
   const [work, setWork] = useState(preset.work);
   const [rest, setRest] = useState(preset.rest);
   const [rnd, setRnd] = useState(preset.rnd);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const orig = document.body.style.overflow;
@@ -744,13 +756,15 @@ function EditIntervalPresetModal({
     };
   }, [onClose]);
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
+      className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/75 p-0 pt-[var(--k-safe-top)] sm:p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[430px] max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-stoneborder bg-surface p-5 space-y-4 animate-fade-up pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+        className="w-full md:max-w-[460px] max-h-[calc(100dvh-var(--k-safe-top)-1rem)] overflow-y-auto overscroll-contain rounded-t-3xl sm:rounded-3xl border border-stoneborder bg-surface p-4 sm:p-5 space-y-4 k-sheet-enter pb-[calc(var(--k-safe-bottom)+0.75rem)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
@@ -764,7 +778,7 @@ function EditIntervalPresetModal({
             type="button"
             onClick={onClose}
             aria-label="Cerrar editor de bloque"
-            className="rounded-xl border border-stoneborder bg-background p-2 text-brand-muted hover:text-brand"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-stoneborder bg-background text-brand-muted hover:text-brand transition-colors k-press"
           >
             <X className="h-4 w-4" />
           </button>
@@ -845,12 +859,13 @@ function EditIntervalPresetModal({
               rnd,
             })
           }
-          className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand py-3 text-xs font-bold uppercase tracking-wider text-background active:scale-[0.99]"
+          className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand py-3 text-xs font-bold uppercase tracking-wider text-background transition-opacity hover:opacity-90 k-press"
         >
           <Check className="h-4 w-4" />
           Guardar como Predeterminado
         </button>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

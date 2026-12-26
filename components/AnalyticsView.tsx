@@ -212,31 +212,33 @@ export function AnalyticsView() {
   };
 
   return (
-    <div className="px-5 ios-page-safe-pt pb-36 space-y-6">
+    <div className="px-4 sm:px-5 ios-page-safe-pt pb-[var(--k-content-pb)] space-y-4">
       {/* Calm Gothic Title + Direct Update Button */}
       <div className="flex items-start justify-between gap-2">
-        <div className="space-y-1">
+        <div className="space-y-0.5 min-w-0">
           <h1 className="font-gothic text-xl font-semibold tracking-wide text-brand">
             Tu Evolución Física
           </h1>
-          <p className="text-xs text-brand-muted">
+          <p className="text-xs text-brand-muted leading-snug">
             Seguimiento personal adaptado a tu composición corporal.
           </p>
         </div>
-        <AppUpdateButton />
+        <div className="shrink-0">
+          <AppUpdateButton />
+        </div>
       </div>
 
       {/* ================= PERSONAL BODY COMPOSITION CARD ================= */}
       {profile && (
-        <section className="rounded-2xl border border-stoneborder bg-surface p-4 space-y-3">
-          <div className="flex items-center justify-between">
+        <section className="rounded-2xl border border-stoneborder bg-surface p-3.5 sm:p-4 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
             <h2 className="font-gothic text-xs font-semibold uppercase tracking-widest text-gothic">
               Perfil Corporal
             </h2>
             <button
               type="button"
               onClick={() => setEditingBody((v) => !v)}
-              className="inline-flex items-center gap-1 text-xs text-brand-muted hover:text-brand"
+              className="min-h-[36px] inline-flex items-center gap-1 rounded-lg px-2 text-xs text-brand-muted hover:text-brand transition-colors k-press"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               <span>{editingBody ? 'Cancelar' : 'Actualizar'}</span>
@@ -244,24 +246,24 @@ export function AnalyticsView() {
           </div>
 
           {!editingBody ? (
-            <div className="grid grid-cols-4 gap-2 pt-0.5">
-              <div>
-                <span className="block text-[11px] text-brand-muted">Peso</span>
-                <span className="text-sm font-semibold tabular-nums text-brand">
+            <div className="grid grid-cols-4 gap-1.5 sm:gap-2 pt-0.5">
+              <div className="min-w-0">
+                <span className="block text-[10px] sm:text-[11px] text-brand-muted">Peso</span>
+                <span className="text-xs sm:text-sm font-semibold tabular-nums text-brand">
                   {profile.weightKg} kg
                 </span>
               </div>
-              <div>
-                <span className="block text-[11px] text-brand-muted">Altura</span>
-                <span className="text-sm font-semibold tabular-nums text-brand">
+              <div className="min-w-0">
+                <span className="block text-[10px] sm:text-[11px] text-brand-muted">Altura</span>
+                <span className="text-xs sm:text-sm font-semibold tabular-nums text-brand">
                   {profile.heightCm} cm
                 </span>
               </div>
-              <div>
-                <span className="block text-[11px] text-brand-muted">
+              <div className="min-w-0">
+                <span className="block text-[10px] sm:text-[11px] text-brand-muted truncate">
                   {somaticInsights?.leanMassKg ? 'Masa magra' : '% Grasa'}
                 </span>
-                <span className="text-sm font-semibold tabular-nums text-brand">
+                <span className="text-xs sm:text-sm font-semibold tabular-nums text-brand">
                   {somaticInsights?.leanMassKg
                     ? `${somaticInsights.leanMassKg} kg`
                     : profile.bodyFatPercent
@@ -269,15 +271,15 @@ export function AnalyticsView() {
                       : '—'}
                 </span>
               </div>
-              <div>
-                <span className="block text-[11px] text-brand-muted">Edad</span>
-                <span className="text-sm font-semibold tabular-nums text-brand">
+              <div className="min-w-0">
+                <span className="block text-[10px] sm:text-[11px] text-brand-muted">Edad</span>
+                <span className="text-xs sm:text-sm font-semibold tabular-nums text-brand">
                   {getProfileAge(profile) ? `${getProfileAge(profile)} a.` : '—'}
                 </span>
               </div>
             </div>
           ) : (
-            <div className="space-y-3 pt-1 animate-fade-up">
+            <div className="space-y-3 pt-1 k-pop-in">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <div>
                   <label className="block text-[11px] text-brand-muted mb-1">Peso (kg)</label>
@@ -326,7 +328,7 @@ export function AnalyticsView() {
               <button
                 type="button"
                 onClick={handleSaveBodyUpdate}
-                className="w-full rounded-xl bg-brand py-2 text-xs font-bold uppercase tracking-wider text-background"
+                className="w-full min-h-[44px] rounded-xl bg-brand py-2 text-xs font-bold uppercase tracking-wider text-background transition-opacity hover:opacity-90 k-press"
               >
                 Guardar Medidas
               </button>
@@ -356,7 +358,7 @@ export function AnalyticsView() {
             <button
               type="button"
               onClick={() => setEditingDefaults((v) => !v)}
-              className="shrink-0 inline-flex items-center gap-1 text-xs text-brand-muted hover:text-brand"
+              className="min-h-[36px] shrink-0 inline-flex items-center gap-1 rounded-lg px-2 text-xs text-brand-muted hover:text-brand transition-colors k-press"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               <span>{editingDefaults ? 'Cancelar' : 'Personalizar'}</span>
@@ -403,7 +405,7 @@ export function AnalyticsView() {
               </div>
             </div>
           ) : (
-            <div className="space-y-3 pt-1 animate-fade-up">
+            <div className="space-y-3 pt-1 k-pop-in">
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 <div>
                   <label className="block text-[11px] text-brand-muted mb-1">
@@ -498,15 +500,15 @@ export function AnalyticsView() {
               </div>
 
               {/* Quick rest presets */}
-              <div className="flex items-center justify-between gap-2 pt-0.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
                 <span className="text-[11px] text-brand-muted">Descanso rápido:</span>
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {[60, 90, 120, 150, 180].map((sec) => (
                     <button
                       key={sec}
                       type="button"
                       onClick={() => setDefRestInput(sec)}
-                      className={`rounded-lg border px-2 py-1 text-[11px] tabular-nums ${
+                      className={`min-h-[34px] rounded-lg border px-2 py-1 text-[11px] tabular-nums transition-colors k-press ${
                         defRestInput === sec
                           ? 'border-gothic bg-gothic/20 text-brand font-semibold'
                           : 'border-stoneborder bg-background text-brand-muted hover:text-brand'
@@ -522,13 +524,13 @@ export function AnalyticsView() {
               <button
                 type="button"
                 onClick={() => setDefAutoRestInput((v) => !v)}
-                className="w-full flex items-center justify-between rounded-xl border border-stoneborder bg-background px-3 py-2 text-xs"
+                className="w-full min-h-[42px] flex items-center justify-between gap-2 rounded-xl border border-stoneborder bg-background px-3 py-2 text-xs text-left transition-colors k-press"
               >
                 <span className="text-brand-muted">
                   Iniciar temporizador de descanso al marcar serie (✓)
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-semibold ${
+                  className={`shrink-0 inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-semibold ${
                     defAutoRestInput
                       ? 'bg-gothic/20 text-brand border border-gothic/50'
                       : 'bg-surface text-brand-muted border border-stoneborder'
@@ -542,7 +544,7 @@ export function AnalyticsView() {
               <button
                 type="button"
                 onClick={handleSaveWorkoutDefaults}
-                className="w-full rounded-xl bg-brand py-2 text-xs font-bold uppercase tracking-wider text-background"
+                className="w-full min-h-[44px] rounded-xl bg-brand py-2 text-xs font-bold uppercase tracking-wider text-background transition-opacity hover:opacity-90 k-press"
               >
                 Guardar Preferencias Predeterminadas
               </button>
@@ -604,7 +606,7 @@ export function AnalyticsView() {
                   type="button"
                   aria-label="Limpiar búsqueda"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-brand-muted"
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-lg text-brand-muted hover:text-brand k-press"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -613,7 +615,7 @@ export function AnalyticsView() {
 
             {/* Exercise Selector Chips */}
             {filteredEvaluations.length > 0 && (
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar touch-pan-x">
                 {filteredEvaluations.map((ev) => {
                   const selected = activeEvaluation?.catalogId === ev.catalogId;
                   return (
@@ -621,10 +623,10 @@ export function AnalyticsView() {
                       key={ev.catalogId}
                       type="button"
                       onClick={() => setSelectedCatalogId(ev.catalogId)}
-                      className={`shrink-0 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors ${
+                      className={`min-h-[38px] shrink-0 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors k-press ${
                         selected
                           ? 'border-gothic bg-gothic/15 text-brand'
-                          : 'border-stoneborder bg-background text-brand-muted'
+                          : 'border-stoneborder bg-background text-brand-muted hover:text-brand'
                       }`}
                     >
                       {ev.exerciseName}
@@ -637,13 +639,13 @@ export function AnalyticsView() {
             {activeEvaluation ? (
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-brand">
+                  <h3 className="text-sm font-semibold text-brand min-w-0 truncate">
                     {activeEvaluation.exerciseName}
                   </h3>
                   <button
                     type="button"
                     onClick={() => setShowDeepModal(true)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-gothic/40 bg-gothic/15 px-2.5 py-1 text-[11px] font-semibold text-brand hover:bg-gothic/25"
+                    className="min-h-[36px] shrink-0 inline-flex items-center gap-1 rounded-xl border border-gothic/40 bg-gothic/15 px-2.5 py-1 text-[11px] font-semibold text-brand hover:bg-gothic/25 transition-colors k-press"
                   >
                     <Brain className="h-3.5 w-3.5 text-gothic" />
                     Ficha Biomecánica
@@ -772,8 +774,10 @@ export function AnalyticsView() {
 
                       <div className="h-1.5 w-full overflow-hidden rounded-full bg-elevated">
                         <div
-                          className={`h-full rounded-full transition-all ${barColor}`}
-                          style={{ width: `${rep.accumulatedFatiguePct}%` }}
+                          className={`h-full w-full origin-left rounded-full transition-transform duration-300 ${barColor}`}
+                          style={{
+                            transform: `scaleX(${Math.max(0, Math.min(1, rep.accumulatedFatiguePct / 100))})`,
+                          }}
                         />
                       </div>
 

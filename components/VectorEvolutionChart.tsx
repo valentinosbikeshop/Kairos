@@ -25,9 +25,9 @@ export function VectorEvolutionChart({
   }
 
   const width = 340;
-  const height = 140;
-  const padX = 18;
-  const padTop = 20;
+  const height = 144;
+  const padX = 28;
+  const padTop = 18;
   const padBottom = 26;
   const plotW = width - padX * 2;
   const plotH = height - padTop - padBottom;
@@ -92,19 +92,19 @@ export function VectorEvolutionChart({
       : null;
 
   return (
-    <div className="rounded-2xl border border-stoneborder bg-background/70 p-4 space-y-3">
+    <div className="rounded-2xl border border-stoneborder bg-background/70 p-3.5 space-y-2.5 k-pop-in">
       {/* Calm Two-Column Milestone Summary */}
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <span className="block text-[11px] text-brand-muted">
+      <div className="flex items-end justify-between gap-2">
+        <div className="min-w-0">
+          <span className="block text-[11px] text-brand-muted truncate">
             Sesión del {activePoint.dateLabel}
           </span>
-          <div className="mt-0.5 text-lg font-semibold tabular-nums text-brand">
+          <div className="mt-0.5 text-base sm:text-lg font-semibold tabular-nums text-brand truncate">
             {activePoint.summaryText}
           </div>
         </div>
 
-        <div className="text-right">
+        <div className="text-right shrink-0">
           <span className="block text-[11px] text-brand-muted">Mejor marca</span>
           <span className="text-sm font-semibold tabular-nums text-gothic">
             {formatVal(bestMetric, activePoint.primaryUnit)}
@@ -113,10 +113,10 @@ export function VectorEvolutionChart({
       </div>
 
       {/* Serene Single-Arc Curve (No grids, no candlesticks) */}
-      <div className="relative w-full select-none pt-1">
+      <div className="relative w-full select-none pt-0.5">
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className="w-full h-auto overflow-visible"
+          className="w-full h-auto overflow-hidden block"
           role="img"
           aria-label={`Evolución en ${evaluation.exerciseName}`}
         >
@@ -151,6 +151,23 @@ export function VectorEvolutionChart({
 
           {coords.map((c) => {
             const isSelected = c.index === safeIdx;
+            const total = coords.length;
+            const stride = total <= 5 ? 1 : Math.ceil((total - 1) / 4);
+            const showLabel =
+              isSelected || c.index === 0 || c.index === total - 1 || c.index % stride === 0;
+            const textAnchor =
+              total > 1 && c.index === 0
+                ? 'start'
+                : total > 1 && c.index === total - 1
+                  ? 'end'
+                  : 'middle';
+            const labelX =
+              total > 1 && c.index === 0
+                ? Math.max(4, c.x - 6)
+                : total > 1 && c.index === total - 1
+                  ? Math.min(width - 4, c.x + 6)
+                  : c.x;
+
             return (
               <g
                 key={c.pt.sessionId}
@@ -168,7 +185,7 @@ export function VectorEvolutionChart({
               >
                 <rect x={c.x - 18} y={0} width={36} height={height} fill="transparent" />
                 {isSelected && (
-                  <circle cx={c.x} cy={c.y} r={8} fill="rgb(var(--k-gothic))" fillOpacity="0.22" />
+                  <circle cx={c.x} cy={c.y} r={8.5} fill="rgb(var(--k-gothic))" fillOpacity="0.22" />
                 )}
                 <circle
                   cx={c.x}
@@ -178,15 +195,17 @@ export function VectorEvolutionChart({
                   stroke="rgb(var(--k-bg))"
                   strokeWidth="1.5"
                 />
-                <text
-                  x={c.x}
-                  y={height - 6}
-                  textAnchor="middle"
-                  fill={isSelected ? 'rgb(var(--k-brand))' : 'rgb(var(--k-brand-muted))'}
-                  fontSize="9.5"
-                >
-                  {c.pt.dateLabel}
-                </text>
+                {showLabel && (
+                  <text
+                    x={labelX}
+                    y={height - 6}
+                    textAnchor={textAnchor}
+                    fill={isSelected ? 'rgb(var(--k-brand))' : 'rgb(var(--k-brand-muted))'}
+                    fontSize="9.5"
+                  >
+                    {c.pt.dateLabel}
+                  </text>
+                )}
               </g>
             );
           })}

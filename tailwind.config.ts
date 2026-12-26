@@ -47,12 +47,27 @@ const config: Config = {
       },
       keyframes: {
         'fade-up': {
-          '0%': { opacity: '0', transform: 'translateY(6px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
+          '0%': { opacity: '0', transform: 'translate3d(0, 6px, 0)' },
+          '100%': { opacity: '1', transform: 'none' },
+        },
+        'k-view-enter': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 8px, 0)' },
+          '100%': { opacity: '1', transform: 'none' },
+        },
+        'k-sheet-enter': {
+          '0%': { opacity: '0', transform: 'translate3d(0, 16px, 0) scale(0.985)' },
+          '100%': { opacity: '1', transform: 'none' },
+        },
+        'k-pop-in': {
+          '0%': { opacity: '0', transform: 'scale(0.94)' },
+          '100%': { opacity: '1', transform: 'none' },
         },
       },
       animation: {
-        'fade-up': 'fade-up 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        'fade-up': 'fade-up 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards',
+        'k-view': 'k-view-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards',
+        'k-sheet': 'k-sheet-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards',
+        'k-pop': 'k-pop-in 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards',
       },
     },
   },

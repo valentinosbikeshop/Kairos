@@ -9,6 +9,7 @@ import React, {
   useMemo,
   useCallback,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { useKairos } from '@/lib/kairosContext';
 import { useTimerEngine } from '@/components/TimerEngine';
 import { getProfileAge } from '@/lib/formatters';
@@ -31,6 +32,10 @@ import {
   Watch,
   Sparkles,
   HelpCircle,
+  Settings,
+  Lightbulb,
+  Zap,
+  CheckCircle2,
 } from 'lucide-react';
 
 interface HeartRateMonitorWidgetProps {
@@ -424,28 +429,28 @@ export function FloatingHeartRateHUD() {
     (snapshot.isActive || isDrawerExpanded || Boolean(snapshot.lastAutoSavedNotice));
 
   const bottomClass = timerHudVisible
-    ? 'bottom-[calc(8.3rem+env(safe-area-inset-bottom))]'
-    : 'bottom-[calc(4.4rem+env(safe-area-inset-bottom))]';
+    ? 'bottom-[calc(var(--k-nav-h)+var(--k-safe-bottom)+4.35rem)]'
+    : 'bottom-[calc(var(--k-nav-h)+var(--k-safe-bottom)+0.5rem)]';
 
   return (
     <div
-      className={`fixed inset-x-0 ${bottomClass} z-40 mx-auto max-w-[430px] px-3 pointer-events-none transition-all duration-200`}
+      className={`fixed inset-x-0 ${bottomClass} z-40 mx-auto w-full md:max-w-[460px] px-3 pointer-events-none transition-[bottom] duration-200`}
     >
-      <div className="pointer-events-auto rounded-2xl border border-stoneborder bg-surface/95 shadow-2xl backdrop-blur-xl overflow-hidden">
+      <div className="pointer-events-auto rounded-2xl border border-stoneborder bg-surface/95 shadow-2xl backdrop-blur-xl overflow-hidden k-pop-in">
         <div
           className="h-[2px] w-full transition-colors duration-300"
           style={{ backgroundColor: activeZone.accentHex }}
         />
 
-        <div className="flex items-center justify-between gap-2 px-3.5 py-2">
+        <div className="flex items-center justify-between gap-2 px-3 py-2">
           <button
             type="button"
             onClick={() => setActiveTab('timer')}
-            className="flex items-center gap-2 min-w-0 flex-1 text-left"
+            className="flex items-center gap-2 min-w-0 flex-1 text-left k-press"
             title="Ver panel completo de telemetría en Temporizador"
           >
             <Heart
-              className="h-4 w-4 shrink-0 fill-rose-500/25 text-rose-500"
+              className="h-4 w-4 shrink-0 fill-status-regress/25 text-status-regress"
               style={{
                 animation: `pulse ${pulseDurationSec}s ease-in-out infinite`,
               }}
@@ -516,6 +521,11 @@ export function HeartRateMonitorWidget({
 
   const [showGuideModal, setShowGuideModal] = useState<boolean>(false);
   const [activeGuideTab, setActiveGuideTab] = useState<BrandTab>('huawei');
+  const [mounted, setMounted] = useState<boolean>(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!showIosModal && !showGuideModal) return;
@@ -547,22 +557,22 @@ export function HeartRateMonitorWidget({
   }, [accumulatedCalories, onCaloriesUpdate]);
 
   return (
-    <div className="rounded-3xl border border-stoneborder bg-surface p-4 sm:p-5 space-y-4">
+    <div className="rounded-3xl border border-stoneborder bg-surface p-3.5 sm:p-4 space-y-3.5">
       {/* Header bar: Title, Status badge, and Guide Trigger */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-stoneborder bg-background text-rose-500 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-stoneborder bg-background text-status-regress shadow-sm">
             <Heart
-              className="h-4 w-4 fill-rose-500/20 text-rose-500"
+              className="h-4 w-4 fill-status-regress/20 text-status-regress"
               style={{
                 animation: `pulse ${pulseDurationSec}s ease-in-out infinite`,
               }}
             />
           </div>
-          <div>
-            <div className="flex items-center gap-1.5">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 flex-wrap">
               <h2 className="font-gothic text-xs font-semibold uppercase tracking-wider text-brand">
-                Telemetría Cardíaca Live
+                Telemetría Cardíaca
               </h2>
               {detectedBrand && (
                 <span className="rounded bg-gothic/20 px-1 py-0.2 text-[9px] font-semibold text-gothic uppercase">
@@ -570,17 +580,18 @@ export function HeartRateMonitorWidget({
                 </span>
               )}
             </div>
-            <p className="text-[10px] text-brand-muted">
-              Tanaka ({zonesProfile.maxHeartRate} bpm máx) · Ecuación Keytel
+            <p className="text-[10px] text-brand-muted truncate">
+              Tanaka ({zonesProfile.maxHeartRate} bpm) · Keytel
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => setShowGuideModal(true)}
-            className="flex items-center gap-1 rounded-lg border border-stoneborder bg-background px-2 py-1 text-[11px] text-brand-muted hover:text-brand transition-colors"
+            aria-label="¿Cómo conectar mi reloj?"
+            className="flex h-9 items-center gap-1 rounded-lg border border-stoneborder bg-background px-2.5 text-[11px] text-brand-muted hover:text-brand transition-colors k-press"
             title="¿Cómo conectar mi Xiaomi, Huawei o Apple Watch?"
           >
             <HelpCircle className="h-3.5 w-3.5 text-gothic" />
@@ -591,28 +602,28 @@ export function HeartRateMonitorWidget({
             <button
               type="button"
               onClick={disconnectBluetooth}
-              className="flex items-center gap-1.5 rounded-xl border border-status-advance/50 bg-status-advance/15 px-3 py-1.5 text-xs font-medium text-brand hover:bg-status-advance/25 active:scale-95 transition-all"
+              className="flex h-9 items-center gap-1.5 rounded-xl border border-status-advance/50 bg-status-advance/15 px-3 text-xs font-medium text-brand hover:bg-status-advance/25 transition-colors k-press"
             >
               <span className="h-2 w-2 rounded-full bg-status-advance animate-ping" />
-              <span>{deviceName ?? 'Reloj Conectado'}</span>
+              <span className="truncate max-w-[110px]">{deviceName ?? 'Conectado'}</span>
             </button>
           ) : (
             <button
               type="button"
               onClick={() => connectBluetoothHeartRate(true)}
               disabled={isConnecting}
-              className="flex items-center gap-1.5 rounded-xl border border-gothic/50 bg-gothic/15 px-3 py-1.5 text-xs font-semibold text-brand hover:bg-gothic/25 active:scale-95 transition-all shadow-sm"
+              className="flex h-9 items-center gap-1.5 rounded-xl border border-gothic/50 bg-gothic/15 px-3 text-xs font-semibold text-brand hover:bg-gothic/25 transition-colors shadow-sm k-press whitespace-nowrap"
               title="Vincular tu reloj fitness o pulsómetro con transmisión de frecuencia cardíaca activa"
             >
               {isConnecting ? (
                 <>
                   <RefreshCw className="h-3.5 w-3.5 animate-spin text-gothic" />
-                  <span>Buscando reloj...</span>
+                  <span>Buscando...</span>
                 </>
               ) : (
                 <>
                   <Bluetooth className="h-3.5 w-3.5 text-gothic" />
-                  <span>Vincular Reloj Fitness</span>
+                  <span>Vincular Reloj</span>
                 </>
               )}
             </button>
@@ -621,80 +632,83 @@ export function HeartRateMonitorWidget({
       </div>
 
       {/* 1. Alerta interactiva para iOS Safari (iPhone) */}
-      {showIosModal && (
-        <div
-          onClick={() => setShowIosModal(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md animate-fade-up"
-        >
+      {showIosModal &&
+        mounted &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-3xl border border-stoneborder bg-surface p-5 space-y-4 shadow-2xl"
+            onClick={() => setShowIosModal(false)}
+            className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/75 p-0 pt-[var(--k-safe-top)] sm:p-4 backdrop-blur-sm"
           >
-            <div className="flex items-center justify-between border-b border-stoneborder/70 pb-3">
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-mode-strength/15 text-mode-strength border border-mode-strength/35">
-                  <Bluetooth className="h-4 w-4" />
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full md:max-w-[460px] max-h-[calc(100dvh-var(--k-safe-top)-1.5rem)] overflow-y-auto overscroll-contain rounded-t-3xl sm:rounded-3xl border border-stoneborder bg-surface p-4 sm:p-5 space-y-4 shadow-2xl k-sheet-enter pb-[calc(var(--k-safe-bottom)+0.75rem)]"
+            >
+              <div className="flex items-center justify-between border-b border-stoneborder/70 pb-3">
+                <div className="flex items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-mode-strength/15 text-mode-strength border border-mode-strength/35">
+                    <Bluetooth className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h3 className="font-gothic text-sm font-semibold tracking-wide text-brand">
+                      Bluetooth en iPhone (iOS)
+                    </h3>
+                    <p className="text-[10px] text-brand-muted">
+                      Políticas de seguridad del sistema operativo Apple
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="font-gothic text-sm font-semibold tracking-wide text-brand">
-                    Bluetooth en iPhone (iOS)
-                  </h3>
-                  <p className="text-[10px] text-brand-muted">
-                    Políticas de seguridad del sistema operativo Apple
+                <button
+                  type="button"
+                  aria-label="Cerrar aviso de iOS"
+                  onClick={() => setShowIosModal(false)}
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-stoneborder bg-background text-brand-muted hover:text-brand transition-colors k-press"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="space-y-3 text-xs leading-relaxed">
+                <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
+                  <p className="font-semibold text-brand text-xs">
+                    ¿Por qué no se abre el selector de Bluetooth en iPhone?
+                  </p>
+                  <p className="text-[11px] text-brand-muted leading-relaxed">
+                    Por directiva de Apple, el sistema operativo iOS restringe la tecnología <strong>Web Bluetooth</strong> en todos los navegadores web móviles (Safari, Chrome o Edge para iOS). No existe una opción en los ajustes del iPhone para activarlo en la web.
                   </p>
                 </div>
-              </div>
-              <button
-                type="button"
-                aria-label="Cerrar aviso de iOS"
-                onClick={() => setShowIosModal(false)}
-                className="rounded-lg p-1.5 text-brand-muted hover:text-brand"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
 
-            <div className="space-y-3 text-xs leading-relaxed">
-              <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
-                <p className="font-semibold text-brand text-xs">
-                  ¿Por qué no se abre el selector de Bluetooth en iPhone?
-                </p>
-                <p className="text-[11px] text-brand-muted leading-relaxed">
-                  Por directiva de Apple, el sistema operativo iOS restringe la tecnología <strong>Web Bluetooth</strong> en todos los navegadores web móviles (Safari, Chrome o Edge para iOS). No existe una opción en los ajustes del iPhone para activarlo en la web.
+                <div className="rounded-2xl border border-mode-cardio/40 bg-mode-cardio/12 p-3.5 space-y-2">
+                  <p className="font-semibold text-brand text-xs">
+                    Plataformas con vinculación Bluetooth directa:
+                  </p>
+                  <ul className="text-[11px] text-brand-muted space-y-1.5 list-disc list-inside">
+                    <li><strong>Teléfonos Android:</strong> Google Chrome, Microsoft Edge, Brave o Samsung Internet (Soporte nativo 100%).</li>
+                    <li><strong>Computadoras PC o Mac:</strong> Google Chrome o Microsoft Edge.</li>
+                  </ul>
+                </div>
+
+                <p className="text-[10px] text-brand-muted italic">
+                  Nota: Todo tu historial, progresos y rutinas de KAIROS se mantienen 100% sincronizados en tu cuenta entre todos tus dispositivos.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-mode-cardio/40 bg-mode-cardio/12 p-3.5 space-y-2">
-                <p className="font-semibold text-brand text-xs">
-                  Plataformas con vinculación Bluetooth directa:
-                </p>
-                <ul className="text-[11px] text-brand-muted space-y-1.5 list-disc list-inside">
-                  <li><strong>Teléfonos Android:</strong> Google Chrome, Microsoft Edge, Brave o Samsung Internet (Soporte nativo 100%).</li>
-                  <li><strong>Computadoras PC o Mac:</strong> Google Chrome o Microsoft Edge.</li>
-                </ul>
+              <div className="pt-2 border-t border-stoneborder/70 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setShowIosModal(false)}
+                  className="min-h-[42px] rounded-xl bg-brand text-background font-bold px-5 py-2 text-xs uppercase tracking-wider hover:opacity-90 transition-opacity k-press"
+                >
+                  Entendido
+                </button>
               </div>
-
-              <p className="text-[10px] text-brand-muted italic">
-                Nota: Todo tu historial, progresos y rutinas de KAIROS se mantienen 100% sincronizados en tu cuenta entre todos tus dispositivos.
-              </p>
             </div>
-
-            <div className="pt-2 border-t border-stoneborder/70 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setShowIosModal(false)}
-                className="rounded-xl bg-brand text-background font-bold px-5 py-2 text-xs uppercase tracking-wider hover:opacity-90 active:scale-95 transition-all"
-              >
-                Entendido
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
       {/* 2. Dispositivo no encontrado o diálogo cancelado */}
       {showNotFoundHelp && (
-        <div className="rounded-2xl border border-mode-cardio/45 bg-mode-cardio/12 p-3.5 space-y-2.5 animate-fade-up">
+        <div className="rounded-2xl border border-mode-cardio/45 bg-mode-cardio/12 p-3.5 space-y-2.5 k-pop-in">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-brand font-semibold text-xs">
               <Sparkles className="h-4 w-4 shrink-0 text-mode-cardio" />
@@ -704,7 +718,7 @@ export function HeartRateMonitorWidget({
               type="button"
               aria-label="Cerrar ayuda de conexión"
               onClick={() => setShowNotFoundHelp(false)}
-              className="rounded-lg p-1 text-brand-muted hover:text-brand"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-brand-muted hover:text-brand k-press"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -736,10 +750,10 @@ export function HeartRateMonitorWidget({
                 setShowNotFoundHelp(false);
                 void connectBluetoothHeartRate(true);
               }}
-              className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-mode-cardio/20 border border-mode-cardio/50 py-2 px-3 text-[11px] font-semibold text-brand hover:bg-mode-cardio/30 active:scale-95 transition-all shadow-sm"
+              className="flex-1 min-h-[38px] flex items-center justify-center gap-1.5 rounded-xl bg-mode-cardio/20 border border-mode-cardio/50 py-2 px-3 text-[11px] font-semibold text-brand hover:bg-mode-cardio/30 transition-colors shadow-sm k-press"
             >
               <RefreshCw className="h-3.5 w-3.5 text-mode-cardio" />
-              <span>Reintentar Búsqueda de Relojes</span>
+              <span>Reintentar Búsqueda</span>
             </button>
             <button
               type="button"
@@ -747,9 +761,9 @@ export function HeartRateMonitorWidget({
                 setShowNotFoundHelp(false);
                 setShowGuideModal(true);
               }}
-              className="rounded-xl border border-stoneborder bg-background py-2 px-3 text-[11px] text-brand-muted hover:text-brand hover:border-gothic/50 transition-colors"
+              className="min-h-[38px] rounded-xl border border-stoneborder bg-background py-2 px-3 text-[11px] text-brand-muted hover:text-brand hover:border-gothic/50 transition-colors k-press"
             >
-              Ver Guía por Marcas
+              Ver Guía
             </button>
           </div>
         </div>
@@ -757,7 +771,7 @@ export function HeartRateMonitorWidget({
 
       {/* 3. BLE Error Banner Prominente (Arriba del pliegue) */}
       {bleError && (
-        <div className="rounded-2xl border border-mode-strength/45 bg-mode-strength/12 p-3.5 space-y-2 text-xs animate-fade-up">
+        <div className="rounded-2xl border border-mode-strength/45 bg-mode-strength/12 p-3.5 space-y-2 text-xs k-pop-in">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-brand font-semibold">
               <AlertTriangle className="h-4 w-4 shrink-0 text-mode-strength" />
@@ -767,7 +781,7 @@ export function HeartRateMonitorWidget({
               type="button"
               aria-label="Cerrar error Bluetooth"
               onClick={() => setBleError(null)}
-              className="rounded-lg p-1 text-brand-muted hover:text-brand"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-brand-muted hover:text-brand k-press"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -777,7 +791,7 @@ export function HeartRateMonitorWidget({
             <button
               type="button"
               onClick={() => connectBluetoothHeartRate(true)}
-              className="rounded-xl bg-amber-500/20 border border-amber-500/40 px-3 py-1.5 text-[11px] font-semibold text-brand hover:bg-amber-500/30 active:scale-95 transition-all"
+              className="min-h-[36px] rounded-xl bg-mode-strength/20 border border-mode-strength/45 px-3 py-1.5 text-[11px] font-semibold text-brand hover:bg-mode-strength/30 transition-colors k-press"
             >
               Reintentar Búsqueda
             </button>
@@ -786,7 +800,7 @@ export function HeartRateMonitorWidget({
               onClick={() => {
                 setShowGuideModal(true);
               }}
-              className="rounded-xl border border-stoneborder bg-background px-3 py-1.5 text-[11px] text-brand-muted hover:text-brand"
+              className="min-h-[36px] rounded-xl border border-stoneborder bg-background px-3 py-1.5 text-[11px] text-brand-muted hover:text-brand transition-colors k-press"
             >
               Ver Guía de Conexión
             </button>
@@ -833,7 +847,7 @@ export function HeartRateMonitorWidget({
             <span className="text-[10px] font-medium uppercase tracking-wider text-brand-muted">
               Gasto Calórico
             </span>
-            <Flame className="h-3.5 w-3.5 text-amber-500 fill-amber-500/20" />
+            <Flame className="h-3.5 w-3.5 text-mode-strength fill-mode-strength/20" />
           </div>
 
           <div className="flex items-baseline gap-1.5 pt-1">
@@ -867,7 +881,7 @@ export function HeartRateMonitorWidget({
             return (
               <div
                 key={zoneNum}
-                className={`h-full rounded-sm transition-all duration-300 ${
+                className={`h-full rounded-sm transition-[transform,opacity] duration-300 ${
                   isCurrent
                     ? 'shadow-sm opacity-100 scale-y-125'
                     : 'opacity-30'
@@ -914,301 +928,304 @@ export function HeartRateMonitorWidget({
       </div>
 
       {/* Interactive Step-by-Step Device Pairing Wizard Modal */}
-      {showGuideModal && (
-        <div
-          onClick={() => setShowGuideModal(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md animate-fade-up"
-        >
+      {showGuideModal &&
+        mounted &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-3xl border border-stoneborder bg-surface p-5 space-y-4 shadow-2xl pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+            onClick={() => setShowGuideModal(false)}
+            className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/75 p-0 pt-[var(--k-safe-top)] sm:p-4 backdrop-blur-sm"
           >
-            {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-stoneborder/70 pb-3">
-              <div className="flex items-center gap-2">
-                <Watch className="h-4 w-4 text-gothic" />
-                <h3 className="font-gothic text-sm font-semibold tracking-wide text-brand">
-                  Guía Paso a Paso: Vincular tu Reloj
-                </h3>
-              </div>
-              <button
-                type="button"
-                aria-label="Cerrar guía de conexión"
-                onClick={() => setShowGuideModal(false)}
-                className="rounded-lg p-1.5 text-brand-muted hover:text-brand"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {/* Brand Switcher Tabs */}
-            <div className="grid grid-cols-3 gap-1 rounded-2xl border border-stoneborder bg-background p-1 text-[11px]">
-              {(
-                [
-                  { id: 'xiaomi', label: 'Xiaomi / Redmi' },
-                  { id: 'huawei', label: 'Huawei Band / Watch' },
-                  { id: 'apple', label: 'Apple Watch' },
-                  { id: 'garmin', label: 'Garmin / Polar' },
-                  { id: 'samsung', label: 'Galaxy Watch' },
-                  { id: 'browser', label: 'Navegadores' },
-                ] as { id: BrandTab; label: string }[]
-              ).map(({ id, label }) => (
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full md:max-w-[460px] max-h-[calc(100dvh-var(--k-safe-top)-1.5rem)] overflow-y-auto overscroll-contain rounded-t-3xl sm:rounded-3xl border border-stoneborder bg-surface p-4 sm:p-5 space-y-4 shadow-2xl k-sheet-enter pb-[calc(var(--k-safe-bottom)+0.75rem)]"
+            >
+              {/* Modal Header */}
+              <div className="flex items-center justify-between border-b border-stoneborder/70 pb-3">
+                <div className="flex items-center gap-2">
+                  <Watch className="h-4 w-4 text-gothic" />
+                  <h3 className="font-gothic text-sm font-semibold tracking-wide text-brand">
+                    Guía Paso a Paso: Vincular tu Reloj
+                  </h3>
+                </div>
                 <button
-                  key={id}
                   type="button"
-                  onClick={() => setActiveGuideTab(id)}
-                  className={`rounded-xl py-2 px-1 text-center font-medium transition-colors ${
-                    activeGuideTab === id
-                      ? 'bg-elevated text-brand border border-stoneborder shadow-sm font-semibold'
-                      : 'text-brand-muted hover:text-brand'
-                  }`}
+                  aria-label="Cerrar guía de conexión"
+                  onClick={() => setShowGuideModal(false)}
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-stoneborder bg-background text-brand-muted hover:text-brand transition-colors k-press"
                 >
-                  {label}
+                  <X className="h-4 w-4" />
                 </button>
-              ))}
-            </div>
+              </div>
 
-            {/* Brand Instructions Content */}
-            <div className="space-y-3 text-xs leading-relaxed">
-              {/* XIAOMI & REDMI */}
-              {activeGuideTab === 'xiaomi' && (
-                <div className="space-y-3 animate-fade-up">
-                  <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
-                    <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gothic/20 text-gothic text-[11px] font-bold">1</span>
-                      Abre la aplicación Mi Fitness o Zepp Life
-                    </span>
-                    <p className="text-[11px] text-brand-muted">
-                      En tu teléfono, abre la app oficial donde tienes emparejada tu pulsera Xiaomi Smart Band (6, 7, 8 o 9) o reloj Redmi Watch.
-                    </p>
-                  </div>
+              {/* Brand Switcher Tabs */}
+              <div className="grid grid-cols-3 gap-1 rounded-2xl border border-stoneborder bg-background p-1 text-[11px]">
+                {(
+                  [
+                    { id: 'xiaomi', label: 'Xiaomi / Redmi' },
+                    { id: 'huawei', label: 'Huawei Band' },
+                    { id: 'apple', label: 'Apple Watch' },
+                    { id: 'garmin', label: 'Garmin / Polar' },
+                    { id: 'samsung', label: 'Galaxy Watch' },
+                    { id: 'browser', label: 'Navegadores' },
+                  ] as { id: BrandTab; label: string }[]
+                ).map(({ id, label }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setActiveGuideTab(id)}
+                    className={`min-h-[38px] rounded-xl py-2 px-1 text-center font-medium transition-colors k-press ${
+                      activeGuideTab === id
+                        ? 'bg-elevated text-brand border border-stoneborder shadow-sm font-semibold'
+                        : 'text-brand-muted hover:text-brand'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
 
-                  <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
-                    <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gothic/20 text-gothic text-[11px] font-bold">2</span>
-                      Activa "Compartir frecuencia cardíaca"
-                    </span>
-                    <p className="text-[11px] text-brand-muted">
-                      Ve a la pestaña <strong>Dispositivo</strong> (icono de pulsera abajo) → busca la opción <strong>"Compartir frecuencia cardíaca con otros dispositivos"</strong> (o <em>"Transmitir FC"</em>) y ponla en <strong>Activado</strong>.
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
-                    <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gothic/20 text-gothic text-[11px] font-bold">3</span>
-                      Conecta en KAIROS
-                    </span>
-                    <p className="text-[11px] text-brand-muted">
-                      Regresa a KAIROS, pulsa el botón <strong>"Vincular Reloj"</strong> y selecciona tu pulsera Xiaomi en la lista emergente. Tus pulsaciones aparecerán en tiempo real.
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {/* HUAWEI BAND 11 & HUAWEI SMART BANDS */}
-              {activeGuideTab === 'huawei' && (
-                <div className="space-y-3 animate-fade-up">
-                  {/* Badge de Compatibilidad Total */}
-                  <div className="rounded-2xl border border-mode-cardio/45 bg-mode-cardio/12 p-3.5 space-y-1.5">
-                    <div className="flex items-center gap-2 text-brand font-semibold text-xs">
-                      <Sparkles className="h-4 w-4 shrink-0 text-mode-cardio" />
-                      <span>100% Compatible con Huawei Band 11, Band 10, Band 9, Band 8 y Watch FIT</span>
+              {/* Brand Instructions Content */}
+              <div className="space-y-3 text-xs leading-relaxed">
+                {/* XIAOMI & REDMI */}
+                {activeGuideTab === 'xiaomi' && (
+                  <div className="space-y-3 k-view-enter">
+                    <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
+                      <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gothic/20 text-gothic text-[11px] font-bold">1</span>
+                        Abre la aplicación Mi Fitness o Zepp Life
+                      </span>
+                      <p className="text-[11px] text-brand-muted">
+                        En tu teléfono, abre la app oficial donde tienes emparejada tu pulsera Xiaomi Smart Band (6, 7, 8 o 9) o reloj Redmi Watch.
+                      </p>
                     </div>
-                    <p className="text-[11px] text-brand-muted leading-relaxed">
-                      Tu Huawei Band 11 transmite pulsaciones en vivo por Bluetooth Low Energy estándar (GATT Heart Rate). Para conectarla solo necesitas estos 2 pasos rápidos:
-                    </p>
-                  </div>
 
-                  {/* Paso 1 */}
-                  <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
-                    <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-mode-cardio/20 text-brand text-[11px] font-bold">1</span>
-                      En tu Huawei Band 11 (Pantalla del reloj)
-                    </span>
-                    <p className="text-[11px] text-brand-muted leading-relaxed">
-                      Desliza en la pantalla y entra en <strong>Ajustes ⚙️</strong> → <strong>Frecuencia Cardíaca</strong> → Activa <strong>&quot;Transmitir frecuencia cardíaca&quot;</strong> (Broadcast HR).
-                    </p>
-                    <div className="rounded-xl border border-stoneborder/70 bg-surface/50 p-2.5 text-[10px] text-brand-muted leading-snug">
-                      💡 <em>Atajo instantáneo al entrenar:</em> Al iniciar cualquier sesión de ejercicio en la pulsera (Fuerza o Carrera), desliza la pantalla hacia la derecha y toca <strong>&quot;Emitir FC&quot;</strong>. La pulsera mostrará un corazón parpadeando.
+                    <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
+                      <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gothic/20 text-gothic text-[11px] font-bold">2</span>
+                        Activa &quot;Compartir frecuencia cardíaca&quot;
+                      </span>
+                      <p className="text-[11px] text-brand-muted">
+                        Ve a la pestaña <strong>Dispositivo</strong> (icono de pulsera abajo) → busca la opción <strong>&quot;Compartir frecuencia cardíaca con otros dispositivos&quot;</strong> (o <em>&quot;Transmitir FC&quot;</em>) y ponla en <strong>Activado</strong>.
+                      </p>
+                    </div>
+
+                    <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
+                      <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gothic/20 text-gothic text-[11px] font-bold">3</span>
+                        Conecta en KAIROS
+                      </span>
+                      <p className="text-[11px] text-brand-muted">
+                        Regresa a KAIROS, pulsa el botón <strong>&quot;Vincular Reloj&quot;</strong> y selecciona tu pulsera Xiaomi en la lista emergente. Tus pulsaciones aparecerán en tiempo real.
+                      </p>
                     </div>
                   </div>
+                )}
 
-                  {/* Paso 2 */}
-                  <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2.5">
-                    <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-mode-cardio/20 text-brand text-[11px] font-bold">2</span>
-                      Toca &quot;Vincular Huawei Band 11&quot; en KAIROS
-                    </span>
-                    <p className="text-[11px] text-brand-muted leading-relaxed">
-                      Toca el botón azul aquí abajo. Tu navegador abrirá la lista de dispositivos Bluetooth: selecciona tu <strong>HUAWEI Band 11</strong> y ¡listo! Tus pulsaciones y gasto calórico aparecerán en vivo en pantalla.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowGuideModal(false);
-                        void connectBluetoothHeartRate('huawei');
-                      }}
-                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-mode-cardio/20 border border-mode-cardio/50 py-2.5 px-3 text-xs font-semibold text-brand hover:bg-mode-cardio/30 active:scale-95 transition-all shadow-sm"
-                    >
-                      <Bluetooth className="h-4 w-4 text-mode-cardio" />
-                      <span>Vincular Huawei Band 11 Ahora</span>
-                    </button>
-                  </div>
+                {/* HUAWEI BAND 11 & HUAWEI SMART BANDS */}
+                {activeGuideTab === 'huawei' && (
+                  <div className="space-y-3 k-view-enter">
+                    <div className="rounded-2xl border border-mode-cardio/45 bg-mode-cardio/12 p-3.5 space-y-1.5">
+                      <div className="flex items-center gap-2 text-brand font-semibold text-xs">
+                        <Sparkles className="h-4 w-4 shrink-0 text-mode-cardio" />
+                        <span>100% Compatible con Huawei Band 11, Band 10, Band 9, Band 8 y Watch FIT</span>
+                      </div>
+                      <p className="text-[11px] text-brand-muted leading-relaxed">
+                        Tu Huawei Band 11 transmite pulsaciones en vivo por Bluetooth Low Energy estándar (GATT Heart Rate). Para conectarla solo necesitas estos 2 pasos rápidos:
+                      </p>
+                    </div>
 
-                  {/* Solución a interferencia con app Salud de Huawei */}
-                  <div className="rounded-2xl border border-mode-strength/35 bg-mode-strength/12 p-3 space-y-1.5">
-                    <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
-                      <span>⚡</span> Tip de 5 segundos si tu pulsera no aparece de inmediato
-                    </span>
-                    <p className="text-[11px] text-brand-muted leading-relaxed">
-                      Si la aplicación <strong>Salud de Huawei</strong> está corriendo en tu teléfono, puede bloquear temporalmente el Bluetooth para uso exclusivo. <strong>Cierra la app Salud de Huawei de la multitarea</strong> o desactiva y vuelve a activar el Bluetooth de tu teléfono durante 3 segundos.
-                    </p>
-                  </div>
-                </div>
-              )}
+                    <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
+                      <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-mode-cardio/20 text-brand text-[11px] font-bold">1</span>
+                        En tu Huawei Band 11 (Pantalla del reloj)
+                      </span>
+                      <p className="text-[11px] text-brand-muted leading-relaxed">
+                        Desliza en la pantalla y entra en <Settings className="inline h-3 w-3 text-brand-muted -mt-0.5" /> <strong>Ajustes</strong> → <strong>Frecuencia Cardíaca</strong> → Activa <strong>&quot;Transmitir frecuencia cardíaca&quot;</strong> (Broadcast HR).
+                      </p>
+                      <div className="rounded-xl border border-stoneborder/70 bg-surface/50 p-2.5 text-[10px] text-brand-muted leading-snug flex items-start gap-1.5">
+                        <Lightbulb className="h-3.5 w-3.5 shrink-0 text-gothic mt-0.5" />
+                        <span><em>Atajo instantáneo al entrenar:</em> Al iniciar cualquier sesión de ejercicio en la pulsera (Fuerza o Carrera), desliza la pantalla hacia la derecha y toca <strong>&quot;Emitir FC&quot;</strong>.</span>
+                      </div>
+                    </div>
 
-              {/* APPLE WATCH */}
-              {activeGuideTab === 'apple' && (
-                <div className="space-y-3 animate-fade-up">
-                  <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
-                    <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gothic/20 text-gothic text-[11px] font-bold">1</span>
-                      ¿Por qué el Apple Watch necesita este paso?
-                    </span>
-                    <p className="text-[11px] text-brand-muted">
-                      Apple bloquea el acceso de páginas web a Apple Health por privacidad. Para transmitir tus pulsaciones segundo a segundo a cualquier navegador, se utiliza un puente BLE estándar.
-                    </p>
-                  </div>
+                    <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2.5">
+                      <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-mode-cardio/20 text-brand text-[11px] font-bold">2</span>
+                        Toca &quot;Vincular Huawei Band 11&quot; en KAIROS
+                      </span>
+                      <p className="text-[11px] text-brand-muted leading-relaxed">
+                        Toca el botón aquí abajo. Tu navegador abrirá la lista de dispositivos Bluetooth: selecciona tu <strong>HUAWEI Band 11</strong> y tus pulsaciones y gasto calórico aparecerán en vivo.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowGuideModal(false);
+                          void connectBluetoothHeartRate('huawei');
+                        }}
+                        className="w-full min-h-[42px] flex items-center justify-center gap-2 rounded-xl bg-mode-cardio/20 border border-mode-cardio/50 py-2.5 px-3 text-xs font-semibold text-brand hover:bg-mode-cardio/30 transition-colors shadow-sm k-press"
+                      >
+                        <Bluetooth className="h-4 w-4 text-mode-cardio" />
+                        <span>Vincular Huawei Band 11 Ahora</span>
+                      </button>
+                    </div>
 
-                  <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
-                    <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gothic/20 text-gothic text-[11px] font-bold">2</span>
-                      Instala la app gratuita HeartCast o Echo
-                    </span>
-                    <p className="text-[11px] text-brand-muted">
-                      En tu iPhone / Apple Watch, instala <strong>HeartCast</strong> (o <strong>Echo Heart Rate</strong>) desde la App Store. Abre la app en el Apple Watch y dale a <strong>"Start"</strong>. El reloj empezará a emitir tu pulso por Bluetooth.
-                    </p>
+                    <div className="rounded-2xl border border-mode-strength/35 bg-mode-strength/12 p-3 space-y-1.5">
+                      <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
+                        <Zap className="h-3.5 w-3.5 shrink-0 text-mode-strength" />
+                        Tip de 5 segundos si tu pulsera no aparece
+                      </span>
+                      <p className="text-[11px] text-brand-muted leading-relaxed">
+                        Si la aplicación <strong>Salud de Huawei</strong> está corriendo en tu teléfono, puede bloquear temporalmente el Bluetooth. <strong>Cierra la app Salud de Huawei de la multitarea</strong> o desactiva y vuelve a activar el Bluetooth durante 3 segundos.
+                      </p>
+                    </div>
                   </div>
+                )}
 
-                  <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
-                    <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gothic/20 text-gothic text-[11px] font-bold">3</span>
-                      Toca "Vincular Reloj" en KAIROS
-                    </span>
-                    <p className="text-[11px] text-brand-muted">
-                      KAIROS detectará la señal Bluetooth de tu Apple Watch de inmediato.
-                    </p>
-                  </div>
-                </div>
-              )}
+                {/* APPLE WATCH */}
+                {activeGuideTab === 'apple' && (
+                  <div className="space-y-3 k-view-enter">
+                    <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
+                      <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gothic/20 text-gothic text-[11px] font-bold">1</span>
+                        ¿Por qué el Apple Watch necesita este paso?
+                      </span>
+                      <p className="text-[11px] text-brand-muted">
+                        Apple bloquea el acceso de páginas web a Apple Health por privacidad. Para transmitir tus pulsaciones segundo a segundo a cualquier navegador, se utiliza un puente BLE estándar.
+                      </p>
+                    </div>
 
-              {/* GARMIN & POLAR */}
-              {activeGuideTab === 'garmin' && (
-                <div className="space-y-3 animate-fade-up">
-                  <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
-                    <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gothic/20 text-gothic text-[11px] font-bold">1</span>
-                      En Relojes Garmin (Forerunner / Fenix / Venu)
-                    </span>
-                    <p className="text-[11px] text-brand-muted">
-                      Mantén presionado el botón de menú central → ve a <strong>Ajustes</strong> → <strong>Sensores y Accesorios</strong> → <strong>Frecuencia Cardíaca en Muñeca</strong> → Selecciona <strong>"Transmitir FC" (Broadcast HR)</strong>.
-                    </p>
-                  </div>
+                    <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
+                      <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gothic/20 text-gothic text-[11px] font-bold">2</span>
+                        Instala la app gratuita HeartCast o Echo
+                      </span>
+                      <p className="text-[11px] text-brand-muted">
+                        En tu iPhone / Apple Watch, instala <strong>HeartCast</strong> (o <strong>Echo Heart Rate</strong>) desde la App Store. Abre la app en el Apple Watch y dale a <strong>&quot;Start&quot;</strong>. El reloj empezará a emitir tu pulso por Bluetooth.
+                      </p>
+                    </div>
 
-                  <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
-                    <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gothic/20 text-gothic text-[11px] font-bold">2</span>
-                      Bandas Pectorales (Polar H10, HRM-Pro, Wahoo)
-                    </span>
-                    <p className="text-[11px] text-brand-muted">
-                      Las bandas de pecho se activan solas en cuanto te las colocas sobre el torso humedecido. No requieren configuración previa.
-                    </p>
+                    <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
+                      <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gothic/20 text-gothic text-[11px] font-bold">3</span>
+                        Toca &quot;Vincular Reloj&quot; en KAIROS
+                      </span>
+                      <p className="text-[11px] text-brand-muted">
+                        KAIROS detectará la señal Bluetooth de tu Apple Watch de inmediato.
+                      </p>
+                    </div>
                   </div>
+                )}
 
-                  <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
-                    <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gothic/20 text-gothic text-[11px] font-bold">3</span>
-                      Toca "Vincular Reloj" en KAIROS
-                    </span>
-                    <p className="text-[11px] text-brand-muted">
-                      Aparecerá en la lista al instante y se conectará con 1 solo toque.
-                    </p>
-                  </div>
-                </div>
-              )}
+                {/* GARMIN & POLAR */}
+                {activeGuideTab === 'garmin' && (
+                  <div className="space-y-3 k-view-enter">
+                    <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
+                      <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gothic/20 text-gothic text-[11px] font-bold">1</span>
+                        En Relojes Garmin (Forerunner / Fenix / Venu)
+                      </span>
+                      <p className="text-[11px] text-brand-muted">
+                        Mantén presionado el botón de menú central → ve a <strong>Ajustes</strong> → <strong>Sensores y Accesorios</strong> → <strong>Frecuencia Cardíaca en Muñeca</strong> → Selecciona <strong>&quot;Transmitir FC&quot; (Broadcast HR)</strong>.
+                      </p>
+                    </div>
 
-              {/* SAMSUNG GALAXY WATCH */}
-              {activeGuideTab === 'samsung' && (
-                <div className="space-y-3 animate-fade-up">
-                  <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
-                    <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gothic/20 text-gothic text-[11px] font-bold">1</span>
-                      Galaxy Watch 4, 5, 6, 7 (Wear OS)
-                    </span>
-                    <p className="text-[11px] text-brand-muted">
-                      Abre Google Play Store en tu reloj e instala la aplicación gratuita <strong>Heart Rate to Bluetooth</strong> o <strong>HR Transmitter</strong>.
-                    </p>
-                  </div>
+                    <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
+                      <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gothic/20 text-gothic text-[11px] font-bold">2</span>
+                        Bandas Pectorales (Polar H10, HRM-Pro, Wahoo)
+                      </span>
+                      <p className="text-[11px] text-brand-muted">
+                        Las bandas de pecho se activan solas en cuanto te las colocas sobre el torso humedecido. No requieren configuración previa.
+                      </p>
+                    </div>
 
-                  <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
-                    <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gothic/20 text-gothic text-[11px] font-bold">2</span>
-                      Inicia la transmisión y vincula en KAIROS
-                    </span>
-                    <p className="text-[11px] text-brand-muted">
-                      Pulsa "Start Broadcast" en tu reloj y luego toca <strong>"Vincular Reloj"</strong> en KAIROS.
-                    </p>
+                    <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
+                      <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gothic/20 text-gothic text-[11px] font-bold">3</span>
+                        Toca &quot;Vincular Reloj&quot; en KAIROS
+                      </span>
+                      <p className="text-[11px] text-brand-muted">
+                        Aparecerá en la lista al instante y se conectará con 1 solo toque.
+                      </p>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              {/* NAVEGADORES: ANDROID VS IPHONE */}
-              {activeGuideTab === 'browser' && (
-                <div className="space-y-3 animate-fade-up">
-                  <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
-                    <span className="font-semibold text-xs flex items-center gap-1.5 text-status-advance">
-                      ✓ Teléfonos Android (Samsung, Xiaomi, Huawei, Motorola)
-                    </span>
-                    <p className="text-[11px] text-brand-muted">
-                      Soporte <strong>100% nativo de fábrica</strong>. Solo abre KAIROS en <strong>Google Chrome, Microsoft Edge, Brave o Samsung Internet</strong> y pulsa "Vincular Reloj". No requiere ninguna app adicional en el teléfono.
-                    </p>
-                  </div>
+                {/* SAMSUNG GALAXY WATCH */}
+                {activeGuideTab === 'samsung' && (
+                  <div className="space-y-3 k-view-enter">
+                    <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
+                      <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gothic/20 text-gothic text-[11px] font-bold">1</span>
+                        Galaxy Watch 4, 5, 6, 7 (Wear OS)
+                      </span>
+                      <p className="text-[11px] text-brand-muted">
+                        Abre Google Play Store en tu reloj e instala la aplicación gratuita <strong>Heart Rate to Bluetooth</strong> o <strong>HR Transmitter</strong>.
+                      </p>
+                    </div>
 
-                  <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
-                    <span className="font-semibold text-xs flex items-center gap-1.5 text-mode-strength">
-                      ⚠ Teléfonos iPhone (iOS)
-                    </span>
-                    <p className="text-[11px] text-brand-muted">
-                      Apple no habilita la API Web Bluetooth en navegadores web en iOS por políticas del sistema operativo. La vinculación directa con relojes opera de fábrica en dispositivos Android, Mac y Windows con Google Chrome o Edge.
-                    </p>
+                    <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
+                      <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gothic/20 text-gothic text-[11px] font-bold">2</span>
+                        Inicia la transmisión y vincula en KAIROS
+                      </span>
+                      <p className="text-[11px] text-brand-muted">
+                        Pulsa &quot;Start Broadcast&quot; en tu reloj y luego toca <strong>&quot;Vincular Reloj&quot;</strong> en KAIROS.
+                      </p>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
+
+                {/* NAVEGADORES: ANDROID VS IPHONE */}
+                {activeGuideTab === 'browser' && (
+                  <div className="space-y-3 k-view-enter">
+                    <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
+                      <span className="font-semibold text-xs flex items-center gap-1.5 text-status-advance">
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                        Teléfonos Android (Samsung, Xiaomi, Huawei, Motorola)
+                      </span>
+                      <p className="text-[11px] text-brand-muted">
+                        Soporte <strong>100% nativo de fábrica</strong>. Solo abre KAIROS en <strong>Google Chrome, Microsoft Edge, Brave o Samsung Internet</strong> y pulsa &quot;Vincular Reloj&quot;. No requiere ninguna app adicional en el teléfono.
+                      </p>
+                    </div>
+
+                    <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
+                      <span className="font-semibold text-xs flex items-center gap-1.5 text-mode-strength">
+                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                        Teléfonos iPhone (iOS)
+                      </span>
+                      <p className="text-[11px] text-brand-muted">
+                        Apple no habilita la API Web Bluetooth en navegadores web en iOS por políticas del sistema operativo. La vinculación directa con relojes opera de fábrica en dispositivos Android, Mac y Windows con Google Chrome o Edge.
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Modal Actions */}
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-stoneborder/70">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowGuideModal(false);
+                    connectBluetoothHeartRate(true);
+                  }}
+                  className="min-h-[42px] rounded-xl border border-stoneborder bg-background py-2.5 text-xs font-semibold text-brand hover:border-gothic/60 transition-colors k-press"
+                >
+                  Escanear Dispositivos
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowGuideModal(false)}
+                  className="min-h-[42px] rounded-xl bg-brand py-2.5 text-xs font-bold text-background uppercase tracking-wider transition-opacity hover:opacity-90 k-press"
+                >
+                  Entendido
+                </button>
+              </div>
             </div>
-
-            {/* Modal Actions */}
-            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-stoneborder/70">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowGuideModal(false);
-                  connectBluetoothHeartRate(true);
-                }}
-                className="rounded-xl border border-stoneborder bg-background py-2.5 text-xs font-semibold text-brand hover:border-gothic/60"
-              >
-                Escanear Dispositivos
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowGuideModal(false)}
-                className="rounded-xl bg-brand py-2.5 text-xs font-bold text-background uppercase tracking-wider"
-              >
-                Entendido
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

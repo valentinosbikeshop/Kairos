@@ -287,6 +287,19 @@ export function AiCoachModal({
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
+  // Escape closes inner routine-day picker first, otherwise closes modal (capture beats parent host)
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      if (routineDayTarget) setRoutineDayTarget(null);
+      else onClose();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [isOpen, routineDayTarget, onClose]);
+
   // Re-synchronize initial message if opening fresh on a new context
   useEffect(() => {
     if (isOpen) {
@@ -632,24 +645,33 @@ export function AiCoachModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/75 backdrop-blur-md">
-      <div className="relative flex h-[92dvh] w-full max-w-[430px] flex-col rounded-t-3xl border-t border-x border-stoneborder bg-background shadow-2xl text-brand animate-fade-up pb-[env(safe-area-inset-bottom)]">
+    <div
+      className="k-backdrop-enter fixed inset-0 z-[120] flex items-end justify-center bg-black/80 pt-[calc(var(--k-safe-top,0px)+0.75rem)]"
+      onClick={(e) => {
+        e.stopPropagation();
+        onClose();
+      }}
+    >
+      <div
+        className="k-sheet-enter relative flex h-[88dvh] max-h-[calc(100dvh-var(--k-safe-top,0px)-0.75rem)] w-full md:max-w-[460px] flex-col overflow-hidden rounded-t-3xl border-t border-x border-stoneborder bg-background shadow-2xl text-brand"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-stoneborder px-4 py-3 bg-surface/95 backdrop-blur-md">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-gothic/40 bg-gothic/15 text-gothic">
+        <div className="shrink-0 flex items-center justify-between border-b border-stoneborder px-4 py-3 bg-surface/95 backdrop-blur-md">
+          <div className="flex items-center gap-2.5 min-w-0 pr-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-gothic/40 bg-gothic/15 text-gothic">
               <Sparkles className="h-4 w-4" />
             </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-gothic text-xs font-bold tracking-[0.18em] text-brand">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="font-gothic text-xs font-bold tracking-[0.18em] text-brand whitespace-nowrap">
                   KAIROS AI
                 </span>
-                <span className="rounded-full bg-gothic/15 border border-gothic/40 px-1.5 py-0.5 text-[9px] font-mono text-gothic font-semibold">
+                <span className="rounded-full bg-gothic/15 border border-gothic/40 px-1.5 py-0.5 text-[9px] font-mono text-gothic font-semibold whitespace-nowrap">
                   {activeConfig.badge}
                 </span>
               </div>
-              <p className="text-[10px] text-brand-muted">
+              <p className="truncate text-[10px] text-brand-muted">
                 {activeConfig.subtitle}
               </p>
             </div>
@@ -658,7 +680,7 @@ export function AiCoachModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl border border-stoneborder bg-background text-brand-muted hover:text-brand"
+            className="k-press min-h-[40px] min-w-[40px] shrink-0 flex items-center justify-center rounded-xl border border-stoneborder bg-background text-brand-muted hover:text-brand"
             aria-label="Cerrar chat de IA"
           >
             <X className="h-4 w-4" />
@@ -667,7 +689,7 @@ export function AiCoachModal({
 
         {/* Global Action Feedback Notification */}
         {actionFeedback && (
-          <div className="mx-4 mt-2 rounded-xl border border-status-advance/45 bg-status-advance/15 px-3 py-2 text-xs font-semibold text-brand shadow-sm animate-fade-up flex items-center gap-2">
+          <div className="k-pop-in mx-4 mt-2 rounded-xl border border-status-advance/45 bg-status-advance/15 px-3 py-2 text-xs font-semibold text-brand shadow-sm flex items-center gap-2">
             <Check className="h-4 w-4 text-status-advance shrink-0" />
             <span>{actionFeedback}</span>
           </div>
@@ -676,7 +698,7 @@ export function AiCoachModal({
         {/* Chat Messages */}
         <div
           ref={scrollRef}
-          className="flex-1 overflow-y-auto px-4 py-3 space-y-3.5 scroll-smooth overscroll-contain touch-pan-y"
+          className="min-h-0 flex-1 overflow-y-auto px-4 py-3 space-y-3.5 scroll-smooth overscroll-contain touch-pan-y"
         >
           {messages.map((m) => (
             <div
@@ -686,7 +708,7 @@ export function AiCoachModal({
               }`}
             >
               {m.role === 'assistant' && (
-                <div className="mb-1 flex items-center gap-1.5 text-[10px] text-gothic font-semibold uppercase tracking-wider">
+                <div className="mb-1 flex items-center gap-1.5 text-[11px] text-gothic font-semibold">
                   <span>❖</span>
                   <span>Kairos Coach</span>
                   {m.modelUsed && (
@@ -714,7 +736,7 @@ export function AiCoachModal({
               {/* Action Suggestion Pills from AI */}
               {m.suggestedActions && m.suggestedActions.length > 0 && (
                 <div className="mt-2.5 flex flex-col gap-1.5 w-full max-w-[92%]">
-                  <span className="text-[10px] font-semibold text-gothic uppercase tracking-wider flex items-center gap-1">
+                  <span className="text-[11px] font-semibold text-gothic flex items-center gap-1">
                     <Sparkles className="h-3 w-3" />
                     Acciones directas en tu cuenta:
                   </span>
@@ -725,7 +747,7 @@ export function AiCoachModal({
                         key={action.id}
                         type="button"
                         onClick={() => handleExecuteAction(action)}
-                        className={`min-h-[40px] inline-flex items-center justify-between rounded-xl border px-3 py-2 text-left text-xs font-medium transition-all shadow-sm active:scale-95 ${
+                        className={`k-press min-h-[40px] inline-flex items-center justify-between rounded-xl border px-3 py-2 text-left text-xs font-medium transition-colors duration-200 ease-kairos shadow-sm ${
                           isDone
                             ? 'border-status-advance/50 bg-status-advance/15 text-brand'
                             : 'border-gothic/40 bg-surface text-brand hover:border-gothic hover:bg-gothic/15'
@@ -748,9 +770,9 @@ export function AiCoachModal({
           ))}
 
           {isLoading && (
-            <div className="flex items-center gap-2 text-xs text-gothic animate-pulse py-2">
-              <Sparkles className="h-3.5 w-3.5 animate-spin" />
-              <span>Analizando biomecánica y fisiología...</span>
+            <div className="flex items-center gap-2 text-xs text-gothic motion-safe:animate-pulse py-2">
+              <Sparkles className="h-3.5 w-3.5 motion-safe:animate-spin" />
+              <span>Analizando biomecánica y fisiología…</span>
             </div>
           )}
         </div>
@@ -777,7 +799,7 @@ export function AiCoachModal({
         )}
 
         {/* Input Bar */}
-        <div className="border-t border-stoneborder bg-surface p-3">
+        <div className="shrink-0 border-t border-stoneborder bg-surface px-3 pt-2.5 pb-[calc(var(--k-safe-bottom,0px)+0.75rem)]">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -789,14 +811,14 @@ export function AiCoachModal({
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Haz tu pregunta a la IA (ej: '¿Cómo optimizar mi rutina?')"
-              className="flex-1 rounded-xl border border-stoneborder bg-background px-3.5 py-2.5 text-[16px] sm:text-xs text-brand placeholder-brand-subtle focus:border-gothic focus:outline-none"
+              placeholder="Pregunta a KAIROS IA..."
+              className="min-w-0 flex-1 rounded-xl border border-stoneborder bg-background px-3.5 py-2.5 text-[16px] sm:text-xs text-brand placeholder-brand-subtle focus:border-gothic focus:outline-none"
             />
             <button
               type="submit"
               disabled={!input.trim() || isLoading}
               aria-label="Enviar mensaje"
-              className="min-h-[42px] min-w-[42px] flex items-center justify-center rounded-xl bg-gothic px-3 py-2.5 text-xs font-bold text-background uppercase tracking-wider disabled:opacity-40 active:scale-95 transition-opacity"
+              className="k-press min-h-[44px] min-w-[44px] shrink-0 flex items-center justify-center rounded-xl bg-gothic px-3 py-2.5 text-xs font-bold text-background disabled:opacity-40 transition-opacity duration-200"
             >
               <Send className="h-3.5 w-3.5" />
             </button>
@@ -805,8 +827,14 @@ export function AiCoachModal({
 
         {/* Modal Sheet for selecting which routine day to inject an exercise into */}
         {routineDayTarget && routine && (
-          <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-            <div className="w-full max-w-sm rounded-2xl border border-gothic/50 bg-surface p-4 space-y-3 animate-fade-up">
+          <div
+            className="absolute inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+            onClick={() => setRoutineDayTarget(null)}
+          >
+            <div
+              className="k-pop-in w-full max-w-sm rounded-2xl border border-gothic/50 bg-surface p-4 space-y-3"
+              onClick={(e) => e.stopPropagation()}
+            >
               <div className="flex items-center justify-between">
                 <h4 className="font-gothic text-sm font-semibold text-brand">
                   Seleccionar Día de tu Rutina

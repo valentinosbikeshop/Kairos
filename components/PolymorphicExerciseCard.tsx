@@ -92,7 +92,7 @@ function TimeMmSsInput({ seconds, onChangeSeconds, ariaLabel }: TimeMmSsInputPro
         onChangeSeconds(parsed);
         setDraft(formatMmSs(parsed));
       }}
-      className="w-full rounded-xl border border-stoneborder bg-background px-2 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand focus:border-gothic/60 focus:outline-none"
+      className="w-full min-w-0 rounded-xl border border-stoneborder bg-background px-1 sm:px-2 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand focus:border-gothic/60 focus:outline-none"
     />
   );
 }
@@ -366,15 +366,15 @@ export function PolymorphicExerciseCard({
   return (
     <div className="border-t border-stoneborder/70 pt-4 first:border-t-0 first:pt-0 space-y-3">
       {/* Exercise Header */}
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
+      <div className="flex items-start justify-between gap-2 min-w-0">
+        <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <h4 className="text-sm font-medium text-brand leading-snug">{exercise.name}</h4>
             <button
               type="button"
               onClick={() => setShowDeepProfile(true)}
               title="Ver anatomía profunda, músculos necesarios y variables de fatiga"
-              className="inline-flex items-center gap-1 rounded-lg border border-gothic/35 bg-gothic/10 px-2 py-0.5 text-[10px] font-semibold text-brand transition hover:border-gothic hover:bg-gothic/20"
+              className="k-press inline-flex min-h-[28px] items-center gap-1 rounded-lg border border-gothic/35 bg-gothic/10 px-2 py-0.5 text-[10px] font-semibold text-brand transition-colors duration-150 hover:border-gothic hover:bg-gothic/20"
             >
               {isResearching ? (
                 <>
@@ -491,7 +491,7 @@ export function PolymorphicExerciseCard({
             type="button"
             onClick={() => removeExerciseFromBlock(blockId, exercise.id)}
             aria-label="Eliminar ejercicio"
-            className="flex h-8 w-7 items-center justify-center text-brand-muted hover:text-status-regress active:scale-95"
+            className="k-press flex h-9 w-9 items-center justify-center rounded-xl text-brand-muted hover:text-status-regress hover:bg-status-regress/10 transition-colors duration-150"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
@@ -552,7 +552,7 @@ export function PolymorphicExerciseCard({
             <button
               type="button"
               onClick={() => handleSwitchCalisthenicsType('dynamic')}
-              className={`rounded-lg py-1.5 text-xs font-medium transition-all ${
+              className={`k-press min-h-[36px] rounded-lg py-1.5 text-xs font-medium transition-colors duration-150 ease-kairos ${
                 (exercise.calisthenicsSubType ?? 'dynamic') === 'dynamic'
                   ? 'bg-elevated text-brand border border-gothic/35'
                   : 'text-brand-muted'
@@ -563,7 +563,7 @@ export function PolymorphicExerciseCard({
             <button
               type="button"
               onClick={() => handleSwitchCalisthenicsType('isometric')}
-              className={`rounded-lg py-1.5 text-xs font-medium transition-all ${
+              className={`k-press min-h-[36px] rounded-lg py-1.5 text-xs font-medium transition-colors duration-150 ease-kairos ${
                 exercise.calisthenicsSubType === 'isometric'
                   ? 'bg-elevated text-brand border border-gothic/35'
                   : 'text-brand-muted'
@@ -641,7 +641,7 @@ export function PolymorphicExerciseCard({
                 key={d.id}
                 type="button"
                 onClick={() => handleSwitchCardioDiscipline(d.id)}
-                className={`rounded-lg py-1.5 text-[11px] font-medium transition-all ${
+                className={`k-press min-h-[36px] rounded-lg py-1.5 text-[11px] font-medium transition-colors duration-150 ease-kairos ${
                   (exercise.cardioDiscipline ?? 'jumprope') === d.id
                     ? 'bg-elevated text-brand border border-gothic/35'
                     : 'text-brand-muted'
@@ -838,7 +838,7 @@ function HypertrophyRows({
 
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-[20px_1fr_0.8fr_0.75fr_0.7fr_34px_30px] items-center gap-1 px-1 text-[10px] uppercase tracking-wider text-brand-muted">
+      <div className="hidden min-[380px]:grid grid-cols-[18px_minmax(0,1.1fr)_minmax(0,0.78fr)_minmax(0,0.68fr)_minmax(0,0.6fr)_38px_32px] items-center gap-1 px-1 text-[10px] uppercase tracking-wider text-brand-muted">
         <span>#</span>
         <span>Serie</span>
         <span className="text-center">Kg</span>
@@ -851,13 +851,15 @@ function HypertrophyRows({
       {sets.map((s, idx) => (
         <div
           key={s.id}
-          className={`grid grid-cols-[20px_1fr_0.8fr_0.75fr_0.7fr_34px_30px] items-center gap-1 rounded-xl border p-1.5 transition-colors ${
+          className={`grid grid-cols-6 min-[380px]:grid-cols-[18px_minmax(0,1.1fr)_minmax(0,0.78fr)_minmax(0,0.68fr)_minmax(0,0.6fr)_38px_32px] items-end min-[380px]:items-center gap-1.5 min-[380px]:gap-1 rounded-xl border p-2 min-[380px]:p-1.5 transition-[background-color,border-color] duration-200 ease-kairos ${
             s.completed
               ? 'border-gothic/40 bg-gothic/10'
               : 'border-stoneborder bg-background/60'
           }`}
         >
-          <span className="text-xs font-mono text-brand-muted text-center">{idx + 1}</span>
+          <span className="order-1 min-[380px]:order-none col-span-1 flex h-9 min-[380px]:h-auto items-center justify-center rounded-lg bg-surface min-[380px]:bg-transparent border border-stoneborder/60 min-[380px]:border-0 text-xs font-mono text-brand-muted">
+            {idx + 1}
+          </span>
 
           <select
             aria-label="Tipo de serie"
@@ -869,7 +871,7 @@ function HypertrophyRows({
                 )
               )
             }
-            className="w-full truncate rounded-lg border border-stoneborder bg-surface px-1 py-1.5 text-[15px] text-brand focus:border-gothic/60 focus:outline-none"
+            className="order-2 min-[380px]:order-none col-span-3 min-[380px]:col-span-1 w-full min-w-0 truncate rounded-lg border border-stoneborder bg-surface px-1.5 min-[380px]:px-1 py-1.5 text-[15px] text-brand focus:border-gothic/60 focus:outline-none"
           >
             {HYPERTROPHY_TYPES.map((t) => (
               <option key={t} value={t} className="bg-surface">
@@ -878,51 +880,68 @@ function HypertrophyRows({
             ))}
           </select>
 
-          <input
-            type="number"
-            inputMode="decimal"
-            step="0.5"
-            value={s.weightKg || ''}
-            onChange={(e) =>
-              onChangeSets(
-                sets.map((x) =>
-                  x.id === s.id ? { ...x, weightKg: parseFloat(e.target.value) || 0 } : x
+          <div className="order-5 min-[380px]:order-none col-span-2 min-[380px]:col-span-1 min-w-0">
+            <span className="block min-[380px]:hidden text-[10px] uppercase tracking-wider text-brand-muted mb-0.5 text-center">
+              Kg
+            </span>
+            <input
+              type="number"
+              inputMode="decimal"
+              step="0.5"
+              aria-label="Peso en kg"
+              value={s.weightKg || ''}
+              onChange={(e) =>
+                onChangeSets(
+                  sets.map((x) =>
+                    x.id === s.id ? { ...x, weightKg: parseFloat(e.target.value) || 0 } : x
+                  )
                 )
-              )
-            }
-            className="w-full rounded-lg border border-stoneborder bg-surface px-1 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand focus:border-gothic/60 focus:outline-none"
-          />
+              }
+              className="w-full min-w-0 rounded-lg border border-stoneborder bg-surface px-1 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand focus:border-gothic/60 focus:outline-none"
+            />
+          </div>
 
-          <input
-            type="number"
-            inputMode="numeric"
-            value={s.reps || ''}
-            onChange={(e) =>
-              onChangeSets(
-                sets.map((x) =>
-                  x.id === s.id ? { ...x, reps: parseInt(e.target.value, 10) || 0 } : x
+          <div className="order-6 min-[380px]:order-none col-span-2 min-[380px]:col-span-1 min-w-0">
+            <span className="block min-[380px]:hidden text-[10px] uppercase tracking-wider text-brand-muted mb-0.5 text-center">
+              Reps
+            </span>
+            <input
+              type="number"
+              inputMode="numeric"
+              aria-label="Repeticiones"
+              value={s.reps || ''}
+              onChange={(e) =>
+                onChangeSets(
+                  sets.map((x) =>
+                    x.id === s.id ? { ...x, reps: parseInt(e.target.value, 10) || 0 } : x
+                  )
                 )
-              )
-            }
-            className="w-full rounded-lg border border-stoneborder bg-surface px-1 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand focus:border-gothic/60 focus:outline-none"
-          />
+              }
+              className="w-full min-w-0 rounded-lg border border-stoneborder bg-surface px-1 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand focus:border-gothic/60 focus:outline-none"
+            />
+          </div>
 
-          <select
-            aria-label="RIR repeticiones en reserva"
-            value={s.rir}
-            onChange={(e) =>
-              onChangeSets(
-                sets.map((x) => (x.id === s.id ? { ...x, rir: e.target.value as RirValue } : x))
-              )
-            }
-            className="w-full rounded-lg border border-stoneborder bg-surface px-0.5 py-1.5 text-center font-mono text-[15px] tabular-nums text-brand focus:border-gothic/60 focus:outline-none"
-          >
-            {RIR_OPTIONS.map((r) => (
-              <option key={r} value={r} className="bg-surface">
-                {r}
-              </option>
-            ))}
-          </select>
+          <div className="order-7 min-[380px]:order-none col-span-2 min-[380px]:col-span-1 min-w-0">
+            <span className="block min-[380px]:hidden text-[10px] uppercase tracking-wider text-brand-muted mb-0.5 text-center">
+              RIR
+            </span>
+            <select
+              aria-label="RIR repeticiones en reserva"
+              value={s.rir}
+              onChange={(e) =>
+                onChangeSets(
+                  sets.map((x) => (x.id === s.id ? { ...x, rir: e.target.value as RirValue } : x))
+                )
+              }
+              className="w-full min-w-0 rounded-lg border border-stoneborder bg-surface px-0.5 py-1.5 text-center font-mono text-[15px] tabular-nums text-brand focus:border-gothic/60 focus:outline-none"
+            >
+              {RIR_OPTIONS.map((r) => (
+                <option key={r} value={r} className="bg-surface">
+                  {r}
+                </option>
+              ))}
+            </select>
+          </div>
 
           <button
             type="button"
@@ -932,7 +951,7 @@ function HypertrophyRows({
               onChangeSets(sets.map((x) => (x.id === s.id ? { ...x, completed: next } : x)));
               onToggleComplete(next, s.restSeconds || defaultRest);
             }}
-            className={`flex h-9 w-8 items-center justify-center rounded-xl border transition-all active:scale-90 ${
+            className={`k-press order-3 min-[380px]:order-none col-span-1 flex h-9 w-full min-[380px]:w-[38px] items-center justify-center rounded-xl border transition-[transform,background-color,border-color,color] duration-150 ease-kairos ${
               s.completed
                 ? 'border-gothic bg-gothic/25 text-brand'
                 : 'border-stoneborder bg-surface text-brand-muted'
@@ -946,7 +965,7 @@ function HypertrophyRows({
             title="Eliminar serie"
             aria-label="Eliminar serie"
             onClick={() => onChangeSets(sets.filter((x) => x.id !== s.id))}
-            className="flex h-9 w-7 items-center justify-center rounded-xl text-brand-muted hover:text-status-regress hover:bg-status-regress/10 active:scale-90 transition-colors"
+            className="k-press order-4 min-[380px]:order-none col-span-1 flex h-9 w-full min-[380px]:w-8 items-center justify-center rounded-xl text-brand-muted hover:text-status-regress hover:bg-status-regress/10 transition-colors duration-150"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
@@ -1054,7 +1073,7 @@ function StrengthRows({
         </div>
       </div>
 
-      <div className="grid grid-cols-[20px_1fr_0.8fr_0.8fr_0.75fr_34px_30px] items-center gap-1 px-1 text-[10px] uppercase tracking-wider text-brand-muted">
+      <div className="hidden min-[380px]:grid grid-cols-[18px_minmax(0,1fr)_minmax(0,0.78fr)_minmax(0,0.8fr)_minmax(0,0.72fr)_38px_32px] items-center gap-1 px-1 text-[10px] uppercase tracking-wider text-brand-muted">
         <span>#</span>
         <span className="text-center">Kg</span>
         <span className="text-center">Reps</span>
@@ -1069,65 +1088,85 @@ function StrengthRows({
         return (
           <div
             key={s.id}
-            className={`grid grid-cols-[20px_1fr_0.8fr_0.8fr_0.75fr_34px_30px] items-center gap-1 rounded-xl border p-1.5 transition-colors ${
+            className={`grid grid-cols-6 min-[380px]:grid-cols-[18px_minmax(0,1fr)_minmax(0,0.78fr)_minmax(0,0.8fr)_minmax(0,0.72fr)_38px_32px] items-end min-[380px]:items-center gap-1.5 min-[380px]:gap-1 rounded-xl border p-2 min-[380px]:p-1.5 transition-[background-color,border-color] duration-200 ease-kairos ${
               s.completed
                 ? 'border-gothic/40 bg-gothic/10'
                 : 'border-stoneborder bg-background/60'
             }`}
           >
-            <span className="text-xs font-mono text-brand-muted text-center">{idx + 1}</span>
+            <span className="order-1 min-[380px]:order-none col-span-1 flex h-9 min-[380px]:h-auto items-center justify-center rounded-lg bg-surface min-[380px]:bg-transparent border border-stoneborder/60 min-[380px]:border-0 text-xs font-mono text-brand-muted">
+              {idx + 1}
+            </span>
 
-            <input
-              type="number"
-              inputMode="decimal"
-              step="0.5"
-              value={s.weightKg || ''}
-              onChange={(e) =>
-                onChangeSets(
-                  sets.map((x) =>
-                    x.id === s.id ? { ...x, weightKg: parseFloat(e.target.value) || 0 } : x
+            <div className="order-5 min-[380px]:order-none col-span-2 min-[380px]:col-span-1 min-w-0">
+              <span className="block min-[380px]:hidden text-[10px] uppercase tracking-wider text-brand-muted mb-0.5 text-center">
+                Kg
+              </span>
+              <input
+                type="number"
+                inputMode="decimal"
+                step="0.5"
+                aria-label="Peso en kg"
+                value={s.weightKg || ''}
+                onChange={(e) =>
+                  onChangeSets(
+                    sets.map((x) =>
+                      x.id === s.id ? { ...x, weightKg: parseFloat(e.target.value) || 0 } : x
+                    )
                   )
-                )
-              }
-              className="w-full rounded-lg border border-stoneborder bg-surface px-1 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand focus:border-gothic/60 focus:outline-none"
-            />
+                }
+                className="w-full min-w-0 rounded-lg border border-stoneborder bg-surface px-1 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand focus:border-gothic/60 focus:outline-none"
+              />
+            </div>
 
-            <input
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={15}
-              value={s.reps || ''}
-              onChange={(e) =>
-                onChangeSets(
-                  sets.map((x) =>
-                    x.id === s.id ? { ...x, reps: parseInt(e.target.value, 10) || 0 } : x
+            <div className="order-6 min-[380px]:order-none col-span-2 min-[380px]:col-span-1 min-w-0">
+              <span className="block min-[380px]:hidden text-[10px] uppercase tracking-wider text-brand-muted mb-0.5 text-center">
+                Reps
+              </span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={15}
+                aria-label="Repeticiones"
+                value={s.reps || ''}
+                onChange={(e) =>
+                  onChangeSets(
+                    sets.map((x) =>
+                      x.id === s.id ? { ...x, reps: parseInt(e.target.value, 10) || 0 } : x
+                    )
                   )
-                )
-              }
-              className="w-full rounded-lg border border-stoneborder bg-surface px-1 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand focus:border-gothic/60 focus:outline-none"
-            />
+                }
+                className="w-full min-w-0 rounded-lg border border-stoneborder bg-surface px-1 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand focus:border-gothic/60 focus:outline-none"
+              />
+            </div>
 
-            <select
-              aria-label="RPE Esfuerzo Percibido"
-              value={s.rpe}
-              onChange={(e) =>
-                onChangeSets(
-                  sets.map((x) =>
-                    x.id === s.id ? { ...x, rpe: parseFloat(e.target.value) } : x
+            <div className="order-7 min-[380px]:order-none col-span-2 min-[380px]:col-span-1 min-w-0">
+              <span className="block min-[380px]:hidden text-[10px] uppercase tracking-wider text-brand-muted mb-0.5 text-center">
+                RPE
+              </span>
+              <select
+                aria-label="RPE Esfuerzo Percibido"
+                value={s.rpe}
+                onChange={(e) =>
+                  onChangeSets(
+                    sets.map((x) =>
+                      x.id === s.id ? { ...x, rpe: parseFloat(e.target.value) } : x
+                    )
                   )
-                )
-              }
-              className="w-full rounded-lg border border-stoneborder bg-surface px-0.5 py-1.5 text-center font-mono text-[15px] tabular-nums text-brand focus:border-gothic/60 focus:outline-none"
-            >
-              {RPE_OPTIONS.map((r) => (
-                <option key={r} value={r} className="bg-surface">
-                  {r.toFixed(1)}
-                </option>
-              ))}
-            </select>
+                }
+                className="w-full min-w-0 rounded-lg border border-stoneborder bg-surface px-0.5 py-1.5 text-center font-mono text-[15px] tabular-nums text-brand focus:border-gothic/60 focus:outline-none"
+              >
+                {RPE_OPTIONS.map((r) => (
+                  <option key={r} value={r} className="bg-surface">
+                    {r.toFixed(1)}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-            <div className="text-center font-mono text-xs tabular-nums text-brand-muted">
+            <div className="order-2 min-[380px]:order-none col-span-3 min-[380px]:col-span-1 flex h-9 min-[380px]:h-auto items-center justify-center rounded-lg bg-surface min-[380px]:bg-transparent border border-stoneborder/60 min-[380px]:border-0 text-center font-mono text-xs tabular-nums text-brand-muted">
+              <span className="min-[380px]:hidden mr-1 text-[10px] text-brand-subtle">%1RM:</span>
               {pct}%
             </div>
 
@@ -1139,7 +1178,7 @@ function StrengthRows({
                 onChangeSets(sets.map((x) => (x.id === s.id ? { ...x, completed: next } : x)));
                 onToggleComplete(next, s.restSeconds || defaultRest);
               }}
-              className={`flex h-9 w-8 items-center justify-center rounded-xl border transition-all active:scale-90 ${
+              className={`k-press order-3 min-[380px]:order-none col-span-1 flex h-9 w-full min-[380px]:w-[38px] items-center justify-center rounded-xl border transition-[transform,background-color,border-color,color] duration-150 ease-kairos ${
                 s.completed
                   ? 'border-gothic bg-gothic/25 text-brand'
                   : 'border-stoneborder bg-surface text-brand-muted'
@@ -1153,7 +1192,7 @@ function StrengthRows({
               title="Eliminar serie de fuerza"
               aria-label="Eliminar serie de fuerza"
               onClick={() => onChangeSets(sets.filter((x) => x.id !== s.id))}
-              className="flex h-9 w-7 items-center justify-center rounded-xl text-brand-muted hover:text-status-regress hover:bg-status-regress/10 active:scale-90 transition-colors"
+              className="k-press order-4 min-[380px]:order-none col-span-1 flex h-9 w-full min-[380px]:w-8 items-center justify-center rounded-xl text-brand-muted hover:text-status-regress hover:bg-status-regress/10 transition-colors duration-150"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>
@@ -1232,7 +1271,7 @@ function CalisthenicsDynamicRows({
 
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-[20px_1.2fr_0.85fr_0.7fr_0.65fr_34px_30px] items-center gap-1 px-1 text-[10px] uppercase tracking-wider text-brand-muted">
+      <div className="hidden min-[380px]:grid grid-cols-[18px_minmax(0,1.2fr)_minmax(0,0.82fr)_minmax(0,0.68fr)_minmax(0,0.62fr)_38px_32px] items-center gap-1 px-1 text-[10px] uppercase tracking-wider text-brand-muted">
         <span>#</span>
         <span>Variación</span>
         <span className="text-center">+Kg</span>
@@ -1245,16 +1284,19 @@ function CalisthenicsDynamicRows({
       {sets.map((s, idx) => (
         <div
           key={s.id}
-          className={`grid grid-cols-[20px_1.2fr_0.85fr_0.7fr_0.65fr_34px_30px] items-center gap-1 rounded-xl border p-1.5 ${
+          className={`grid grid-cols-6 min-[380px]:grid-cols-[18px_minmax(0,1.2fr)_minmax(0,0.82fr)_minmax(0,0.68fr)_minmax(0,0.62fr)_38px_32px] items-end min-[380px]:items-center gap-1.5 min-[380px]:gap-1 rounded-xl border p-2 min-[380px]:p-1.5 transition-[background-color,border-color] duration-200 ease-kairos ${
             s.completed
               ? 'border-gothic/40 bg-gothic/10'
               : 'border-stoneborder bg-background/60'
           }`}
         >
-          <span className="text-xs font-mono text-brand-muted text-center">{idx + 1}</span>
+          <span className="order-1 min-[380px]:order-none col-span-1 flex h-9 min-[380px]:h-auto items-center justify-center rounded-lg bg-surface min-[380px]:bg-transparent border border-stoneborder/60 min-[380px]:border-0 text-xs font-mono text-brand-muted">
+            {idx + 1}
+          </span>
 
           <input
             type="text"
+            aria-label="Variación"
             value={s.variation}
             placeholder="Variación"
             onChange={(e) =>
@@ -1262,54 +1304,71 @@ function CalisthenicsDynamicRows({
                 sets.map((x) => (x.id === s.id ? { ...x, variation: e.target.value } : x))
               )
             }
-            className="w-full rounded-lg border border-stoneborder bg-surface px-1.5 py-1.5 text-[15px] text-brand focus:border-gothic/60 focus:outline-none"
+            className="order-2 min-[380px]:order-none col-span-3 min-[380px]:col-span-1 w-full min-w-0 rounded-lg border border-stoneborder bg-surface px-1.5 py-1.5 text-[15px] text-brand focus:border-gothic/60 focus:outline-none"
           />
 
-          <input
-            type="number"
-            inputMode="decimal"
-            step="1.25"
-            value={s.addedWeightKg}
-            onChange={(e) =>
-              onChangeSets(
-                sets.map((x) =>
-                  x.id === s.id ? { ...x, addedWeightKg: parseFloat(e.target.value) || 0 } : x
+          <div className="order-5 min-[380px]:order-none col-span-2 min-[380px]:col-span-1 min-w-0">
+            <span className="block min-[380px]:hidden text-[10px] uppercase tracking-wider text-brand-muted mb-0.5 text-center">
+              +Kg
+            </span>
+            <input
+              type="number"
+              inputMode="decimal"
+              step="1.25"
+              aria-label="Lastre añadido en kg"
+              value={s.addedWeightKg}
+              onChange={(e) =>
+                onChangeSets(
+                  sets.map((x) =>
+                    x.id === s.id ? { ...x, addedWeightKg: parseFloat(e.target.value) || 0 } : x
+                  )
                 )
-              )
-            }
-            className="w-full rounded-lg border border-stoneborder bg-surface px-1 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand focus:border-gothic/60 focus:outline-none"
-          />
+              }
+              className="w-full min-w-0 rounded-lg border border-stoneborder bg-surface px-1 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand focus:border-gothic/60 focus:outline-none"
+            />
+          </div>
 
-          <input
-            type="number"
-            inputMode="numeric"
-            value={s.reps || ''}
-            onChange={(e) =>
-              onChangeSets(
-                sets.map((x) =>
-                  x.id === s.id ? { ...x, reps: parseInt(e.target.value, 10) || 0 } : x
+          <div className="order-6 min-[380px]:order-none col-span-2 min-[380px]:col-span-1 min-w-0">
+            <span className="block min-[380px]:hidden text-[10px] uppercase tracking-wider text-brand-muted mb-0.5 text-center">
+              Reps
+            </span>
+            <input
+              type="number"
+              inputMode="numeric"
+              aria-label="Repeticiones"
+              value={s.reps || ''}
+              onChange={(e) =>
+                onChangeSets(
+                  sets.map((x) =>
+                    x.id === s.id ? { ...x, reps: parseInt(e.target.value, 10) || 0 } : x
+                  )
                 )
-              )
-            }
-            className="w-full rounded-lg border border-stoneborder bg-surface px-1 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand focus:border-gothic/60 focus:outline-none"
-          />
+              }
+              className="w-full min-w-0 rounded-lg border border-stoneborder bg-surface px-1 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand focus:border-gothic/60 focus:outline-none"
+            />
+          </div>
 
-          <select
-            aria-label="RIR"
-            value={s.rir}
-            onChange={(e) =>
-              onChangeSets(
-                sets.map((x) => (x.id === s.id ? { ...x, rir: e.target.value as RirValue } : x))
-              )
-            }
-            className="w-full rounded-lg border border-stoneborder bg-surface px-0.5 py-1.5 text-center font-mono text-[15px] text-brand"
-          >
-            {RIR_OPTIONS.map((r) => (
-              <option key={r} value={r} className="bg-surface">
-                {r}
-              </option>
-            ))}
-          </select>
+          <div className="order-7 min-[380px]:order-none col-span-2 min-[380px]:col-span-1 min-w-0">
+            <span className="block min-[380px]:hidden text-[10px] uppercase tracking-wider text-brand-muted mb-0.5 text-center">
+              RIR
+            </span>
+            <select
+              aria-label="RIR"
+              value={s.rir}
+              onChange={(e) =>
+                onChangeSets(
+                  sets.map((x) => (x.id === s.id ? { ...x, rir: e.target.value as RirValue } : x))
+                )
+              }
+              className="w-full min-w-0 rounded-lg border border-stoneborder bg-surface px-0.5 py-1.5 text-center font-mono text-[15px] text-brand"
+            >
+              {RIR_OPTIONS.map((r) => (
+                <option key={r} value={r} className="bg-surface">
+                  {r}
+                </option>
+              ))}
+            </select>
+          </div>
 
           <button
             type="button"
@@ -1319,7 +1378,7 @@ function CalisthenicsDynamicRows({
               onChangeSets(sets.map((x) => (x.id === s.id ? { ...x, completed: next } : x)));
               onToggleComplete(next, s.restSeconds || defaultRest);
             }}
-            className={`flex h-9 w-8 items-center justify-center rounded-xl border transition-all active:scale-90 ${
+            className={`k-press order-3 min-[380px]:order-none col-span-1 flex h-9 w-full min-[380px]:w-[38px] items-center justify-center rounded-xl border transition-[transform,background-color,border-color,color] duration-150 ease-kairos ${
               s.completed
                 ? 'border-gothic bg-gothic/25 text-brand'
                 : 'border-stoneborder bg-surface text-brand-muted'
@@ -1333,7 +1392,7 @@ function CalisthenicsDynamicRows({
             title="Eliminar serie de calistenia"
             aria-label="Eliminar serie de calistenia"
             onClick={() => onChangeSets(sets.filter((x) => x.id !== s.id))}
-            className="flex h-9 w-7 items-center justify-center rounded-xl text-brand-muted hover:text-status-regress hover:bg-status-regress/10 active:scale-90 transition-colors"
+            className="k-press order-4 min-[380px]:order-none col-span-1 flex h-9 w-full min-[380px]:w-8 items-center justify-center rounded-xl text-brand-muted hover:text-status-regress hover:bg-status-regress/10 transition-colors duration-150"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
@@ -1445,7 +1504,7 @@ function CalisthenicsIsometricRows({
                   onChangeSets(sets.map((x) => (x.id === s.id ? { ...x, completed: next } : x)));
                   onToggleComplete(next, s.restSeconds || defaultRest);
                 }}
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all active:scale-90 ${
+                className={`k-press flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-[transform,background-color,border-color,color] duration-150 ease-kairos ${
                   s.completed
                     ? 'border-gothic bg-gothic/25 text-brand'
                     : 'border-stoneborder bg-surface text-brand-muted'
@@ -1459,7 +1518,7 @@ function CalisthenicsIsometricRows({
                 onClick={() => onChangeSets(sets.filter((x) => x.id !== s.id))}
                 title="Eliminar sostén"
                 aria-label="Eliminar sostén"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stoneborder bg-surface text-brand-muted hover:text-status-regress hover:border-status-regress/40 hover:bg-status-regress/10 transition-all active:scale-90"
+                className="k-press flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stoneborder bg-surface text-brand-muted hover:text-status-regress hover:border-status-regress/40 hover:bg-status-regress/10 transition-[transform,background-color,border-color,color] duration-150 ease-kairos"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -1662,7 +1721,7 @@ function HyroxRows({
                     onChangeSets(sets.map((x) => (x.id === s.id ? { ...x, completed: next } : x)));
                     onToggleComplete(next, defaultRest);
                   }}
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all active:scale-90 ${
+                  className={`k-press flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-[transform,background-color,border-color,color] duration-150 ease-kairos ${
                     s.completed
                       ? 'border-gothic bg-gothic/25 text-brand'
                       : 'border-stoneborder bg-surface text-brand-muted'
@@ -1676,14 +1735,14 @@ function HyroxRows({
                   onClick={() => onChangeSets(sets.filter((x) => x.id !== s.id))}
                   title="Eliminar estación Hyrox"
                   aria-label="Eliminar estación Hyrox"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stoneborder bg-surface text-brand-muted hover:text-status-regress hover:border-status-regress/40 hover:bg-status-regress/10 transition-all active:scale-90"
+                  className="k-press flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stoneborder bg-surface text-brand-muted hover:text-status-regress hover:border-status-regress/40 hover:bg-status-regress/10 transition-[transform,background-color,border-color,color] duration-150 ease-kairos"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-4 gap-1.5">
+            <div className="grid grid-cols-4 gap-1.5 [&>div]:min-w-0">
               <div>
                 <label className="block text-[10px] text-brand-muted mb-0.5">
                   {isRepStation ? 'Reps' : 'Metros'}
@@ -1704,7 +1763,7 @@ function HyroxRows({
                       )
                     );
                   }}
-                  className="w-full rounded-lg border border-stoneborder bg-surface px-1.5 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand"
+                  className="w-full min-w-0 rounded-lg border border-stoneborder bg-surface px-1 sm:px-1.5 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand"
                 />
               </div>
 
@@ -1723,7 +1782,7 @@ function HyroxRows({
                       )
                     )
                   }
-                  className="w-full rounded-lg border border-stoneborder bg-surface px-1.5 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand"
+                  className="w-full min-w-0 rounded-lg border border-stoneborder bg-surface px-1 sm:px-1.5 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand"
                 />
               </div>
 
@@ -1861,7 +1920,7 @@ function JumpRopeRows({
                     onChangeSets(sets.map((x) => (x.id === s.id ? { ...x, completed: next } : x)));
                     onToggleComplete(next, s.restSeconds || defaultRest);
                   }}
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all active:scale-90 ${
+                  className={`k-press flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-[transform,background-color,border-color,color] duration-150 ease-kairos ${
                     s.completed
                       ? 'border-gothic bg-gothic/25 text-brand'
                       : 'border-stoneborder bg-surface text-brand-muted'
@@ -1875,7 +1934,7 @@ function JumpRopeRows({
                   onClick={() => onChangeSets(sets.filter((x) => x.id !== s.id))}
                   title="Eliminar ronda de cuerda"
                   aria-label="Eliminar ronda de cuerda"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stoneborder bg-surface text-brand-muted hover:text-status-regress hover:border-status-regress/40 hover:bg-status-regress/10 transition-all active:scale-90"
+                  className="k-press flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stoneborder bg-surface text-brand-muted hover:text-status-regress hover:border-status-regress/40 hover:bg-status-regress/10 transition-[transform,background-color,border-color,color] duration-150 ease-kairos"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -2049,7 +2108,7 @@ function RunningRows({
                     onChangeSets(sets.map((x) => (x.id === s.id ? { ...x, completed: next } : x)));
                     onToggleComplete(next, s.restSeconds || defaultRest);
                   }}
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all active:scale-90 ${
+                  className={`k-press flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-[transform,background-color,border-color,color] duration-150 ease-kairos ${
                     s.completed
                       ? 'border-gothic bg-gothic/25 text-brand'
                       : 'border-stoneborder bg-surface text-brand-muted'
@@ -2063,7 +2122,7 @@ function RunningRows({
                   onClick={() => onChangeSets(sets.filter((x) => x.id !== s.id))}
                   title="Eliminar intervalo de carrera"
                   aria-label="Eliminar intervalo de carrera"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stoneborder bg-surface text-brand-muted hover:text-status-regress hover:border-status-regress/40 hover:bg-status-regress/10 transition-all active:scale-90"
+                  className="k-press flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stoneborder bg-surface text-brand-muted hover:text-status-regress hover:border-status-regress/40 hover:bg-status-regress/10 transition-[transform,background-color,border-color,color] duration-150 ease-kairos"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -2227,7 +2286,7 @@ function SwimmingRows({
                     onChangeSets(sets.map((x) => (x.id === s.id ? { ...x, completed: next } : x)));
                     onToggleComplete(next, s.restSeconds || defaultRest);
                   }}
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all active:scale-90 ${
+                  className={`k-press flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-[transform,background-color,border-color,color] duration-150 ease-kairos ${
                     s.completed
                       ? 'border-gothic bg-gothic/25 text-brand'
                       : 'border-stoneborder bg-surface text-brand-muted'
@@ -2241,7 +2300,7 @@ function SwimmingRows({
                   onClick={() => onChangeSets(sets.filter((x) => x.id !== s.id))}
                   title="Eliminar serie de natación"
                   aria-label="Eliminar serie de natación"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stoneborder bg-surface text-brand-muted hover:text-status-regress hover:border-status-regress/40 hover:bg-status-regress/10 transition-all active:scale-90"
+                  className="k-press flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stoneborder bg-surface text-brand-muted hover:text-status-regress hover:border-status-regress/40 hover:bg-status-regress/10 transition-[transform,background-color,border-color,color] duration-150 ease-kairos"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -2380,7 +2439,7 @@ function CyclingRows({
                   onChangeSets(sets.map((x) => (x.id === s.id ? { ...x, completed: next } : x)));
                   onToggleComplete(next, s.restSeconds || defaultRest);
                 }}
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all active:scale-90 ${
+                className={`k-press flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-[transform,background-color,border-color,color] duration-150 ease-kairos ${
                   s.completed
                     ? 'border-gothic bg-gothic/25 text-brand'
                     : 'border-stoneborder bg-surface text-brand-muted'
@@ -2394,14 +2453,14 @@ function CyclingRows({
                 onClick={() => onChangeSets(sets.filter((x) => x.id !== s.id))}
                 title="Eliminar intervalo de ciclismo"
                 aria-label="Eliminar intervalo de ciclismo"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stoneborder bg-surface text-brand-muted hover:text-status-regress hover:border-status-regress/40 hover:bg-status-regress/10 transition-all active:scale-90"
+                className="k-press flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stoneborder bg-surface text-brand-muted hover:text-status-regress hover:border-status-regress/40 hover:bg-status-regress/10 transition-[transform,background-color,border-color,color] duration-150 ease-kairos"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-4 gap-1.5">
+          <div className="grid grid-cols-4 gap-1.5 [&>div]:min-w-0">
             <div>
               <label className="block text-[10px] text-brand-muted mb-0.5">Tiempo</label>
               <TimeMmSsInput
@@ -2430,7 +2489,7 @@ function CyclingRows({
                     )
                   )
                 }
-                className="w-full rounded-lg border border-stoneborder bg-surface px-1.5 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand"
+                className="w-full min-w-0 rounded-lg border border-stoneborder bg-surface px-1 sm:px-1.5 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand"
               />
             </div>
 
@@ -2447,7 +2506,7 @@ function CyclingRows({
                     )
                   )
                 }
-                className="w-full rounded-lg border border-stoneborder bg-surface px-1.5 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand"
+                className="w-full min-w-0 rounded-lg border border-stoneborder bg-surface px-1 sm:px-1.5 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand"
               />
             </div>
 
@@ -2464,7 +2523,7 @@ function CyclingRows({
                     )
                   )
                 }
-                className="w-full rounded-lg border border-stoneborder bg-surface px-1.5 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand"
+                className="w-full min-w-0 rounded-lg border border-stoneborder bg-surface px-1 sm:px-1.5 py-1.5 text-center font-mono text-[16px] tabular-nums text-brand"
               />
             </div>
           </div>

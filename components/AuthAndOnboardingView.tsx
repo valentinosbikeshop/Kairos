@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useKairos } from '@/lib/kairosContext';
 import {
   BiologicalSex,
@@ -10,6 +10,8 @@ import {
 } from '@/types/kairos';
 import { getAgeFromBirthDate } from '@/lib/formatters';
 import { RoutineSetupConfigurator } from '@/components/RoutineBuilderAndRationale';
+import { GabiHeaderCompanion } from '@/components/gabi/GabiMascotDecoration';
+import { shouldActivateGabiTheme } from '@/components/gabi/gabiThemeHelper';
 import { ArrowLeft, ArrowRight, Eye, EyeOff, KeyRound, Lock, ShieldCheck, User } from 'lucide-react';
 
 export function AuthAndOnboardingView() {
@@ -36,6 +38,11 @@ export function AuthAndOnboardingView() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [submittingAuth, setSubmittingAuth] = useState(false);
+  const [isGabi, setIsGabi] = useState(false);
+
+  useEffect(() => {
+    setIsGabi(shouldActivateGabiTheme(user));
+  }, [user]);
 
   // Onboarding Step State (Step 1: Body Data -> Step 2: Routine Setup)
   const [onboardingStep, setOnboardingStep] = useState<1 | 2>(() => (profile ? 2 : 1));
@@ -166,24 +173,26 @@ export function AuthAndOnboardingView() {
   // ==================== SCREEN 1: ACCOUNT CREATION / LOGIN ====================
   if (!user) {
     return (
-      <div className="min-h-[100dvh] flex flex-col justify-center px-6 py-6 sm:py-10 overflow-y-auto gothic-sanctuary-bg">
+      <div className="min-h-[100dvh] flex flex-col justify-center px-5 pt-[max(1rem,calc(var(--k-safe-top)+0.5rem))] pb-[max(1rem,calc(var(--k-safe-bottom)+0.75rem))] overflow-y-auto gothic-sanctuary-bg">
         {/* Gothic Emblem Header */}
-        <div className="text-center space-y-2 mb-6 sm:mb-8">
+        <div className="text-center space-y-1.5 mb-4 sm:mb-6 k-view-enter">
           <div className="text-xs tracking-[0.35em] text-gothic">❖</div>
-          <h1 className="font-gothic text-3xl font-semibold tracking-[0.22em] text-brand">
-            KAIROS
-          </h1>
-          <p className="text-xs text-brand-muted max-w-[270px] mx-auto leading-relaxed">
-            Disciplina física y registro preciso. Crea tu cuenta para resguardar tu progreso sin
-            riesgo de perderlo.
+          <div className="flex items-center justify-center gap-2">
+            <h1 className="font-gothic text-[26px] sm:text-3xl font-semibold tracking-[0.22em] text-brand leading-tight">
+              KAIROS
+            </h1>
+            <GabiHeaderCompanion active={isGabi} />
+          </div>
+          <p className="text-xs text-brand-muted max-w-[270px] mx-auto leading-snug">
+            Disciplina física y registro preciso. Resguarda tu progreso sin riesgo de perderlo.
           </p>
-          <div className="gothic-divider w-36 mx-auto mt-3" />
+          <div className="gothic-divider w-32 mx-auto mt-2" />
         </div>
 
         {/* Auth Switcher */}
-        <div className="rounded-2xl border border-stoneborder bg-surface p-5 space-y-4">
+        <div className="rounded-2xl border border-stoneborder bg-surface p-4 sm:p-5 space-y-3.5 kairos-card-alive k-view-enter">
           {authMode === 'recover' ? (
-            <div className="flex items-center justify-between pb-1 border-b border-stoneborder">
+            <div className="flex items-center justify-between pb-1.5 border-b border-stoneborder">
               <div className="flex items-center gap-2 text-gothic">
                 <KeyRound className="h-4 w-4" />
                 <span className="font-gothic text-xs font-semibold uppercase tracking-wider text-brand">
@@ -196,7 +205,7 @@ export function AuthAndOnboardingView() {
                   setAuthMode('login');
                   setAuthError(null);
                 }}
-                className="text-xs text-brand-muted hover:text-brand py-1 px-2"
+                className="min-h-[36px] text-xs text-brand-muted hover:text-brand px-2 rounded-lg transition-colors k-press"
               >
                 Cancelar
               </button>
@@ -209,10 +218,10 @@ export function AuthAndOnboardingView() {
                   setAuthMode('register');
                   setAuthError(null);
                 }}
-                className={`min-h-[44px] rounded-lg py-2 text-xs font-semibold transition-colors ${
+                className={`min-h-[44px] rounded-lg py-2 text-xs font-semibold transition-colors k-press ${
                   authMode === 'register'
-                    ? 'bg-elevated text-brand border border-stoneborder'
-                    : 'text-brand-muted'
+                    ? 'bg-elevated text-brand border border-stoneborder shadow-sm'
+                    : 'text-brand-muted hover:text-brand'
                 }`}
               >
                 Crear Cuenta
@@ -223,10 +232,10 @@ export function AuthAndOnboardingView() {
                   setAuthMode('login');
                   setAuthError(null);
                 }}
-                className={`min-h-[44px] rounded-lg py-2 text-xs font-semibold transition-colors ${
+                className={`min-h-[44px] rounded-lg py-2 text-xs font-semibold transition-colors k-press ${
                   authMode === 'login'
-                    ? 'bg-elevated text-brand border border-stoneborder'
-                    : 'text-brand-muted'
+                    ? 'bg-elevated text-brand border border-stoneborder shadow-sm'
+                    : 'text-brand-muted hover:text-brand'
                 }`}
               >
                 Iniciar Sesión
@@ -234,7 +243,7 @@ export function AuthAndOnboardingView() {
             </div>
           )}
 
-          <form onSubmit={handleAuthSubmit} className="space-y-3.5">
+          <form onSubmit={handleAuthSubmit} className="space-y-3">
             {authMode === 'register' && (
               <div>
                 <label className="block text-xs text-brand-muted mb-1">Tu nombre</label>
@@ -245,7 +254,7 @@ export function AuthAndOnboardingView() {
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="Ej: Isaías"
-                  className="w-full rounded-xl border border-stoneborder bg-background px-3.5 py-2.5 text-[16px] text-brand placeholder-brand-subtle focus:border-gothic focus:outline-none"
+                  className="w-full min-h-[44px] rounded-xl border border-stoneborder bg-background px-3.5 py-2 text-[16px] text-brand placeholder-brand-subtle focus:border-gothic focus:outline-none transition-colors"
                 />
               </div>
             )}
@@ -263,7 +272,7 @@ export function AuthAndOnboardingView() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="usuario o email"
-                  className="w-full rounded-xl border border-stoneborder bg-background py-2.5 pl-10 pr-3.5 text-[16px] text-brand placeholder-brand-subtle focus:border-gothic focus:outline-none"
+                  className="w-full min-h-[44px] rounded-xl border border-stoneborder bg-background py-2 pl-10 pr-3.5 text-[16px] text-brand placeholder-brand-subtle focus:border-gothic focus:outline-none transition-colors"
                 />
               </div>
             </div>
@@ -280,13 +289,13 @@ export function AuthAndOnboardingView() {
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
                     placeholder="Tu contraseña vigente"
-                    className="w-full rounded-xl border border-stoneborder bg-background py-2.5 pl-10 pr-12 text-[16px] text-brand placeholder-brand-subtle focus:border-gothic focus:outline-none"
+                    className="w-full min-h-[44px] rounded-xl border border-stoneborder bg-background py-2 pl-10 pr-12 text-[16px] text-brand placeholder-brand-subtle focus:border-gothic focus:outline-none transition-colors"
                   />
                   <button
                     type="button"
                     aria-label={showCurrentPassword ? 'Ocultar contraseña actual' : 'Mostrar contraseña actual'}
                     onClick={() => setShowCurrentPassword((v) => !v)}
-                    className="absolute right-0.5 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-lg text-brand-subtle hover:text-brand"
+                    className="absolute right-0.5 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-lg text-brand-subtle hover:text-brand transition-colors k-press"
                   >
                     {showCurrentPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -308,13 +317,13 @@ export function AuthAndOnboardingView() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={authMode === 'login' ? 'Tu contraseña' : 'Mínimo 6 caracteres'}
-                  className="w-full rounded-xl border border-stoneborder bg-background py-2.5 pl-10 pr-12 text-[16px] text-brand placeholder-brand-subtle focus:border-gothic focus:outline-none"
+                  className="w-full min-h-[44px] rounded-xl border border-stoneborder bg-background py-2 pl-10 pr-12 text-[16px] text-brand placeholder-brand-subtle focus:border-gothic focus:outline-none transition-colors"
                 />
                 <button
                   type="button"
                   aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-0.5 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-lg text-brand-subtle hover:text-brand"
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-lg text-brand-subtle hover:text-brand transition-colors k-press"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -322,14 +331,14 @@ export function AuthAndOnboardingView() {
             </div>
 
             {authMode === 'login' && (
-              <div className="flex justify-end pt-0.5">
+              <div className="flex justify-end -mt-1">
                 <button
                   type="button"
                   onClick={() => {
                     setAuthMode('recover');
                     setAuthError(null);
                   }}
-                  className="text-[11px] text-gothic hover:underline cursor-pointer py-1"
+                  className="min-h-[36px] inline-flex items-center text-[11px] text-gothic hover:underline cursor-pointer px-1 k-press"
                 >
                   Cambiar contraseña
                 </button>
@@ -350,13 +359,13 @@ export function AuthAndOnboardingView() {
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Repite la nueva contraseña"
-                      className="w-full rounded-xl border border-stoneborder bg-background py-2.5 pl-10 pr-12 text-[16px] text-brand placeholder-brand-subtle focus:border-gothic focus:outline-none"
+                      className="w-full min-h-[44px] rounded-xl border border-stoneborder bg-background py-2 pl-10 pr-12 text-[16px] text-brand placeholder-brand-subtle focus:border-gothic focus:outline-none transition-colors"
                     />
                     <button
                       type="button"
                       aria-label={showConfirmPassword ? 'Ocultar confirmación' : 'Mostrar confirmación'}
                       onClick={() => setShowConfirmPassword((v) => !v)}
-                      className="absolute right-0.5 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-lg text-brand-subtle hover:text-brand"
+                      className="absolute right-0.5 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-lg text-brand-subtle hover:text-brand transition-colors k-press"
                     >
                       {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
@@ -371,7 +380,7 @@ export function AuthAndOnboardingView() {
             {authError && (
               <p
                 role="alert"
-                className="rounded-xl border border-status-regress/40 bg-status-regress/10 px-3 py-2 text-xs text-brand"
+                className="rounded-xl border border-status-regress/40 bg-status-regress/10 px-3 py-2 text-xs text-brand k-pop-in"
               >
                 {authError}
               </p>
@@ -380,7 +389,7 @@ export function AuthAndOnboardingView() {
             <button
               type="submit"
               disabled={submittingAuth}
-              className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl bg-brand py-3.5 text-xs font-bold uppercase tracking-widest text-background transition-opacity disabled:opacity-60 active:scale-[0.99]"
+              className="w-full min-h-[46px] flex items-center justify-center gap-2 rounded-xl bg-brand py-3 text-xs font-bold uppercase tracking-widest text-background transition-opacity disabled:opacity-60 k-press"
             >
               <span>
                 {submittingAuth
@@ -401,7 +410,7 @@ export function AuthAndOnboardingView() {
                   setAuthMode('login');
                   setAuthError(null);
                 }}
-                className="w-full flex items-center justify-center gap-1 text-[11px] text-brand-muted hover:text-brand pt-1"
+                className="w-full min-h-[38px] flex items-center justify-center gap-1 text-[11px] text-brand-muted hover:text-brand transition-colors k-press"
               >
                 <ArrowLeft className="h-3 w-3" />
                 <span>Volver a Iniciar Sesión</span>
@@ -410,7 +419,7 @@ export function AuthAndOnboardingView() {
           </form>
         </div>
 
-        <div className="mt-6 flex items-center justify-center gap-2 text-[11px] text-brand-subtle text-center">
+        <div className="mt-4 flex items-center justify-center gap-2 text-[11px] text-brand-subtle text-center">
           <ShieldCheck className="h-3.5 w-3.5 text-gothic shrink-0" />
           <span>Datos respaldados en servidor: seguros aunque borres caché.</span>
         </div>
@@ -420,7 +429,7 @@ export function AuthAndOnboardingView() {
 
   // ==================== SCREEN 2: POST-REGISTRATION ONBOARDING ====================
   return (
-    <div className="min-h-[100dvh] px-5 ios-page-safe-pt pb-12 gothic-sanctuary-bg space-y-6">
+    <div className="min-h-[100dvh] px-4 sm:px-5 pt-[max(1rem,calc(var(--k-safe-top)+0.6rem))] pb-[max(1.25rem,calc(var(--k-safe-bottom)+1rem))] gothic-sanctuary-bg space-y-4">
       {/* Progress Indicator */}
       <div className="text-center space-y-1.5">
         <span className="font-gothic text-[11px] uppercase tracking-[0.22em] text-gothic">
@@ -428,12 +437,12 @@ export function AuthAndOnboardingView() {
         </span>
         <div className="flex items-center justify-center gap-2">
           <span
-            className={`h-1 w-12 rounded-full ${
+            className={`h-1 w-12 rounded-full transition-colors duration-200 ${
               onboardingStep >= 1 ? 'bg-gothic' : 'bg-stoneborder'
             }`}
           />
           <span
-            className={`h-1 w-12 rounded-full ${
+            className={`h-1 w-12 rounded-full transition-colors duration-200 ${
               onboardingStep >= 2 ? 'bg-gothic' : 'bg-stoneborder'
             }`}
           />
@@ -441,7 +450,7 @@ export function AuthAndOnboardingView() {
       </div>
 
       {onboardingStep === 1 ? (
-        <form onSubmit={handleSaveProfileStep} className="space-y-5 animate-fade-up">
+        <form onSubmit={handleSaveProfileStep} className="space-y-4 k-view-enter">
           <div className="text-center space-y-1">
             <h1 className="font-gothic text-xl font-semibold tracking-wide text-brand">
               Bienvenido, {user.displayName}
@@ -461,7 +470,7 @@ export function AuthAndOnboardingView() {
                   <button
                     type="button"
                     onClick={() => setSex('male')}
-                    className={`rounded-xl border py-2 text-xs font-medium ${
+                    className={`min-h-[42px] rounded-xl border py-2 text-xs font-medium transition-colors k-press ${
                       sex === 'male'
                         ? 'border-gothic bg-gothic/15 text-brand'
                         : 'border-stoneborder bg-background text-brand-muted'
@@ -472,7 +481,7 @@ export function AuthAndOnboardingView() {
                   <button
                     type="button"
                     onClick={() => setSex('female')}
-                    className={`rounded-xl border py-2 text-xs font-medium ${
+                    className={`min-h-[42px] rounded-xl border py-2 text-xs font-medium transition-colors k-press ${
                       sex === 'female'
                         ? 'border-gothic bg-gothic/15 text-brand'
                         : 'border-stoneborder bg-background text-brand-muted'
@@ -567,7 +576,7 @@ export function AuthAndOnboardingView() {
                     key={preset.val}
                     type="button"
                     onClick={() => setBodyFat(preset.val)}
-                    className={`rounded-lg border px-2.5 py-1 text-[11px] transition-colors ${
+                    className={`min-h-[34px] rounded-lg border px-2.5 py-1 text-[11px] transition-colors k-press ${
                       bodyFat === preset.val
                         ? 'border-gothic bg-gothic/15 text-brand'
                         : 'border-stoneborder bg-background text-brand-muted'
@@ -594,7 +603,7 @@ export function AuthAndOnboardingView() {
                     key={lv.id}
                     type="button"
                     onClick={() => setExperienceLevel(lv.id)}
-                    className={`rounded-xl border py-2 text-xs font-medium ${
+                    className={`min-h-[42px] rounded-xl border py-2 text-xs font-medium transition-colors k-press ${
                       experienceLevel === lv.id
                         ? 'border-gothic bg-gothic/15 text-brand'
                         : 'border-stoneborder bg-background text-brand-muted'
@@ -628,14 +637,14 @@ export function AuthAndOnboardingView() {
 
           <button
             type="submit"
-            className="w-full flex items-center justify-center gap-2 rounded-xl bg-brand py-3.5 text-xs font-bold uppercase tracking-widest text-background active:scale-[0.99]"
+            className="w-full min-h-[46px] flex items-center justify-center gap-2 rounded-xl bg-brand py-3 text-xs font-bold uppercase tracking-widest text-background k-press"
           >
             <span>Guardar y Continuar</span>
             <ArrowRight className="h-4 w-4" />
           </button>
         </form>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-4 k-view-enter">
           <RoutineSetupConfigurator
             profile={profile}
             onSaveRoutine={async (createdRoutine) => {

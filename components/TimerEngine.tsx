@@ -874,8 +874,8 @@ export function FloatingWorkoutTimerHUD() {
   // Subtle auto-saved confirmation toast when timer finishes or is stopped
   if (!snapshot.isActive && !isDrawerExpanded && snapshot.lastAutoSavedNotice) {
     return (
-      <div className="fixed inset-x-0 bottom-[calc(4.4rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[430px] px-4 pointer-events-none">
-        <div className="rounded-xl border border-stoneborder bg-surface/95 px-3 py-2 text-center text-xs text-brand-muted shadow-xl backdrop-blur-md animate-fade-up">
+      <div className="fixed inset-x-0 bottom-[calc(var(--k-nav-h)+var(--k-safe-bottom)+0.5rem)] z-40 mx-auto w-full md:max-w-[460px] px-3 pointer-events-none">
+        <div className="rounded-xl border border-stoneborder bg-surface/95 px-3 py-2 text-center text-xs text-brand-muted shadow-md backdrop-blur-md k-pop-in">
           ✓ {snapshot.lastAutoSavedNotice}
         </div>
       </div>
@@ -892,32 +892,32 @@ export function FloatingWorkoutTimerHUD() {
         : 'Descanso';
 
   return (
-    <div className="fixed inset-x-0 bottom-[calc(4.4rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[430px] px-3 pointer-events-none">
-      <div className="pointer-events-auto rounded-2xl border border-stoneborder bg-surface/95 shadow-2xl backdrop-blur-xl overflow-hidden">
+    <div className="fixed inset-x-0 bottom-[calc(var(--k-nav-h)+var(--k-safe-bottom)+0.5rem)] z-40 mx-auto w-full md:max-w-[460px] px-3 pointer-events-none">
+      <div className="pointer-events-auto rounded-2xl border border-stoneborder bg-surface/95 shadow-2xl backdrop-blur-xl overflow-hidden k-pop-in">
         {snapshot.isActive && (
-          <div className="h-[2px] w-full bg-background">
+          <div className="h-[2px] w-full bg-background overflow-hidden">
             <div
-              className="h-full bg-gothic transition-[width] duration-100"
-              style={{ width: `${Math.round(snapshot.progressFraction * 100)}%` }}
+              className="h-full w-full origin-left bg-gothic transition-transform duration-150 ease-linear"
+              style={{ transform: `scaleX(${Math.max(0, Math.min(1, snapshot.progressFraction))})` }}
             />
           </div>
         )}
 
-        <div className="flex items-center justify-between px-3.5 py-2.5">
+        <div className="flex items-center justify-between gap-2 px-3 py-2">
           <button
             type="button"
             onClick={() => setDrawerExpanded(!isDrawerExpanded)}
-            className="flex items-center gap-2 min-w-0 flex-1 text-left"
+            className="flex items-center gap-1.5 min-w-0 flex-1 text-left k-press"
           >
             <Timer className="h-3.5 w-3.5 shrink-0 text-gothic" />
-            <span className="text-[11px] font-medium text-gothic">
+            <span className="text-[11px] font-medium text-gothic shrink-0">
               {phaseTag}
             </span>
             <span className="truncate text-xs text-brand-muted">{snapshot.label}</span>
           </button>
 
-          <div className="flex items-center gap-1.5">
-            <span className="font-mono text-lg font-medium tabular-nums text-brand mr-1">
+          <div className="flex items-center gap-1 shrink-0">
+            <span className="font-mono text-base sm:text-lg font-medium tabular-nums text-brand mr-0.5">
               {formatTimerMs(snapshot.phaseRemainingMs, true)}
             </span>
 
@@ -926,7 +926,7 @@ export function FloatingWorkoutTimerHUD() {
                 <button
                   type="button"
                   onClick={() => adjustCurrentPhaseSeconds(15)}
-                  className="rounded-lg border border-stoneborder bg-background px-2 py-1 text-[11px] text-brand-muted hover:text-brand active:scale-95"
+                  className="min-h-[36px] min-w-[36px] rounded-lg border border-stoneborder bg-background px-2 py-1 text-[11px] text-brand-muted hover:text-brand transition-colors k-press"
                 >
                   +15
                 </button>
@@ -934,7 +934,7 @@ export function FloatingWorkoutTimerHUD() {
                   type="button"
                   onClick={togglePauseResume}
                   aria-label="Pausar o reanudar"
-                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-gothic/50 bg-gothic/20 text-brand active:scale-95"
+                  className="flex h-9 w-9 min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-gothic/50 bg-gothic/20 text-brand transition-colors k-press"
                 >
                   {snapshot.isRunning ? (
                     <Pause className="h-3.5 w-3.5 fill-current" />
@@ -946,7 +946,8 @@ export function FloatingWorkoutTimerHUD() {
                   type="button"
                   onClick={stopTimer}
                   title="Detener y registrar en la sesión"
-                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-stoneborder bg-background text-brand-muted active:scale-95"
+                  aria-label="Detener y registrar en la sesión"
+                  className="flex h-9 w-9 min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-stoneborder bg-background text-brand-muted hover:text-brand transition-colors k-press"
                 >
                   <Square className="h-3 w-3 fill-current" />
                 </button>
@@ -955,8 +956,9 @@ export function FloatingWorkoutTimerHUD() {
 
             <button
               type="button"
+              aria-label={isDrawerExpanded ? 'Contraer controles' : 'Expandir controles'}
               onClick={() => setDrawerExpanded(!isDrawerExpanded)}
-              className="flex h-7 w-6 items-center justify-center text-brand-muted"
+              className="flex h-9 w-9 min-h-[36px] min-w-[36px] items-center justify-center text-brand-muted hover:text-brand transition-colors k-press"
             >
               {isDrawerExpanded ? (
                 <ChevronDown className="h-4 w-4" />
@@ -968,27 +970,27 @@ export function FloatingWorkoutTimerHUD() {
         </div>
 
         {isDrawerExpanded && (
-          <div className="border-t border-stoneborder p-3 space-y-2.5 bg-background/80">
+          <div className="border-t border-stoneborder p-3 space-y-2.5 bg-background/80 k-pop-in">
             {snapshot.isActive && (
               <div className="grid grid-cols-4 gap-1.5">
                 <button
                   type="button"
                   onClick={() => adjustCurrentPhaseSeconds(-15)}
-                  className="rounded-xl border border-stoneborder bg-surface py-2 text-xs text-brand-muted"
+                  className="min-h-[38px] rounded-xl border border-stoneborder bg-surface py-2 text-xs text-brand-muted hover:text-brand transition-colors k-press"
                 >
                   -15s
                 </button>
                 <button
                   type="button"
                   onClick={() => adjustCurrentPhaseSeconds(15)}
-                  className="rounded-xl border border-stoneborder bg-surface py-2 text-xs text-brand-muted"
+                  className="min-h-[38px] rounded-xl border border-stoneborder bg-surface py-2 text-xs text-brand-muted hover:text-brand transition-colors k-press"
                 >
                   +15s
                 </button>
                 <button
                   type="button"
                   onClick={resetTimer}
-                  className="inline-flex items-center justify-center gap-1 rounded-xl border border-stoneborder bg-surface py-2 text-xs text-brand-muted"
+                  className="min-h-[38px] inline-flex items-center justify-center gap-1 rounded-xl border border-stoneborder bg-surface py-2 text-xs text-brand-muted hover:text-brand transition-colors k-press"
                 >
                   <RotateCcw className="h-3 w-3" />
                   Reiniciar
@@ -996,7 +998,7 @@ export function FloatingWorkoutTimerHUD() {
                 <button
                   type="button"
                   onClick={skipCurrentPhase}
-                  className="inline-flex items-center justify-center gap-1 rounded-xl border border-gothic/40 bg-gothic/15 py-2 text-xs font-medium text-brand"
+                  className="min-h-[38px] inline-flex items-center justify-center gap-1 rounded-xl border border-gothic/40 bg-gothic/15 py-2 text-xs font-medium text-brand transition-colors k-press"
                 >
                   <FastForward className="h-3 w-3" />
                   Fin
@@ -1008,7 +1010,7 @@ export function FloatingWorkoutTimerHUD() {
             {snapshot.isActive && (snapshot.kind === 'intervals' || snapshot.kind === 'isometric') && (
               <div className="pt-0.5">
                 {hudConfirmCancel ? (
-                  <div className="rounded-xl border border-status-regress/50 bg-status-regress/15 p-2 flex items-center justify-between gap-2 animate-fade-up">
+                  <div className="rounded-xl border border-status-regress/50 bg-status-regress/15 p-2 flex items-center justify-between gap-2 k-pop-in">
                     <span className="text-[11px] font-medium text-brand">
                       {snapshot.kind === 'isometric'
                         ? '¿Descartar isometría actual?'
@@ -1021,14 +1023,14 @@ export function FloatingWorkoutTimerHUD() {
                           cancelTimer();
                           setHudConfirmCancel(false);
                         }}
-                        className="rounded-lg bg-status-regress px-2 py-0.5 text-[10px] font-bold text-white shadow active:scale-95"
+                        className="min-h-[32px] rounded-lg bg-gothic-crimson px-2.5 py-1 text-[10px] font-bold text-white shadow k-press"
                       >
                         Sí, cancelar
                       </button>
                       <button
                         type="button"
                         onClick={() => setHudConfirmCancel(false)}
-                        className="rounded-lg border border-stoneborder bg-background px-2 py-0.5 text-[10px] text-brand-muted hover:text-brand"
+                        className="min-h-[32px] rounded-lg border border-stoneborder bg-background px-2.5 py-1 text-[10px] text-brand-muted hover:text-brand transition-colors k-press"
                       >
                         No
                       </button>
@@ -1038,7 +1040,7 @@ export function FloatingWorkoutTimerHUD() {
                   <button
                     type="button"
                     onClick={() => setHudConfirmCancel(true)}
-                    className="w-full flex items-center justify-center gap-1 rounded-xl border border-status-regress/35 bg-status-regress/10 py-1.5 text-[11px] font-medium text-brand hover:bg-status-regress/20 active:scale-98"
+                    className="w-full min-h-[36px] flex items-center justify-center gap-1 rounded-xl border border-status-regress/35 bg-status-regress/10 py-1.5 text-[11px] font-medium text-brand hover:bg-status-regress/20 transition-colors k-press"
                   >
                     <XCircle className="h-3.5 w-3.5 text-status-regress" />
                     <span>
@@ -1057,7 +1059,7 @@ export function FloatingWorkoutTimerHUD() {
                   key={sec}
                   type="button"
                   onClick={() => startRestTimer(sec, `Descanso ${sec}s`)}
-                  className="rounded-xl border border-stoneborder bg-surface py-1.5 font-mono text-[11px] text-brand-muted hover:text-brand active:scale-95"
+                  className="min-h-[36px] rounded-xl border border-stoneborder bg-surface py-1.5 font-mono text-[11px] text-brand-muted hover:text-brand transition-colors k-press"
                 >
                   {sec >= 180 && sec % 60 === 0 ? `${sec / 60}m` : `${sec}s`}
                 </button>

@@ -135,6 +135,20 @@ export function ExercisePickerModal({
     setShowMuscleOverride(false);
   }, [trimmedQuery]);
 
+  // Escape key closes picker unless a nested child modal is open
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      if (pendingOutOfContext) setPendingOutOfContext(null);
+      else if (inspectedExercise) setInspectedExercise(null);
+      else onClose();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [isOpen, pendingOutOfContext, inspectedExercise, onClose]);
+
   if (!isOpen) return null;
 
   const meta = MODE_META[mode];
@@ -181,10 +195,16 @@ export function ExercisePickerModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-md">
-      <div className="w-full max-w-[430px] h-[85dvh] max-h-[85dvh] flex flex-col rounded-t-3xl border-t border-x border-stoneborder bg-surface shadow-2xl animate-fade-up pb-[env(safe-area-inset-bottom)]">
+    <div
+      className="k-backdrop-enter fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-md pt-[calc(var(--k-safe-top,0px)+0.75rem)]"
+      onClick={onClose}
+    >
+      <div
+        className="k-sheet-enter w-full md:max-w-[460px] h-[86dvh] max-h-[calc(100dvh-var(--k-safe-top,0px)-0.75rem)] flex flex-col rounded-t-3xl border-t border-x border-stoneborder bg-surface shadow-2xl pb-[calc(var(--k-safe-bottom,0px)+0.75rem)]"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
-        <div className="shrink-0 flex items-center justify-between border-b border-stoneborder px-5 py-3.5">
+        <div className="shrink-0 flex items-center justify-between border-b border-stoneborder px-4 py-3">
           <div>
             <span className="text-[11px] font-medium text-gothic">{meta.label}</span>
             <h3 className="font-gothic text-sm font-semibold text-brand">Elegir Ejercicio</h3>
@@ -193,14 +213,14 @@ export function ExercisePickerModal({
             type="button"
             onClick={onClose}
             aria-label="Cerrar buscador"
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl border border-stoneborder bg-background text-brand-muted hover:text-brand"
+            className="k-press min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl border border-stoneborder bg-background text-brand-muted hover:text-brand"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Search Input */}
-        <div className="shrink-0 p-4 space-y-2.5 border-b border-stoneborder">
+        <div className="shrink-0 p-3.5 space-y-2.5 border-b border-stoneborder">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-subtle" />
             <input
@@ -330,14 +350,14 @@ export function ExercisePickerModal({
                           handleCreateCustom(aiResolved.canonicalName, aiResolved.muscleGroup);
                         }
                       }}
-                      className="min-h-[38px] flex-1 rounded-lg bg-gothic py-1.5 px-2 text-xs font-bold text-background uppercase tracking-wider hover:opacity-90 active:scale-95"
+                      className="k-press min-h-[40px] flex-1 rounded-lg bg-gothic py-1.5 px-2 text-xs font-bold text-background uppercase tracking-wider hover:opacity-90"
                     >
                       Usar Oficial
                     </button>
                     <button
                       type="button"
                       onClick={() => handleCreateCustom(trimmedQuery)}
-                      className="min-h-[38px] flex-1 rounded-lg border border-stoneborder bg-surface py-1.5 px-2 text-[11px] font-medium text-brand hover:border-gothic/50 active:scale-95"
+                      className="k-press min-h-[40px] flex-1 rounded-lg border border-stoneborder bg-surface py-1.5 px-2 text-[11px] font-medium text-brand hover:border-gothic/50"
                     >
                       Crear &quot;{trimmedQuery}&quot;
                     </button>
@@ -408,7 +428,7 @@ export function ExercisePickerModal({
                         customMuscleOverride || aiResolved.muscleGroup
                       )
                     }
-                    className="min-h-[42px] w-full flex items-center justify-center gap-1.5 rounded-xl border border-gothic/45 bg-gothic/15 py-2 px-3 text-xs font-semibold text-brand hover:bg-gothic/20 active:scale-95"
+                    className="k-press min-h-[44px] w-full flex items-center justify-center gap-1.5 rounded-xl border border-gothic/45 bg-gothic/15 py-2 px-3 text-xs font-semibold text-brand hover:bg-gothic/20"
                   >
                     <Plus className="h-3.5 w-3.5 text-gothic" />
                     Añadir &quot;{trimmedQuery}&quot;
@@ -420,7 +440,7 @@ export function ExercisePickerModal({
         </div>
 
         {/* Clean Results List */}
-        <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y divide-y divide-stoneborder/60 px-4 py-1">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y divide-y divide-stoneborder/60 px-4 py-1">
           {matches.map(({ item, matchedAlias }) => {
             const ghost = getLastExerciseGhost(sessions, item.id, item.name);
             const prof =
@@ -462,7 +482,7 @@ export function ExercisePickerModal({
                     }
                     title="Ver ficha biomecánica profunda"
                     aria-label={`Ver biomecánica de ${item.name}`}
-                    className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg border border-stoneborder bg-background text-brand-muted hover:border-gothic/50 hover:text-brand"
+                    className="k-press min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg border border-stoneborder bg-background text-brand-muted hover:border-gothic/50 hover:text-brand"
                   >
                     <Brain className="h-3.5 w-3.5 text-gothic" />
                   </button>
@@ -470,7 +490,7 @@ export function ExercisePickerModal({
                     type="button"
                     onClick={() => handleSelect(item)}
                     aria-label={`Añadir ${item.name}`}
-                    className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg border border-gothic/35 bg-gothic/15 text-gothic hover:bg-gothic/25"
+                    className="k-press min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg border border-gothic/35 bg-gothic/15 text-gothic hover:bg-gothic/25"
                   >
                     <Plus className="h-4 w-4" />
                   </button>

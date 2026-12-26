@@ -1,0 +1,188 @@
+/* ==========================================================================
+   KAIROS — Gabi "Cloud Café" Theme (Miniso / Pastel Miniature Aesthetic)
+   Scoped strictly to `html[data-user-theme="gabi"]` so default dark Kairos
+   remains 100% untouched. Zero layout shift, WCAG AA/AAA verified contrast.
+   ========================================================================== */
+
+html[data-user-theme="gabi"] {
+  color-scheme: light;
+
+  /* Core RGB Channel Tokens (consumed via rgb(var(--k-*) / <alpha-value>)) */
+  --k-bg: 252 248 250;            /* #FCF8FA — warm cloud cream canvas */
+  --k-surface: 255 255 255;       /* #FFFFFF — crisp porcelain milk card */
+  --k-elevated: 243 246 252;      /* #F3F6FC — soft baby-cloud tint */
+  --k-border: 222 216 228;        /* #DED8E4 — delicate lavender-blush hairline */
+
+  /* Typography Ink Tokens (WCAG AA/AAA verified on bg, surface, elevated) */
+  --k-brand: 62 49 56;            /* #3E3138 — warm cocoa-espresso (11.4–12.3:1) */
+  --k-brand-muted: 98 81 91;      /* #62515B — rose-slate muted ink (6.8–7.4:1) */
+  --k-brand-subtle: 118 99 111;   /* #76636F — soft mauve subtle ink (5.1–5.5:1) */
+
+  /* Signature Feminine Accents (Periwinkle Cloud-Sky + Blush Ribbon) */
+  --k-gothic: 42 91 160;          /* #2A5BA0 — crisp periwinkle sky (6.4–6.8:1) */
+  --k-gothic-muted: 68 106 158;   /* #446A9E — soft slate-sky secondary (5.0–5.5:1) */
+  --k-crimson: 190 42 88;         /* #BE2A58 — berry-rose alert (5.3–5.7:1) */
+
+  /* Harmonious Pastel-Tuned Discipline & Status Accents (>= 4.8:1 on light) */
+  --k-mode-hypertrophy: 52 96 186;    /* #3460BA — soft cobalt */
+  --k-mode-strength: 148 92 14;       /* #945C0E — deep honey amber */
+  --k-mode-calisthenics: 21 122 92;   /* #157A5C — mint sage emerald */
+  --k-mode-hyrox: 178 72 40;          /* #B24828 — warm peach terracotta */
+  --k-mode-cardio: 22 110 156;        /* #166E9C — sky lagoon blue */
+  --k-status-advance: 21 122 92;      /* #157A5C — sage emerald */
+  --k-status-regress: 188 46 84;      /* #BC2E54 — berry rose */
+
+  /* Internal Decorative Tokens */
+  --gabi-blush: 243 175 198;      /* #F3AFC6 — ribbon sakura blush */
+  --gabi-blush-ink: 170 60 100;   /* #AA3C64 — legible blush rose text */
+  --gabi-cloud-sky: 204 226 250;  /* #CCE2FA — soft cloud wash */
+  --gabi-shadow-ink: 98 81 91;    /* #62515B — airy cocoa shadow tint */
+
+  background-color: rgb(var(--k-bg));
+  color: rgb(var(--k-brand));
+  overflow-x: clip;
+  scrollbar-color: rgb(var(--k-border)) transparent;
+}
+
+html[data-user-theme="gabi"] body {
+  background-color: rgb(var(--k-bg));
+  color: rgb(var(--k-brand));
+  overflow-x: clip;
+  caret-color: rgb(var(--k-gothic));
+}
+
+html[data-user-theme="gabi"] ::selection {
+  background-color: rgb(var(--gabi-blush) / 0.42);
+  color: rgb(var(--k-brand));
+}
+
+html[data-user-theme="gabi"] :focus-visible {
+  outline: 2px solid rgb(var(--k-gothic));
+  outline-offset: 2px;
+}
+
+/* Soft cloud-sky + whisper-sakura ambient canvas wash (zero heavy gradients) */
+html[data-user-theme="gabi"] .gothic-sanctuary-bg {
+  background-image:
+    radial-gradient(
+      ellipse 95% 240px at 20% -8%,
+      rgb(var(--gabi-cloud-sky) / 0.55),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 80% 210px at 88% -4%,
+      rgb(var(--gabi-blush) / 0.28),
+      transparent 70%
+    );
+}
+
+/* Delicate periwinkle-to-blush hairline divider */
+html[data-user-theme="gabi"] .gothic-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(var(--k-gothic) / 0.28) 38%,
+    rgb(var(--gabi-blush) / 0.55) 62%,
+    transparent 100%
+  );
+}
+
+/* Airy porcelain milk elevation shadow instead of obsidian black */
+html[data-user-theme="gabi"] .kairos-card-alive {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+    0 6px 20px -8px rgb(var(--gabi-shadow-ink) / 0.14),
+    0 1px 3px -1px rgb(var(--gabi-shadow-ink) / 0.08);
+}
+
+/* Gentle pastel range slider thumbs */
+html[data-user-theme="gabi"] input[type="range"]::-webkit-slider-thumb {
+  background: rgb(var(--k-gothic));
+  border: 2px solid rgb(var(--k-surface));
+  box-shadow: 0 2px 6px rgb(var(--gabi-shadow-ink) / 0.24);
+}
+
+html[data-user-theme="gabi"] input[type="range"]::-moz-range-thumb {
+  background: rgb(var(--k-gothic));
+  border: 2px solid rgb(var(--k-surface));
+  box-shadow: 0 2px 6px rgb(var(--gabi-shadow-ink) / 0.24);
+}
+
+/* Subtle custom scrollbars for light porcelain surfaces */
+html[data-user-theme="gabi"] ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+html[data-user-theme="gabi"] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html[data-user-theme="gabi"] ::-webkit-scrollbar-thumb {
+  background-color: rgb(var(--k-border));
+  border-radius: 9999px;
+}
+
+html[data-user-theme="gabi"] ::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(var(--k-gothic) / 0.45);
+}
+
+/* Pure GPU-composited mascot micro-motion (transform/opacity only) */
+@keyframes gabi-cloud-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-2px) rotate(-1.5deg);
+  }
+}
+
+@keyframes gabi-peek-sway {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-2px) rotate(1.8deg);
+  }
+}
+
+@keyframes gabi-sparkle-breathe {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gabi-mascot-bob {
+    animation: gabi-cloud-bob 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    will-change: transform;
+  }
+
+  .gabi-mascot-peek {
+    animation: gabi-peek-sway 5.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    transform-origin: center bottom;
+    will-change: transform;
+  }
+
+  .gabi-sparkle-soft {
+    animation: gabi-sparkle-breathe 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    transform-origin: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gabi-mascot-bob,
+  .gabi-mascot-peek,
+  .gabi-sparkle-soft {
+    animation: none;
+  }
+}

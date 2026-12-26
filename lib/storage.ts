@@ -81,18 +81,32 @@ export function loadAuthTokenFromStorage(): string | null {
   }
 }
 
+let lastWrittenUserJson: string | null = null;
+let lastWrittenDataKey: string | null = null;
+let lastWrittenDataJson: string | null = null;
+
 export function saveCachedUserSnapshot(snapshot: PersistedUserDataSnapshot | null): void {
   if (typeof window === 'undefined') return;
   try {
     if (!snapshot) {
       window.localStorage.removeItem(CACHED_USER_KEY);
+      lastWrittenUserJson = null;
+      lastWrittenDataKey = null;
+      lastWrittenDataJson = null;
       return;
     }
-    window.localStorage.setItem(CACHED_USER_KEY, JSON.stringify(snapshot.user));
-    window.localStorage.setItem(
-      userKey(snapshot.user.id, 'data'),
-      JSON.stringify(snapshot)
-    );
+    const nextUserJson = JSON.stringify(snapshot.user);
+    if (nextUserJson !== lastWrittenUserJson) {
+      window.localStorage.setItem(CACHED_USER_KEY, nextUserJson);
+      lastWrittenUserJson = nextUserJson;
+    }
+    const key = userKey(snapshot.user.id, 'data');
+    const nextDataJson = JSON.stringify(snapshot);
+    if (key !== lastWrittenDataKey || nextDataJson !== lastWrittenDataJson) {
+      window.localStorage.setItem(key, nextDataJson);
+      lastWrittenDataKey = key;
+      lastWrittenDataJson = nextDataJson;
+    }
   } catch {
     // Ignore quota issues
   }

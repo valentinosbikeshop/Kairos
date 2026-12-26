@@ -22,16 +22,23 @@ export function SoundSettingsButton() {
   }, []);
 
   useEffect(() => {
-    if (open) {
-      const originalOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = originalOverflow;
-      };
-    }
+    if (!open) return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
   }, [open]);
 
-  const isMuted = audioSettings.gainPercent === 0;
+  const safeGain = Number.isFinite(audioSettings?.gainPercent)
+    ? Math.max(0, Math.min(200, Math.round(audioSettings.gainPercent)))
+    : 115;
+  const isMuted = safeGain === 0;
 
   return (
     <>
@@ -42,15 +49,15 @@ export function SoundSettingsButton() {
           setOpen(true);
         }}
         aria-label="Configurar volumen y tonos"
-        className="inline-flex items-center gap-1.5 rounded-xl border border-stoneborder bg-surface px-3 py-1.5 text-xs font-medium text-brand-muted hover:border-gothic/50 hover:text-brand active:scale-95"
+        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border border-stoneborder bg-surface px-2 text-[11px] font-medium text-brand-muted hover:border-gothic/50 hover:text-brand active:scale-95 whitespace-nowrap"
       >
         {isMuted ? (
-          <VolumeX className="h-3.5 w-3.5 text-brand-subtle" />
+          <VolumeX className="h-3.5 w-3.5 text-brand-subtle shrink-0" />
         ) : (
-          <Volume2 className="h-3.5 w-3.5 text-gothic" />
+          <Volume2 className="h-3.5 w-3.5 text-gothic shrink-0" />
         )}
         <span className="tabular-nums">
-          {isMuted ? 'Silencio' : `${audioSettings.gainPercent}%`}
+          {isMuted ? 'Mute' : `${safeGain}%`}
         </span>
       </button>
 
@@ -101,10 +108,22 @@ export function AudioMixerPanel() {
   );
   const [testingSound, setTestingSound] = useState(false);
   const [audioHealth, setAudioHealth] = useState<KairosAudioHealth>('locked');
+  const timersRef = React.useRef<ReturnType<typeof setTimeout>[]>([]);
 
   useEffect(() => {
-    return kairosAudio.subscribeHealth(setAudioHealth);
+    const timers = timersRef.current;
+    const unsub = kairosAudio.subscribeHealth(setAudioHealth);
+    return () => {
+      unsub();
+      timers.forEach((t) => clearTimeout(t));
+      timersRef.current = [];
+    };
   }, []);
+
+  const schedule = (fn: () => void, ms: number) => {
+    const id = setTimeout(fn, ms);
+    timersRef.current.push(id);
+  };
 
   const setGain = (nextVal: number) => {
     const clamped = Math.max(0, Math.min(200, Math.round(nextVal / 5) * 5));
@@ -119,7 +138,7 @@ export function AudioMixerPanel() {
     kairosAudio.unlock(true);
     const restoredGain = audioSettings.gainPercent === 0 ? lastSavedGain : audioSettings.gainPercent;
     updateAudioSettings({ profile, gainPercent: restoredGain });
-    setTimeout(() => {
+    schedule(() => {
       kairosAudio.playCompletionCue('work');
     }, 35);
   };
@@ -131,8 +150,8 @@ export function AudioMixerPanel() {
     }
     setTestingSound(true);
     kairosAudio.playCountdownPip(2);
-    setTimeout(() => kairosAudio.playCountdownPip(1), 320);
-    setTimeout(() => {
+    schedule(() => kairosAudio.playCountdownPip(1), 320);
+    schedule(() => {
       kairosAudio.playCompletionCue('finish');
       setTestingSound(false);
     }, 660);
@@ -180,7 +199,7 @@ export function AudioMixerPanel() {
             value={audioSettings.gainPercent}
             onChange={(e) => setGain(Number(e.target.value))}
             aria-label="Regulador de volumen 0 a 200 por ciento"
-            className="h-2 flex-1 cursor-pointer appearance-none rounded-lg bg-elevated accent-[#B5A082]"
+            className="h-2 flex-1 cursor-pointer appearance-none rounded-lg bg-elevated accent-[rgb(var(--k-gothic))]"
           />
 
           <button

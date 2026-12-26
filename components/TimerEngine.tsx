@@ -204,9 +204,13 @@ export function TimerEngineProvider({ children }: { children: React.ReactNode })
   const [isDrawerExpanded, setDrawerExpanded] = useState(false);
   const [wakeLockActive, setWakeLockActive] = useState(false);
   const [lastAutoSavedNotice, setLastAutoSavedNotice] = useState<string | null>(null);
-  const [notificationPermission, setNotificationPermission] = useState<LockNotificationStatus>(() =>
-    getNotificationPermissionStatus()
+  const [notificationPermission, setNotificationPermission] = useState<LockNotificationStatus>(
+    'unsupported'
   );
+
+  useEffect(() => {
+    setNotificationPermission(getNotificationPermissionStatus());
+  }, []);
 
   const handleRequestPermission = useCallback(async () => {
     const granted = await requestLockNotificationPermission();
@@ -238,6 +242,8 @@ export function TimerEngineProvider({ children }: { children: React.ReactNode })
   const wakeLockRef = useRef<WakeLockSentinelLike | null>(null);
   const conclusionCallbackRef = useRef<((event: TimerConclusionEvent) => void) | null>(null);
   const noticeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const livePhaseRef = useRef<IntervalPhase>('rest');
+  const livePhaseRemainingMsRef = useRef<number>(0);
 
   const registerTimerConclusionHandler = useCallback(
     (fn: (event: TimerConclusionEvent) => void) => {
@@ -332,7 +338,12 @@ export function TimerEngineProvider({ children }: { children: React.ReactNode })
   }, [snapshot.isActive, snapshot.isRunning]);
 
   useEffect(() => {
-    return () => kairosAudio.setKeepAlive(false);
+    return () => {
+      kairosAudio.setKeepAlive(false);
+      stopSilentBackgroundAudio();
+      stopBackgroundWorkerClock();
+      if (noticeTimeoutRef.current) clearTimeout(noticeTimeoutRef.current);
+    };
   }, []);
 
   const computeAndSyncState = useCallback(() => {
@@ -402,6 +413,8 @@ export function TimerEngineProvider({ children }: { children: React.ReactNode })
     const activeSeg = segments[foundIdx];
     const phaseElapsedMs = totalElapsedMs - segStartMs;
     const phaseRemainingMs = Math.max(0, activeSeg.durationMs - phaseElapsedMs);
+    livePhaseRef.current = activeSeg.phase;
+    livePhaseRemainingMsRef.current = phaseRemainingMs;
 
     if (isRunningRef.current && foundIdx > lastSegmentIdxRef.current) {
       lastSegmentIdxRef.current = foundIdx;
@@ -483,7 +496,7 @@ export function TimerEngineProvider({ children }: { children: React.ReactNode })
     let rafId = 0;
 
     if (snapshot.isActive && snapshot.isRunning) {
-      const targetEndTime = Date.now() + snapshot.phaseRemainingMs;
+      const targetEndTime = Date.now() + Math.max(0, livePhaseRemainingMsRef.current);
       stopWorker = startBackgroundWorkerClock(() => {
         computeAndSyncState();
       }, targetEndTime);
@@ -508,10 +521,10 @@ export function TimerEngineProvider({ children }: { children: React.ReactNode })
       if (document.visibilityState === 'hidden' && isActiveRef.current && isRunningRef.current) {
         const cfg = configRef.current;
         if (cfg) {
-          const remSec = Math.max(0, Math.round(snapshot.phaseRemainingMs / 1000));
+          const remSec = Math.max(0, Math.round(livePhaseRemainingMsRef.current / 1000));
           void emitLockScreenTimerNotification({
             title: cfg.label,
-            body: `${snapshot.phase === 'rest' ? 'Descanso' : 'Trabajo'}: ${remSec}s restante`,
+            body: `${livePhaseRef.current === 'rest' ? 'Descanso' : 'Trabajo'}: ${remSec}s restante`,
             isFinished: false,
           });
         }
@@ -529,7 +542,7 @@ export function TimerEngineProvider({ children }: { children: React.ReactNode })
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pagehide', onVisibility);
     };
-  }, [computeAndSyncState, snapshot.isActive, snapshot.isRunning, snapshot.phase, snapshot.phaseRemainingMs]);
+  }, [computeAndSyncState, snapshot.isActive, snapshot.isRunning]);
 
   const launchConfig = useCallback(
     (cfg: ActiveTimerConfig) => {
@@ -677,6 +690,8 @@ export function TimerEngineProvider({ children }: { children: React.ReactNode })
             segments[i].durationMs + deltaSeconds * 1000
           );
           segments[i] = { ...segments[i], durationMs: nextDuration };
+          firedPipsRef.current.delete(`${i}_5`);
+          firedPipsRef.current.delete(`${i}_4`);
           firedPipsRef.current.delete(`${i}_3`);
           firedPipsRef.current.delete(`${i}_2`);
           firedPipsRef.current.delete(`${i}_1`);

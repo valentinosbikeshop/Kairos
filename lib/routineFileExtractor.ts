@@ -70,7 +70,7 @@ const NOISE_LINE_REGEX =
   /^(?:ejercicio[s]?|series|repeticiones|reps|descanso|pausa|notas?|observaciones|objetivo|semana\s+\d+|mesociclo|microciclo|entrenador|coach|alumno|atleta|nombre|fecha|p[aá]gina\s+\d+|calentamiento\s+general|movilidad\s+articular|estiramiento[s]?|hidrataci[oó]n|www\.|https?:\/\/|@[\w.]+)$/i;
 
 const EXERCISE_KEYWORD_HINT_REGEX =
-  /\b(?:press|banca|inclinad[oa]|declinad[oa]|aperturas?|cruces?|pec\s*deck|fondos?|dips?|flexiones|lagartijas|push\s*ups?|dominadas?|pull\s*ups?|chin\s*ups?|jal[oó]n|remo|row|pull\s*over|face\s*pull|p[aá]jaros|elevaciones|laterales|vuelos|militar|hombro|arnold|encogimientos|trapecio|curl|b[ií]ceps|martillo|predicador|bayesian|ara[ñn]a|tr[ií]ceps|franc[eé]s|rompecr[aá]neos|rompecabezas|copa|katana|extensi[oó]n|pushdown|sentadilla|squat|prensa|hack|zancadas?|estocadas?|lunges?|b[uú]lgara|peso\s*muerto|rumano|rdl|deadlift|hip\s*thrust|puente|gl[uú]teo|patada|abducci[oó]n|aducci[oó]n|femoral|isquios?|cu[aá]driceps|sill[oó]n|camilla|gemelos?|pantorrilla|calf|plancha|plank|crunch|abdominal|rueda|ab\s*wheel|leg\s*raise|l-sit|front\s*lever|back\s*lever|handstand|pino|muscle\s*up|pistol|cuerda|saltos?|double\s*unders?|running|correr|carrera|sprint|remo\s*erg|skierg|sled|trineo|burpees?|wall\s*balls?|farmers?|lunges|nataci[oó]n|crol|bicicleta|ciclismo)\b/i;
+  /\b(?:press|banca|inclinad[oa]|declinad[oa]|aperturas?|cruces?|pec\s*deck|peck\s*deck|fondos?|dips?|flexiones|lagartijas|push\s*ups?|dominadas?|pull\s*ups?|chin\s*ups?|jal[oó]n|remo|remos|row|pull\s*over|face\s*pull|p[aá]jaros|elevaciones|laterales|vuelos|militar|hombro|arnold|encogimientos|trapecio|curl|b[ií]ceps|martillo|predicador|bayesian|ara[ñn]a|tr[ií]ceps|franc[eé]s|rompecr[aá]neos|rompecabezas|copa|katana|extensi[oó]n|pushdown|sentadilla|squat|prensa|hack|zancadas?|estocadas?|lunges?|b[uú]lgara|peso\s*muerto|rumano|rdl|deadlift|hip\s*thrust|puente|gl[uú]teo|patada|abducci[oó]n|aducci[oó]n|abductor|aductor|femoral|isquios?|cu[aá]driceps|sill[oó]n|camilla|gemelos?|pantorrilla|calf|plancha|plank|crunch|abdominal|rueda|ab\s*wheel|leg\s*raise|l-sit|front\s*lever|back\s*lever|handstand|pino|muscle\s*up|pistol|cuerda|battle\s*rope|saltos?|double\s*unders?|running|correr|carrera|sprint|remo\s*erg|skierg|sled|trineo|burpees?|wall\s*balls?|farmers?|granjero|thrusters?|good\s*morning|buenos\s*d[ií]as|reverse\s*hyper|hiperextensi[oó]n|ghd|pallof|woodchopper|mu[ñn]eca|antebrazo|nataci[oó]n|crol|bicicleta|ciclismo)\b/i;
 
 function slugifyId(text: string): string {
   return text
@@ -198,6 +198,8 @@ export function parseExerciseLine(rawLine: string): RoutineExercisePrescription 
     catalogId: resolved.canonicalCatalogId,
     name: resolved.canonicalName,
     mode: resolved.mode,
+    muscleGroup: resolved.muscleGroup,
+    deepProfile: resolved.deepProfile,
     sets: tokens.sets ?? 3,
     repsNum: tokens.repsNum ?? 10,
     repRangeLabel: tokens.repRangeLabel ?? '8–12 reps',

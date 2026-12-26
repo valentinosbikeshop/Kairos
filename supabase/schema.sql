@@ -55,8 +55,14 @@ CREATE TRIGGER trg_kairos_users_updated_at
 -- 6. SEGURIDAD A NIVEL DE FILAS (Row Level Security - RLS)
 ALTER TABLE public.kairos_users ENABLE ROW LEVEL SECURITY;
 
--- Política de acceso para el Backend de Next.js (Service Role Key tiene acceso total de servidor)
--- Para máxima compatibilidad en caso de usar anon key en entornos controlados:
+-- [SECURITY AUDIT - MANUAL ACTION REQUIRED BEFORE HARDENING]:
+-- La política actual USING (true) WITH CHECK (true) permite lectura/escritura
+-- completa a cualquiera que posea NEXT_PUBLIC_SUPABASE_ANON_KEY (incluyendo
+-- password_hash, password_salt y sesiones de todos los usuarios).
+-- Una vez que SUPABASE_SERVICE_ROLE_KEY esté confirmada en Vercel (el rol
+-- service_role omite RLS automáticamente), ejecute en Supabase SQL Editor:
+--   DROP POLICY IF EXISTS "kairos_server_all_access" ON public.kairos_users;
+--   REVOKE ALL ON TABLE public.kairos_users FROM anon, authenticated;
 DROP POLICY IF EXISTS "kairos_server_all_access" ON public.kairos_users;
 CREATE POLICY "kairos_server_all_access" 
     ON public.kairos_users 

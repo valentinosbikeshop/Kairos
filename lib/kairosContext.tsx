@@ -155,6 +155,8 @@ interface KairosContextValue {
       muscleGroup?: string;
       calisthenicsSubType?: CalisthenicsSubType;
       cardioDiscipline?: CardioDiscipline;
+      deepProfile?: ExerciseDeepProfile;
+      skipBackgroundResearch?: boolean;
     }
   ) => void;
   removeExerciseFromBlock: (blockId: string, exerciseId: string) => void;
@@ -197,7 +199,8 @@ interface KairosContextValue {
   researchCustomExercise: (
     name: string,
     mode?: TrainingMode,
-    catalogId?: string
+    catalogId?: string,
+    preserveMuscleGroup?: string
   ) => Promise<ExerciseDeepProfile>;
 }
 
@@ -430,13 +433,16 @@ export function KairosProvider({ children }: { children: React.ReactNode }) {
   );
 
   const [titleRequiredError, setTitleRequiredError] = useState(false);
-  const [sessionElapsedSeconds, setSessionElapsedSeconds] = useState(0);
   const [sessionReminderBannerOpen, setSessionReminderBannerOpen] = useState(false);
   const [sessionAutoSavedNotice, setSessionAutoSavedNotice] = useState<{
     title: string;
     savedAt: number;
   } | null>(null);
   const isAutoSavingRef = useRef(false);
+  const hydrationEpochRef = useRef(0);
+  const localMutationRef = useRef(false);
+  const pendingSnapshotRef = useRef<PersistedUserDataSnapshot | null>(null);
+  const cacheTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const dismissSessionReminderBanner = useCallback(() => {
     setSessionReminderBannerOpen(false);
@@ -451,56 +457,64 @@ export function KairosProvider({ children }: { children: React.ReactNode }) {
 
   const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const applySnapshot = useCallback((snap: PersistedUserDataSnapshot) => {
-    // 1. Sanitize routine exercises (remove extracted noise words & parentheticals)
-    const cleanRoutine = snap.routine
-      ? {
-          ...snap.routine,
-          days: cleanAllRoutineExercises(snap.routine.days).cleanedDays,
-        }
-      : null;
+  const applySnapshot = useCallback(
+    (snap: PersistedUserDataSnapshot, options?: { persistCache?: boolean }) => {
+      // 1. Sanitize routine exercises (remove extracted noise words & parentheticals)
+      const cleanRoutine = snap.routine
+        ? {
+            ...snap.routine,
+            days: cleanAllRoutineExercises(snap.routine.days).cleanedDays,
+          }
+        : null;
 
-    // 2. Sanitize historical sessions
-    const cleanSessions = Array.isArray(snap.sessions)
-      ? snap.sessions.map((s) => cleanWorkoutSessionExercises(s).session)
-      : [];
+      // 2. Sanitize historical sessions
+      const cleanSessions = Array.isArray(snap.sessions)
+        ? snap.sessions.map((s) => cleanWorkoutSessionExercises(s).session)
+        : [];
 
-    // 3. Sanitize active workout draft blocks
-    const cleanActiveWorkout = snap.activeWorkout
-      ? cleanActiveWorkoutExercises(snap.activeWorkout).activeWorkout
-      : createEmptyWorkoutDraft();
+      // 3. Sanitize active workout draft blocks
+      const cleanActiveWorkout = snap.activeWorkout
+        ? cleanActiveWorkoutExercises(snap.activeWorkout).activeWorkout
+        : createEmptyWorkoutDraft();
 
-    if (
-      cleanActiveWorkout &&
-      cleanActiveWorkout.blocks.some((b: WorkoutBlock) => b.exercises?.length > 0) &&
-      !cleanActiveWorkout.firstExerciseAddedAtMs
-    ) {
-      cleanActiveWorkout.firstExerciseAddedAtMs = cleanActiveWorkout.startedAtMs || Date.now();
-    }
+      if (
+        cleanActiveWorkout &&
+        cleanActiveWorkout.blocks.some((b: WorkoutBlock) => b.exercises?.length > 0) &&
+        !cleanActiveWorkout.firstExerciseAddedAtMs
+      ) {
+        cleanActiveWorkout.firstExerciseAddedAtMs = cleanActiveWorkout.startedAtMs || Date.now();
+      }
 
-    setUser(snap.user);
-    setProfile(snap.profile ?? null);
-    setRoutine(cleanRoutine);
-    setSessions(cleanSessions);
-    setCustomExercises(Array.isArray(snap.customExercises) ? snap.customExercises : []);
-    const audio = snap.audioSettings ?? defaultAudioSettings();
-    setAudioSettings(audio);
-    kairosAudio.updateSettings(audio);
-    setActiveWorkout(cleanActiveWorkout);
-    saveCachedUserSnapshot({
-      ...snap,
-      routine: cleanRoutine,
-      sessions: cleanSessions,
-      activeWorkout: cleanActiveWorkout,
-    });
-  }, []);
+      setUser(snap.user);
+      setProfile(snap.profile ?? null);
+      setRoutine(cleanRoutine);
+      setSessions(cleanSessions);
+      setCustomExercises(Array.isArray(snap.customExercises) ? snap.customExercises : []);
+      const audio = snap.audioSettings ?? defaultAudioSettings();
+      setAudioSettings(audio);
+      kairosAudio.updateSettings(audio);
+      setActiveWorkout(cleanActiveWorkout);
+      if (options?.persistCache !== false) {
+        saveCachedUserSnapshot({
+          ...snap,
+          routine: cleanRoutine,
+          sessions: cleanSessions,
+          activeWorkout: cleanActiveWorkout,
+        });
+      }
+    },
+    []
+  );
 
   const pushStateToServer = useCallback(
     async (
       patch: Record<string, unknown>,
       overrideToken?: string | null
     ): Promise<void> => {
+      localMutationRef.current = true;
       const tokenToUse = overrideToken !== undefined ? overrideToken : authToken;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12_000);
       try {
         const headers: Record<string, string> = { 'Content-Type': 'application/json' };
         if (tokenToUse) {
@@ -510,15 +524,18 @@ export function KairosProvider({ children }: { children: React.ReactNode }) {
           method: 'PUT',
           headers,
           body: JSON.stringify(patch),
+          signal: controller.signal,
         });
       } catch {
-        // Offline fallback: local cache already updated
+        // Offline / timeout fallback: local cache already updated
+      } finally {
+        clearTimeout(timeoutId);
       }
     },
     [authToken]
   );
 
-  // Initial Hydration from Server Session (with Offline Local Cache fallback)
+  // Instant Local-First Hydration + Non-Blocking Background Server Revalidation
   useEffect(() => {
     requestPersistentBrowserStorage();
     const storedToken = loadAuthTokenFromStorage();
@@ -526,45 +543,99 @@ export function KairosProvider({ children }: { children: React.ReactNode }) {
       setAuthToken(storedToken);
     }
 
-    const restore = async () => {
+    let cancelled = false;
+    const epoch = ++hydrationEpochRef.current;
+    const cached = loadCachedUserSnapshot();
+    const hasCachedUser = Boolean(cached?.user?.id);
+
+    // Paint immediately from local cache (0ms splash wait on cold Supabase starts!)
+    if (cached && hasCachedUser) {
+      applySnapshot(cached, { persistCache: false });
+      setHydrated(true);
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(
+      () => controller.abort(),
+      hasCachedUser ? 6000 : 4500
+    );
+
+    const revalidate = async () => {
       try {
         const headers: Record<string, string> = {};
         if (storedToken) {
           headers.Authorization = `Bearer ${storedToken}`;
         }
-        const res = await fetch('/api/user/state', { headers, cache: 'no-store' });
+        const res = await fetch('/api/user/state', {
+          headers,
+          cache: 'no-store',
+          signal: controller.signal,
+        });
+        if (cancelled || hydrationEpochRef.current !== epoch) return;
+
         if (res.ok) {
           const data = (await res.json()) as {
             ok: boolean;
             snapshot?: PersistedUserDataSnapshot;
           };
-          if (data.ok && data.snapshot) {
+          if (
+            data.ok &&
+            data.snapshot &&
+            !cancelled &&
+            hydrationEpochRef.current === epoch &&
+            !localMutationRef.current
+          ) {
             applySnapshot(data.snapshot);
-            setHydrated(true);
-            return;
           }
         } else if (res.status === 401) {
-          // Session invalid or cleared
-          saveAuthTokenToStorage(null);
-          saveCachedUserSnapshot(null);
-          setUser(null);
-          setHydrated(true);
-          return;
+          if (hydrationEpochRef.current === epoch) {
+            saveAuthTokenToStorage(null);
+            saveCachedUserSnapshot(null);
+            setAuthToken(null);
+            setUser(null);
+          }
         }
       } catch {
-        // Network offline -> load local cached account snapshot
-        const cached = loadCachedUserSnapshot();
-        if (cached) {
-          applySnapshot(cached);
+        // Offline / slow Supabase cold start -> keep cached snapshot or show auth view
+      } finally {
+        clearTimeout(timeoutId);
+        if (!cancelled) {
+          setHydrated(true);
         }
       }
-      setHydrated(true);
     };
 
-    void restore();
+    void revalidate();
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timeoutId);
+      controller.abort();
+    };
   }, [applySnapshot]);
 
-  // Continuous Local Cache + Debounced Server Sync while logged in
+  // Flush pending local cache immediately if iOS backgrounds or closes the tab
+  useEffect(() => {
+    const flushPendingCache = () => {
+      if (pendingSnapshotRef.current) {
+        saveCachedUserSnapshot(pendingSnapshotRef.current);
+        pendingSnapshotRef.current = null;
+      }
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        flushPendingCache();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', flushPendingCache);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', flushPendingCache);
+    };
+  }, []);
+
+  // Debounced Local Cache + Server Sync while logged in (avoids JSON.stringify on every keystroke)
   useEffect(() => {
     if (!hydrated || !user) return;
 
@@ -577,7 +648,17 @@ export function KairosProvider({ children }: { children: React.ReactNode }) {
       audioSettings,
       activeWorkout,
     };
-    saveCachedUserSnapshot(currentSnapshot);
+    pendingSnapshotRef.current = currentSnapshot;
+
+    if (cacheTimerRef.current) {
+      clearTimeout(cacheTimerRef.current);
+    }
+    cacheTimerRef.current = setTimeout(() => {
+      if (pendingSnapshotRef.current) {
+        saveCachedUserSnapshot(pendingSnapshotRef.current);
+        pendingSnapshotRef.current = null;
+      }
+    }, 300);
 
     if (syncTimerRef.current) {
       clearTimeout(syncTimerRef.current);
@@ -592,9 +673,10 @@ export function KairosProvider({ children }: { children: React.ReactNode }) {
         audioSettings,
         activeWorkout,
       });
-    }, 450);
+    }, 650);
 
     return () => {
+      if (cacheTimerRef.current) clearTimeout(cacheTimerRef.current);
       if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
     };
   }, [
@@ -609,17 +691,11 @@ export function KairosProvider({ children }: { children: React.ReactNode }) {
     pushStateToServer,
   ]);
 
-  // Live session elapsed clock
-  useEffect(() => {
-    if (!hydrated || !user) return;
-    const updateClock = () => {
-      const sec = Math.max(0, Math.floor((Date.now() - activeWorkout.startedAtMs) / 1000));
-      setSessionElapsedSeconds(sec);
-    };
-    updateClock();
-    const id = setInterval(updateClock, 1000);
-    return () => clearInterval(id);
-  }, [activeWorkout.startedAtMs, hydrated, user]);
+  // Derived snapshot value without a 1Hz global interval that re-renders the whole app tree
+  const sessionElapsedSeconds = useMemo(
+    () => Math.max(0, Math.floor((Date.now() - activeWorkout.startedAtMs) / 1000)),
+    [activeWorkout.startedAtMs]
+  );
 
   // Automatic recording of Intervals & Isometric timers ONLY (Rest timers are intra-workout helpers only)
   useEffect(() => {
@@ -812,6 +888,8 @@ export function KairosProvider({ children }: { children: React.ReactNode }) {
           setAuthToken(data.token);
           saveAuthTokenToStorage(data.token);
         }
+        hydrationEpochRef.current += 1;
+        localMutationRef.current = false;
         applySnapshot(data.snapshot);
         setActiveTab('workout');
         return { ok: true };
@@ -843,6 +921,8 @@ export function KairosProvider({ children }: { children: React.ReactNode }) {
           setAuthToken(data.token);
           saveAuthTokenToStorage(data.token);
         }
+        hydrationEpochRef.current += 1;
+        localMutationRef.current = false;
         applySnapshot(data.snapshot);
         setActiveTab('workout');
         return { ok: true };
@@ -874,6 +954,8 @@ export function KairosProvider({ children }: { children: React.ReactNode }) {
           setAuthToken(data.token);
           saveAuthTokenToStorage(data.token);
         }
+        hydrationEpochRef.current += 1;
+        localMutationRef.current = false;
         applySnapshot(data.snapshot);
         setActiveTab('workout');
         return { ok: true };
@@ -885,6 +967,11 @@ export function KairosProvider({ children }: { children: React.ReactNode }) {
   );
 
   const logoutUser = useCallback(async () => {
+    hydrationEpochRef.current += 1;
+    localMutationRef.current = false;
+    pendingSnapshotRef.current = null;
+    if (cacheTimerRef.current) clearTimeout(cacheTimerRef.current);
+    if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
     try {
       await fetch('/api/auth/logout', { method: 'POST' });
     } catch {
@@ -1250,7 +1337,8 @@ export function KairosProvider({ children }: { children: React.ReactNode }) {
     async (
       name: string,
       mode: TrainingMode = 'hypertrophy',
-      catalogId?: string
+      catalogId?: string,
+      preserveMuscleGroup?: string
     ): Promise<ExerciseDeepProfile> => {
       const cleanName = name.trim();
       const resolved = resolveExerciseIntelligently(cleanName, mode);
@@ -1263,18 +1351,22 @@ export function KairosProvider({ children }: { children: React.ReactNode }) {
         [cleanName.toLowerCase()]: true,
       }));
 
+      // Keep local fallback strictly honest (never fake AI researched when server/Gemini fails)
       let finalDeepProfile: ExerciseDeepProfile = {
         ...resolved.deepProfile,
-        isAiResearched: true,
-        researchedAt: new Date().toISOString(),
+        isAiResearched: false,
+        researchSource: 'catalog_scientific',
       };
-      let finalMuscleGroup = resolved.muscleGroup;
+      let finalMuscleGroup = preserveMuscleGroup || resolved.muscleGroup;
 
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12_000);
       try {
         const resp = await fetch('/api/ai/research-exercise', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ exerciseName: cleanName, mode }),
+          signal: controller.signal,
         });
         if (resp.ok) {
           const json = (await resp.json()) as {
@@ -1283,14 +1375,33 @@ export function KairosProvider({ children }: { children: React.ReactNode }) {
             classification?: { muscleGroup?: string };
           };
           if (json.ok && json.deepProfile) {
-            finalDeepProfile = json.deepProfile;
-            if (json.classification?.muscleGroup) {
+            finalDeepProfile = {
+              ...json.deepProfile,
+              isAiResearched: Boolean(json.deepProfile.isAiResearched),
+              researchSource: json.deepProfile.researchSource ?? 'catalog_scientific',
+            };
+            if (!preserveMuscleGroup && json.classification?.muscleGroup) {
               finalMuscleGroup = json.classification.muscleGroup;
             }
           }
         }
       } catch {
-        // Fallback to local scientific synthesis
+        // Offline / timeout fallback: keep honest local scientific synthesis
+      } finally {
+        clearTimeout(timeoutId);
+      }
+
+      if (preserveMuscleGroup) {
+        finalMuscleGroup = preserveMuscleGroup;
+        if (!finalDeepProfile.primaryMuscles.includes(preserveMuscleGroup)) {
+          finalDeepProfile = {
+            ...finalDeepProfile,
+            primaryMuscles: [
+              preserveMuscleGroup,
+              ...finalDeepProfile.primaryMuscles.filter((m) => m !== preserveMuscleGroup),
+            ],
+          };
+        }
       }
 
       // 1. Update customExercises catalog
@@ -1373,6 +1484,8 @@ export function KairosProvider({ children }: { children: React.ReactNode }) {
         muscleGroup?: string;
         calisthenicsSubType?: CalisthenicsSubType;
         cardioDiscipline?: CardioDiscipline;
+        deepProfile?: ExerciseDeepProfile;
+        skipBackgroundResearch?: boolean;
       }
     ) => {
       const cleanName = name.trim();
@@ -1384,14 +1497,26 @@ export function KairosProvider({ children }: { children: React.ReactNode }) {
       );
       const slug = normalizeSearchText(formattedCustomName).replace(/[^a-z0-9]+/g, '_');
       const customId = `custom_cx_${slug || Date.now()}`;
-      const customProfile = synthesizeExerciseDeepProfile(formattedCustomName, mode);
+      const baseProfile =
+        options?.deepProfile ?? synthesizeExerciseDeepProfile(formattedCustomName, mode);
+      const explicitMuscleGroup = options?.muscleGroup?.trim() || undefined;
+      const chosenMuscleGroup =
+        explicitMuscleGroup || baseProfile.primaryMuscles[0] || resolved.muscleGroup;
+      const customProfile: ExerciseDeepProfile = explicitMuscleGroup
+        ? {
+            ...baseProfile,
+            primaryMuscles: [
+              explicitMuscleGroup,
+              ...baseProfile.primaryMuscles.filter((m) => m !== explicitMuscleGroup),
+            ],
+          }
+        : baseProfile;
 
       const customItem: ExerciseCatalogItem = {
         id: customId,
         name: formattedCustomName,
         mode,
-        muscleGroup:
-          customProfile.primaryMuscles[0] || options?.muscleGroup || resolved.muscleGroup,
+        muscleGroup: chosenMuscleGroup,
         defaultRestSeconds: resolved.defaultRestSeconds || MODE_META[mode].defaultRest,
         biomechanicalCue: customProfile.biomechanicalCue || resolved.biomechanicalCue,
         deepProfile: customProfile,
@@ -1408,8 +1533,15 @@ export function KairosProvider({ children }: { children: React.ReactNode }) {
       ]);
       addExerciseToBlock(blockId, customItem);
 
-      // Launch deep AI biomechanics verification in background for the custom exercise
-      void researchCustomExercise(formattedCustomName, mode, customId);
+      // Launch deep AI biomechanics verification in background unless caller already supplied one
+      if (!options?.skipBackgroundResearch && !options?.deepProfile?.isAiResearched) {
+        void researchCustomExercise(
+          formattedCustomName,
+          mode,
+          customId,
+          explicitMuscleGroup
+        );
+      }
     },
     [addExerciseToBlock, researchCustomExercise]
   );

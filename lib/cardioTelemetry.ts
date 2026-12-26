@@ -53,7 +53,8 @@ export interface LiveWorkoutTelemetryState {
  * HRmax = 208 - (0.7 * edad)
  */
 export function calculateTanakaMaxHeartRate(age: number): number {
-  const safeAge = Math.max(10, Math.min(100, age));
+  const finiteAge = Number.isFinite(age) ? age : 25;
+  const safeAge = Math.max(10, Math.min(100, finiteAge));
   return Math.round(208 - 0.7 * safeAge);
 }
 
@@ -64,12 +65,15 @@ export function calculateCardioZones(
   profileOrAge: UserProfile | number,
   restingHeartRate: number = 60
 ): CardioZonesProfile {
-  const age =
+  const rawAge =
     typeof profileOrAge === 'number'
       ? profileOrAge
       : (getProfileAge(profileOrAge) ?? 25);
-  const maxHeartRate = calculateTanakaMaxHeartRate(age);
-  const hrRest = Math.max(40, Math.min(100, restingHeartRate));
+  const maxHeartRate = calculateTanakaMaxHeartRate(rawAge);
+  const finiteRest = Number.isFinite(restingHeartRate) ? restingHeartRate : 60;
+  const hrRest = Math.max(40, Math.min(100, finiteRest));
+  const reserve = maxHeartRate - hrRest;
+  const useKarvonen = reserve > 30;
 
   // Umbrales porcentuales estándar ACSM / Inigo San Millán / Seiler:
   // Fase 1: 50% - 60%
@@ -78,10 +82,7 @@ export function calculateCardioZones(
   // Fase 4: 80% - 90%
   // Fase 5: 90% - 100%
   const getBpmForPct = (pct: number) => {
-    // Si la FC en reposo es razonable, aplicamos la Reserva Cardíaca de Karvonen
-    // HR = HRrest + pct * (HRmax - HRrest)
-    const reserve = maxHeartRate - hrRest;
-    if (reserve > 30) {
+    if (useKarvonen) {
       return Math.round(hrRest + pct * reserve);
     }
     return Math.round(maxHeartRate * pct);
@@ -95,9 +96,9 @@ export function calculateCardioZones(
       rangePct: '50% - 60%',
       minBpm: getBpmForPct(0.5),
       maxBpm: getBpmForPct(0.6) - 1,
-      colorClass: 'text-sky-400',
-      borderClass: 'border-sky-500/40',
-      badgeBg: 'bg-sky-500/10 text-sky-300 border-sky-500/30',
+      colorClass: 'text-brand',
+      borderClass: 'border-sky-500/45',
+      badgeBg: 'bg-sky-500/15 text-brand border-sky-500/40',
       accentHex: '#38bdf8',
       metabolicTarget: 'Regeneración tisular, circulación sanguínea y aclaramiento metabólico suave.',
       perceivedEffort: 'RPE 1-2 · Respiración nasal relajada, conversación sin interrupción.',
@@ -109,9 +110,9 @@ export function calculateCardioZones(
       rangePct: '60% - 70%',
       minBpm: getBpmForPct(0.6),
       maxBpm: getBpmForPct(0.7) - 1,
-      colorClass: 'text-emerald-400',
-      borderClass: 'border-emerald-500/40',
-      badgeBg: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
+      colorClass: 'text-brand',
+      borderClass: 'border-emerald-500/45',
+      badgeBg: 'bg-emerald-500/15 text-brand border-emerald-500/40',
       accentHex: '#34d399',
       metabolicTarget: 'Máxima tasa de oxidación de ácidos grasos (FATmax) y biogénesis mitocondrial.',
       perceivedEffort: 'RPE 3-4 · Ritmo conversacional continuo; el estándar de oro para salud mitocondrial.',
@@ -123,9 +124,9 @@ export function calculateCardioZones(
       rangePct: '70% - 80%',
       minBpm: getBpmForPct(0.7),
       maxBpm: getBpmForPct(0.8) - 1,
-      colorClass: 'text-amber-400',
-      borderClass: 'border-amber-500/40',
-      badgeBg: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
+      colorClass: 'text-brand',
+      borderClass: 'border-amber-500/45',
+      badgeBg: 'bg-amber-500/15 text-brand border-amber-500/40',
       accentHex: '#fbbf24',
       metabolicTarget: 'Eficiencia cardiovascular, aumento del volumen sistólico y resistencia glucolítica.',
       perceivedEffort: 'RPE 5-6 · Conversación en frases cortas. Exige concentración mental sostenida.',
@@ -137,9 +138,9 @@ export function calculateCardioZones(
       rangePct: '80% - 90%',
       minBpm: getBpmForPct(0.8),
       maxBpm: getBpmForPct(0.9) - 1,
-      colorClass: 'text-orange-400',
-      borderClass: 'border-orange-500/40',
-      badgeBg: 'bg-orange-500/10 text-orange-300 border-orange-500/30',
+      colorClass: 'text-brand',
+      borderClass: 'border-orange-500/45',
+      badgeBg: 'bg-orange-500/15 text-brand border-orange-500/40',
       accentHex: '#fb923c',
       metabolicTarget: 'Tolerancia y reciclaje de iones de hidrógeno/lactato. Capacidad anaeróbica submáxima.',
       perceivedEffort: 'RPE 7-8 · Respiración forzada, solo monosílabos. Sostenible entre 10 y 30 min.',
@@ -151,9 +152,9 @@ export function calculateCardioZones(
       rangePct: '90% - 100%',
       minBpm: getBpmForPct(0.9),
       maxBpm: maxHeartRate + 15,
-      colorClass: 'text-rose-400',
+      colorClass: 'text-brand',
       borderClass: 'border-rose-500/50',
-      badgeBg: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
+      badgeBg: 'bg-rose-500/15 text-brand border-rose-500/45',
       accentHex: '#f43f5e',
       metabolicTarget: 'Potencia neuromuscular máxima, saturación de VO2 máx y reclutamiento motor completo.',
       perceivedEffort: 'RPE 9-10 · Agotamiento rápido. Intervalos HIIT, sprints o rounds de máxima demanda.',
@@ -163,7 +164,7 @@ export function calculateCardioZones(
   return {
     maxHeartRate,
     restingHeartRate: hrRest,
-    method: 'karvonen',
+    method: useKarvonen ? 'karvonen' : 'tanaka',
     zones,
   };
 }
@@ -173,23 +174,24 @@ export function calculateCardioZones(
  */
 export function getZoneForHeartRate(bpm: number, zonesProfile: CardioZonesProfile): CardioZone {
   const { zones } = zonesProfile;
-  if (bpm < zones[1].minBpm) {
+  const safeBpm = Number.isFinite(bpm) ? bpm : 0;
+  if (safeBpm < zones[1].minBpm) {
     // Si está por debajo de la zona 1, cuenta como descanso/recuperación pasiva (asociado a Fase 1 con atenuación)
     return {
       ...zones[1],
       name: 'Bajo Umbral · Reposo / Recuperación',
       shortName: 'Reposo',
       rangePct: '< 50%',
-      colorClass: 'text-zinc-400',
-      borderClass: 'border-zinc-700',
-      badgeBg: 'bg-zinc-800 text-zinc-300 border-zinc-700',
+      colorClass: 'text-brand-muted',
+      borderClass: 'border-stoneborder',
+      badgeBg: 'bg-elevated text-brand border-stoneborder',
       accentHex: '#a1a1aa',
     };
   }
-  if (bpm <= zones[1].maxBpm) return zones[1];
-  if (bpm <= zones[2].maxBpm) return zones[2];
-  if (bpm <= zones[3].maxBpm) return zones[3];
-  if (bpm <= zones[4].maxBpm) return zones[4];
+  if (safeBpm <= zones[1].maxBpm) return zones[1];
+  if (safeBpm <= zones[2].maxBpm) return zones[2];
+  if (safeBpm <= zones[3].maxBpm) return zones[3];
+  if (safeBpm <= zones[4].maxBpm) return zones[4];
   return zones[5];
 }
 
@@ -209,11 +211,13 @@ export function calculateKeytelCaloriesPerMinute(params: {
   age: number;
   sex: BiologicalSex;
 }): number {
-  const { heartRate, weightKg, age, sex } = params;
+  const heartRate = Number.isFinite(params.heartRate) ? Math.max(0, Math.min(250, params.heartRate)) : 0;
+  const weightKg = Number.isFinite(params.weightKg) ? Math.max(25, Math.min(260, params.weightKg)) : 75;
+  const age = Number.isFinite(params.age) ? Math.max(10, Math.min(105, params.age)) : 25;
+  const { sex } = params;
 
   // Si el pulso está en reposo absoluto, aplicamos una tasa metabólica basal proporcional
   if (heartRate < 55) {
-    // Tasa basal aproximada por minuto
     return (1.0 * weightKg) / 60;
   }
 
@@ -228,7 +232,7 @@ export function calculateKeytelCaloriesPerMinute(params: {
 
   // Prevenir valores negativos o anómalos si la frecuencia es baja
   const restingMetFloor = (1.2 * weightKg) / 60;
-  return Math.max(restingMetFloor, Math.max(0, kcalPerMin));
+  return Number.isFinite(kcalPerMin) ? Math.max(restingMetFloor, kcalPerMin) : restingMetFloor;
 }
 
 /**
@@ -241,6 +245,10 @@ export function parseBluetoothHeartRatePacket(dataView: DataView): {
   energyExpendedKcal?: number;
   rrIntervalsMs?: number[];
 } {
+  if (!dataView || dataView.byteLength < 2) {
+    return { bpm: 0 };
+  }
+
   const flags = dataView.getUint8(0);
   const is16Bit = (flags & 0x01) !== 0;
   const contactDetected = (flags & 0x06) === 0x06;
@@ -248,14 +256,20 @@ export function parseBluetoothHeartRatePacket(dataView: DataView): {
   const rrIntervalPresent = (flags & 0x10) !== 0;
 
   let offset = 1;
-  let bpm: number;
+  let bpm = 0;
 
   if (is16Bit) {
+    if (offset + 2 > dataView.byteLength) return { bpm: 0, sensorContact: contactDetected };
     bpm = dataView.getUint16(offset, true);
     offset += 2;
   } else {
+    if (offset + 1 > dataView.byteLength) return { bpm: 0, sensorContact: contactDetected };
     bpm = dataView.getUint8(offset);
     offset += 1;
+  }
+
+  if (bpm < 0 || bpm > 260) {
+    return { bpm: 0, sensorContact: contactDetected };
   }
 
   let energyExpendedKcal: number | undefined;

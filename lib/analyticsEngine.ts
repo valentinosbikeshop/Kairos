@@ -69,7 +69,7 @@ function extractExerciseMetricPoint(
         effectiveVolume += s.weightKg * s.reps;
       }
       const numericRir = s.rir === '4+' ? 4 : parseInt(s.rir, 10);
-      effortAcc += 10 - numericRir;
+      effortAcc += 10 - (Number.isFinite(numericRir) ? numericRir : 2);
     });
 
     return {
@@ -162,7 +162,7 @@ function extractExerciseMetricPoint(
       let bestSummary = '';
 
       valid.forEach((s) => {
-        const effectiveLoad = Math.max(30, 75 + s.addedWeightKg);
+        const effectiveLoad = Math.max(30, 75 + (Number.isFinite(s.addedWeightKg) ? s.addedWeightKg : 0));
         const e1rm = calculateE1RM(effectiveLoad, s.reps);
         totalReps += s.reps;
         if (e1rm > bestRelE1rm) {
@@ -190,8 +190,12 @@ function extractExerciseMetricPoint(
     if (!valid.length) return null;
 
     const avgSplit =
-      valid.reduce((acc, s) => acc + s.splitSeconds, 0) / valid.length;
-    const totalRoxzone = valid.reduce((acc, s) => acc + s.roxzoneSeconds, 0);
+      valid.reduce((acc, s) => acc + (Number.isFinite(s.splitSeconds) ? s.splitSeconds : 0), 0) /
+      valid.length;
+    const totalRoxzone = valid.reduce(
+      (acc, s) => acc + (Number.isFinite(s.roxzoneSeconds) ? s.roxzoneSeconds : 0),
+      0
+    );
     const first = valid[0];
 
     return {
@@ -279,9 +283,13 @@ function extractExerciseMetricPoint(
       if (!valid.length) return null;
 
       const meanWatts = Math.round(
-        valid.reduce((acc, s) => acc + s.avgWatts, 0) / valid.length
+        valid.reduce((acc, s) => acc + (Number.isFinite(s.avgWatts) ? s.avgWatts : 0), 0) /
+          valid.length
       );
-      const totalMeters = valid.reduce((acc, s) => acc + s.distanceMeters, 0);
+      const totalMeters = valid.reduce(
+        (acc, s) => acc + (Number.isFinite(s.distanceMeters) ? s.distanceMeters : 0),
+        0
+      );
 
       return {
         sessionId: session.id,
@@ -364,7 +372,8 @@ function buildRegressionDiagnosis(
  */
 export function evaluateAllExercises(sessions: WorkoutSession[]): ExerciseEvaluation[] {
   const chronological = [...sessions].sort(
-    (a, b) => new Date(a.dateIso).getTime() - new Date(b.dateIso).getTime()
+    (a, b) =>
+      (new Date(a.dateIso).getTime() || 0) - (new Date(b.dateIso).getTime() || 0)
   );
 
   const grouped = new Map<
@@ -376,8 +385,8 @@ export function evaluateAllExercises(sessions: WorkoutSession[]): ExerciseEvalua
   >();
 
   chronological.forEach((session) => {
-    session.blocks.forEach((block) => {
-      block.exercises.forEach((ex) => {
+    (Array.isArray(session.blocks) ? session.blocks : []).forEach((block) => {
+      (Array.isArray(block.exercises) ? block.exercises : []).forEach((ex) => {
         const key = ex.catalogId || ex.name.trim().toLowerCase();
         const pt = extractExerciseMetricPoint(session, ex);
         if (!pt) return;
@@ -463,7 +472,9 @@ export function evaluateAllExercises(sessions: WorkoutSession[]): ExerciseEvalua
       }
     }
 
-    const deltaPercent = Math.round(rawDeltaPercent * 10) / 10;
+    const deltaPercent = Number.isFinite(rawDeltaPercent)
+      ? Math.round(rawDeltaPercent * 10) / 10
+      : 0;
 
     const bestHistorical = latest.isLowerBetter
       ? Math.min(...priorAll.map((p) => p.primaryMetric))
@@ -725,17 +736,21 @@ export function computeExecutiveStats(sessions: WorkoutSession[], evaluations: E
   const now = new Date();
   const thirtyDaysAgo = now.getTime() - 30 * 24 * 3600 * 1000;
 
-  const sessionsThisMonth = sessions.filter(
-    (s) => new Date(s.dateIso).getTime() >= thirtyDaysAgo
-  ).length;
+  const sessionsThisMonth = sessions.filter((s) => {
+    const t = new Date(s.dateIso).getTime();
+    return Number.isFinite(t) && t >= thirtyDaysAgo && t <= now.getTime() + 86_400_000;
+  }).length;
 
-  // Calculate active training streak (allowing 1 rest day gap between sessions as physiological recovery!)
+  // Calculate active training streak (allowing 1-2 rest days gap between sessions as physiological recovery)
   const uniqueDaysDesc = Array.from(
     new Set(
-      sessions.map((s) => {
-        const d = new Date(s.dateIso);
-        return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-      })
+      sessions
+        .map((s) => {
+          const d = new Date(s.dateIso);
+          if (Number.isNaN(d.getTime())) return null;
+          return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+        })
+        .filter((v): v is number => v !== null)
     )
   ).sort((a, b) => b - a);
 
@@ -743,7 +758,7 @@ export function computeExecutiveStats(sessions: WorkoutSession[], evaluations: E
   if (uniqueDaysDesc.length > 0) {
     const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     const diffFromToday = Math.round((todayMidnight - uniqueDaysDesc[0]) / (24 * 3600 * 1000));
-    if (diffFromToday <= 3) {
+    if (diffFromToday >= -1 && diffFromToday <= 3) {
       disciplineStreakDays = 1;
       for (let i = 0; i < uniqueDaysDesc.length - 1; i++) {
         const gapDays = Math.round(
@@ -923,16 +938,17 @@ export function computeMuscleFatigueReports(sessions: WorkoutSession[]): MuscleF
         if (workingSets <= 0) return;
 
         // Time decay factor over recovery window
-        const recoveryWindow = prof.recoveryHours * 1.25;
+        const safeRecoveryHours = Math.max(12, Number(prof.recoveryHours) || 48);
+        const recoveryWindow = safeRecoveryHours * 1.25;
         const decayFactor = Math.max(0.08, 1 - hoursElapsed / recoveryWindow);
-        const remainingHours = Math.max(0, Math.round(prof.recoveryHours - hoursElapsed));
+        const remainingHours = Math.max(0, Math.round(safeRecoveryHours - hoursElapsed));
 
         const primaryGroups = Array.from(
-          new Set(prof.primaryMuscles.map(normalizeCanonicalMuscleGroup))
+          new Set((Array.isArray(prof.primaryMuscles) ? prof.primaryMuscles : []).map(normalizeCanonicalMuscleGroup))
         );
         const secondaryGroups = Array.from(
           new Set(
-            prof.secondaryMuscles
+            (Array.isArray(prof.secondaryMuscles) ? prof.secondaryMuscles : [])
               .map(normalizeCanonicalMuscleGroup)
               .filter((g) => !primaryGroups.includes(g))
           )

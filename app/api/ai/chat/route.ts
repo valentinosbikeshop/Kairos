@@ -6,7 +6,7 @@ import {
   parseAgenticUserCommand,
   stripActionTagsFromAiText,
 } from '@/lib/aiChatEngine';
-import { generateWithGeminiCascade } from '@/lib/geminiClient';
+import { generateWithGeminiCascade, hasGeminiApiKey } from '@/lib/geminiClient';
 
 export const runtime = 'nodejs';
 
@@ -17,10 +17,10 @@ export async function POST(req: NextRequest) {
       context?: AiChatContext;
     };
 
-    const messages = body.messages || [];
+    const messages = Array.isArray(body.messages) ? body.messages.slice(-20) : [];
     const context = body.context || {};
     const lastUserMessage =
-      [...messages].reverse().find((m) => m.role === 'user')?.content?.trim() || '';
+      [...messages].reverse().find((m) => m.role === 'user')?.content?.trim().slice(0, 2000) || '';
 
     if (!lastUserMessage) {
       return NextResponse.json(
@@ -40,6 +40,11 @@ export async function POST(req: NextRequest) {
         },
         suggestedActions: directAgenticCommand.suggestedActions,
         modelUsed: 'kairos-agentic-engine',
+        aiMeta: {
+          usedGemini: false,
+          status: 'agentic_command',
+          modelUsed: 'kairos-agentic-engine',
+        },
       });
     }
 
@@ -63,13 +68,39 @@ export async function POST(req: NextRequest) {
         },
         suggestedActions: localCleanupResult.suggestedActions,
         modelUsed: 'kairos-agentic-engine',
+        aiMeta: {
+          usedGemini: false,
+          status: 'agentic_command',
+          modelUsed: 'kairos-agentic-engine',
+        },
       });
     }
 
-    // 3. High-Power Gemini AI Cascade with Anti-Saturation
+    // 3. Fast fallback if GEMINI_API_KEY is absent (0ms latency)
+    if (!hasGeminiApiKey()) {
+      const localResult = await generateScientificAiResponse(lastUserMessage, context);
+      return NextResponse.json({
+        ok: true,
+        message: {
+          role: 'assistant',
+          content: localResult.content,
+        },
+        suggestedActions: localResult.suggestedActions,
+        modelUsed: 'kairos-scientific-fallback',
+        aiMeta: {
+          usedGemini: false,
+          status: 'missing_key',
+          modelUsed: 'kairos-scientific-fallback',
+          reason:
+            'GEMINI_API_KEY no configurada en el servidor. Respuesta generada por el motor científico local.',
+        },
+      });
+    }
+
+    // 4. High-Power Gemini AI Cascade with Anti-Saturation
     const recentHistoryText = messages
       .slice(-6)
-      .map((m) => `${m.role === 'user' ? 'Usuario' : 'Kairos Coach'}: ${m.content}`)
+      .map((m) => `${m.role === 'user' ? 'Usuario' : 'Kairos Coach'}: ${m.content.slice(0, 1200)}`)
       .join('\n\n');
 
     const systemPrompt = `Eres KAIROS AI COACH, el consultor científico integral y agente interactivo de alto rendimiento integrado en la aplicación deportiva KAIROS.
@@ -149,10 +180,15 @@ ${lastUserMessage}`;
         },
         suggestedActions,
         modelUsed: aiRes.modelUsed,
+        aiMeta: {
+          usedGemini: true,
+          status: 'gemini_ok',
+          modelUsed: aiRes.modelUsed,
+        },
       });
     }
 
-    // 4. Verified Scientific & Agentic Local Fallback (0-downtime guarantee if all external tiers were busy)
+    // 5. Verified Scientific & Agentic Local Fallback (0-downtime guarantee)
     const localResult = await generateScientificAiResponse(lastUserMessage, context);
 
     return NextResponse.json({
@@ -163,9 +199,14 @@ ${lastUserMessage}`;
       },
       suggestedActions: localResult.suggestedActions,
       modelUsed: 'kairos-scientific-fallback',
+      aiMeta: {
+        usedGemini: false,
+        status: aiRes.errorCode || 'fallback',
+        modelUsed: 'kairos-scientific-fallback',
+        reason: aiRes.error,
+      },
     });
   } catch {
-    // Zero-downtime safety net: even under unexpected runtime exceptions, answer with local scientific engine
     const fallbackResult = await generateScientificAiResponse(
       'Hola, ¿cómo puedo ayudarte hoy?',
       {}
@@ -178,6 +219,11 @@ ${lastUserMessage}`;
       },
       suggestedActions: fallbackResult.suggestedActions,
       modelUsed: 'kairos-zero-error-fallback',
+      aiMeta: {
+        usedGemini: false,
+        status: 'fallback',
+        modelUsed: 'kairos-zero-error-fallback',
+      },
     });
   }
 }

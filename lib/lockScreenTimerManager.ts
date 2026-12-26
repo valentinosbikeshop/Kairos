@@ -1,6 +1,7 @@
 import { kairosAudio } from '@/lib/audioEngine';
 
 let backgroundWorker: Worker | null = null;
+let activeWorkerBlobUrl: string | null = null;
 let activeNotificationRef: Notification | null = null;
 
 /**
@@ -116,10 +117,20 @@ export function startBackgroundWorkerClock(onTick: () => void, targetEndTimeMs?:
     }
 
     backgroundWorker = worker;
+    activeWorkerBlobUrl = url;
 
     return () => {
-      stopBackgroundWorkerClock();
-      URL.revokeObjectURL(url);
+      if (backgroundWorker === worker) {
+        stopBackgroundWorkerClock();
+      } else {
+        try {
+          worker.postMessage('stop');
+          worker.terminate();
+        } catch {
+          // Ignore
+        }
+        URL.revokeObjectURL(url);
+      }
     };
   } catch {
     // Fallback if Web Workers are restricted by CSP/sandbox
@@ -144,6 +155,14 @@ export function stopBackgroundWorkerClock(): void {
       // Ignore
     }
     backgroundWorker = null;
+  }
+  if (activeWorkerBlobUrl) {
+    try {
+      URL.revokeObjectURL(activeWorkerBlobUrl);
+    } catch {
+      // Ignore
+    }
+    activeWorkerBlobUrl = null;
   }
 }
 

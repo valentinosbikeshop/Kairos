@@ -1,22 +1,17 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CardioDiscipline, TrainingMode } from '@/types/kairos';
+import dynamic from 'next/dynamic';
+import { CardioDiscipline, TrainingMode, WorkoutExercise } from '@/types/kairos';
 import { useKairos } from '@/lib/kairosContext';
 import { PolymorphicExerciseCard } from '@/components/PolymorphicExerciseCard';
-import { ExercisePickerModal } from '@/components/ExercisePickerModal';
 import { SoundSettingsButton } from '@/components/AudioMixerPanel';
 import { AppUpdateButton } from '@/components/AppUpdateManager';
-import {
-  PostWorkoutAiCalibrationModal,
-  CalibratedExerciseUpdate,
-} from '@/components/PostWorkoutAiCalibrationModal';
+import type { CalibratedExerciseUpdate } from '@/components/PostWorkoutAiCalibrationModal';
 import { resolveTodayRoutineStatus } from '@/lib/aiRoutineEngine';
-import { getContextualTips, getDailyMotivationalQuote } from '@/lib/knowledgeBase';
-import { formatMmSs, MODE_META } from '@/lib/formatters';
+import { formatMmSs, getDailyMotivationalQuote, MODE_META } from '@/lib/formatters';
 import {
   Activity,
-  BookOpen,
   CalendarCheck,
   Check,
   ChevronDown,
@@ -28,13 +23,24 @@ import {
   Heart,
   Play,
   Plus,
-  RefreshCw,
   Sparkles,
   Timer,
   Trash2,
   X,
   Zap,
 } from 'lucide-react';
+
+const ExercisePickerModal = dynamic(
+  () => import('@/components/ExercisePickerModal').then((m) => m.ExercisePickerModal),
+  { ssr: false }
+);
+const PostWorkoutAiCalibrationModal = dynamic(
+  () =>
+    import('@/components/PostWorkoutAiCalibrationModal').then(
+      (m) => m.PostWorkoutAiCalibrationModal
+    ),
+  { ssr: false }
+);
 
 export function WorkoutStudio() {
   const {
@@ -48,7 +54,6 @@ export function WorkoutStudio() {
     setOpenRoutineModal,
     setOpenRationaleModal,
     activeWorkout,
-    titleRequiredError,
     updateWorkoutTitle,
     updateWorkoutCustomDate,
     addBlockToWorkout,
@@ -62,24 +67,35 @@ export function WorkoutStudio() {
   } = useKairos();
 
   const titleInputRef = useRef<HTMLInputElement | null>(null);
+  const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const calibFinishTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [showAddModeSheet, setShowAddModeSheet] = useState(false);
   const [showCalibrationModal, setShowCalibrationModal] = useState(false);
-  const [uncalibratedExercises, setUncalibratedExercises] = useState<any[]>([]);
-  const [isTipExpanded, setIsTipExpanded] = useState(false);
-  const [tipIndex, setTipIndex] = useState(0);
+  const [uncalibratedExercises, setUncalibratedExercises] = useState<WorkoutExercise[]>([]);
   const [showTimerLogs, setShowTimerLogs] = useState(false);
   const [showExerciseSuggestions, setShowExerciseSuggestions] = useState(false);
   const [hasManuallyEditedTitle, setHasManuallyEditedTitle] = useState(false);
   const [selectedSuggestionDayId, setSelectedSuggestionDayId] = useState<string | null>(null);
   const [loadedDayFeedback, setLoadedDayFeedback] = useState<string | null>(null);
+  const [nowMs, setNowMs] = useState<number>(0);
+  const [dailyQuote, setDailyQuote] = useState(() => getDailyMotivationalQuote(new Date(2026, 0, 1)));
   const [pickerTarget, setPickerTarget] = useState<{
     blockId: string;
     mode: TrainingMode;
     cardioDiscipline?: CardioDiscipline;
   } | null>(null);
 
-  const dailyQuote = useMemo(() => getDailyMotivationalQuote(), []);
+  useEffect(() => {
+    setNowMs(Date.now());
+    setDailyQuote(getDailyMotivationalQuote(new Date()));
+    const id = setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => {
+      clearInterval(id);
+      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+      if (calibFinishTimerRef.current) clearTimeout(calibFinishTimerRef.current);
+    };
+  }, []);
 
   const todayRoutine = useMemo(
     () => resolveTodayRoutineStatus(routine, sessions),
@@ -146,7 +162,8 @@ export function WorkoutStudio() {
     setLoadedDayFeedback(
       `✓ ${dayToLoad.label} · ${dayToLoad.focusTitle} (${countLabel}) cargado en tu entrenamiento de hoy.`
     );
-    setTimeout(() => setLoadedDayFeedback(null), 4000);
+    if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+    feedbackTimerRef.current = setTimeout(() => setLoadedDayFeedback(null), 4000);
   };
 
   // Synchronize session title to active day focusTitle automatically unless user manually typed a custom title
@@ -184,9 +201,6 @@ export function WorkoutStudio() {
     () => Array.from(new Set(activeWorkout.blocks.map((b) => b.mode))),
     [activeWorkout.blocks]
   );
-
-  const contextualTips = useMemo(() => getContextualTips(activeModes), [activeModes]);
-  const currentTip = contextualTips[tipIndex % contextualTips.length] ?? contextualTips[0];
 
   const totalExercisesCount = useMemo(
     () => activeWorkout.blocks.reduce((acc, b) => acc + b.exercises.length, 0),
@@ -342,7 +356,8 @@ export function WorkoutStudio() {
   const handleConfirmCalibration = (calibrations: CalibratedExerciseUpdate[]) => {
     batchCalibrateExercises(calibrations);
     setShowCalibrationModal(false);
-    setTimeout(() => {
+    if (calibFinishTimerRef.current) clearTimeout(calibFinishTimerRef.current);
+    calibFinishTimerRef.current = setTimeout(() => {
       finishAndAnalyzeWorkout();
     }, 60);
   };
@@ -356,33 +371,34 @@ export function WorkoutStudio() {
   return (
     <div className="pb-36">
       {/* ================= SERENE GOTHIC TOP BAR (NO TOP-LEFT STOPWATCH) ================= */}
-      <header className="sticky top-0 z-30 border-b border-stoneborder bg-[#0E0D10] px-5 ios-header-safe-pt pb-3 transition-colors duration-200">
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-gothic text-base font-bold tracking-[0.24em] text-[#EDE8DF] drop-shadow-sm select-none">
+      <header className="sticky top-0 z-30 border-b border-stoneborder bg-background/95 backdrop-blur-md px-4 ios-header-safe-pt pb-3 transition-colors duration-200 overflow-x-clip">
+        <div className="flex items-center justify-between gap-2 min-w-0">
+          <span className="font-gothic text-sm font-bold tracking-[0.2em] text-brand select-none shrink-0 whitespace-nowrap">
             KAIROS
           </span>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 shrink-0 min-w-0">
             <AppUpdateButton compact />
             <SoundSettingsButton />
 
             <button
               type="button"
               onClick={() => setActiveTab('timer')}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-stoneborder bg-surface px-2.5 py-1.5 text-xs font-medium text-brand-muted hover:border-gothic/50 hover:text-brand active:scale-95 transition-all duration-150"
+              aria-label="Abrir Pulsómetro y Telemetría Cardíaca Live"
               title="Abrir Pulsómetro y Telemetría Cardíaca Live"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-stoneborder bg-surface text-brand-muted hover:border-gothic/50 hover:text-brand active:scale-95 transition-all duration-150 shrink-0"
             >
               <Heart className="h-3.5 w-3.5 text-rose-500 fill-rose-500/20" />
-              <span className="hidden sm:inline">Pulsómetro</span>
             </button>
 
             <button
               type="button"
               onClick={() => setOpenRoutineModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-stoneborder bg-surface px-3 py-1.5 text-xs font-medium text-brand-muted hover:border-gothic/50 hover:text-brand active:scale-95 transition-all duration-150"
+              aria-label="Gestionar mi rutina"
+              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-stoneborder bg-surface px-2.5 text-[11px] font-medium text-brand-muted hover:border-gothic/50 hover:text-brand active:scale-95 transition-all duration-150 shrink-0 whitespace-nowrap"
             >
-              <CalendarCheck className="h-3.5 w-3.5 text-gothic" />
-              <span>Mi Rutina</span>
+              <CalendarCheck className="h-3.5 w-3.5 text-gothic shrink-0" />
+              <span>Rutina</span>
             </button>
           </div>
         </div>
@@ -433,9 +449,9 @@ export function WorkoutStudio() {
                       }
                       className={`flex h-5 w-5 items-center justify-center rounded-full text-[9px] font-mono font-bold transition-all ${
                         isSelectedPastDay
-                          ? 'bg-amber-500/30 border border-amber-400 text-amber-200 ring-2 ring-amber-400/40'
+                          ? 'bg-gothic/25 border border-gothic text-brand ring-2 ring-gothic/40'
                           : d.trained
-                            ? 'bg-emerald-500/25 border border-emerald-400/70 text-emerald-300 shadow-[0_0_8px_rgba(16,185,129,0.3)]'
+                            ? 'bg-status-advance/20 border border-status-advance/70 text-brand'
                             : d.isToday
                               ? 'border border-gothic/80 bg-gothic/15 text-gothic'
                               : d.isFuture
@@ -532,8 +548,8 @@ export function WorkoutStudio() {
               </div>
 
               {loadedDayFeedback && (
-                <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/60 px-3 py-2 text-xs font-medium text-emerald-200 flex items-center gap-2 animate-fade-up">
-                  <Check className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                <div className="rounded-xl border border-status-advance/45 bg-status-advance/15 px-3 py-2 text-xs font-medium text-brand flex items-center gap-2 animate-fade-up">
+                  <Check className="h-3.5 w-3.5 text-status-advance shrink-0" />
                   <span>{loadedDayFeedback}</span>
                 </div>
               )}
@@ -562,9 +578,10 @@ export function WorkoutStudio() {
                         }`}
                       >
                         {d.label}
-                        {isTodayPlan ? ' (Hoy)' : ''} · {d.focusTitle}{' '}
+                        {isTodayPlan ? ' (Hoy)' : ''}
+                        {d.focusTitle ? ` · ${d.focusTitle}` : ''}{' '}
                         <span className="font-mono text-[10px] text-gothic">
-                          ({d.exercises.length})
+                          ({Array.isArray(d.exercises) ? d.exercises.length : 0})
                         </span>
                       </button>
                     );
@@ -583,7 +600,8 @@ export function WorkoutStudio() {
                     >
                       <Sparkles className="h-3.5 w-3.5 text-gothic" />
                       <span>
-                        Ejercicios de {activeSuggestionDay.label} ({activeSuggestionDay.focusTitle})
+                        Ejercicios de {activeSuggestionDay.label}
+                        {activeSuggestionDay.focusTitle ? ` (${activeSuggestionDay.focusTitle})` : ''}
                       </span>
                       <span className="rounded-full bg-surface border border-stoneborder px-1.5 py-0.2 text-[10px] font-mono text-gothic">
                         {activeSuggestionDay.exercises.length}
@@ -658,8 +676,8 @@ export function WorkoutStudio() {
               {activeSuggestionDay &&
                 !activeSuggestionDay.isRestDay &&
                 activeSuggestionDay.exercises.length === 0 && (
-                  <div className="rounded-xl border border-amber-500/40 bg-amber-950/30 p-3 space-y-2">
-                    <p className="text-xs text-amber-200/90 leading-snug">
+                  <div className="rounded-xl border border-mode-strength/45 bg-mode-strength/12 p-3 space-y-2">
+                    <p className="text-xs text-brand leading-snug">
                       El <strong>{activeSuggestionDay.label}</strong> (
                       <strong>{activeSuggestionDay.focusTitle}</strong>) aún no tiene ejercicios
                       asignados en tu rutina.
@@ -689,7 +707,7 @@ export function WorkoutStudio() {
                   <button
                     type="button"
                     onClick={() => handleLoadFullRoutineDay(activeSuggestionDay)}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#DEB868]/25 via-[#DEB868]/15 to-[#DEB868]/25 border border-gothic/60 py-2.5 px-3 text-xs font-semibold text-brand shadow-[0_0_20px_rgba(222,184,104,0.12)] hover:border-gothic hover:bg-gothic/25 active:scale-[0.99] transition-all"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gothic/15 border border-gothic/60 py-2.5 px-3 text-xs font-semibold text-brand shadow-sm hover:border-gothic hover:bg-gothic/25 active:scale-[0.99] transition-all"
                   >
                     <Play className="h-3.5 w-3.5 fill-current text-gothic" />
                     <span>
@@ -738,7 +756,7 @@ export function WorkoutStudio() {
                 className={`font-semibold ${
                   activeWorkout.customDateYmd &&
                   activeWorkout.customDateYmd !== weeklyActivity.todayYmd
-                    ? 'text-amber-300'
+                    ? 'text-mode-strength'
                     : 'text-brand'
                 }`}
               >
@@ -769,7 +787,7 @@ export function WorkoutStudio() {
                 onClick={() => updateWorkoutCustomDate(weeklyActivity.yesterdayYmd)}
                 className={`rounded-lg border px-2 py-1 text-[10px] font-medium transition-colors ${
                   activeWorkout.customDateYmd === weeklyActivity.yesterdayYmd
-                    ? 'border-amber-400/70 bg-amber-500/20 text-amber-200 font-semibold'
+                    ? 'border-mode-strength/60 bg-mode-strength/15 text-brand font-semibold'
                     : 'border-stoneborder bg-background text-brand-muted hover:text-brand'
                 }`}
               >
@@ -836,15 +854,15 @@ export function WorkoutStudio() {
                 }".`}
           </p>
 
-          {activeWorkout.firstExerciseAddedAtMs && totalExercisesCount > 0 && (
-            <div className="flex items-center gap-1.5 pt-0.5 text-[10.5px] text-brand-muted/80 font-mono">
-              <Clock className="h-3 w-3 text-[#DEB868]" />
+          {activeWorkout.firstExerciseAddedAtMs && totalExercisesCount > 0 && nowMs > 0 && (
+            <div className="flex items-center gap-1.5 pt-0.5 text-[10.5px] text-brand-muted font-mono">
+              <Clock className="h-3 w-3 text-gothic" />
               <span>
                 Primer ejercicio añadido{' '}
                 {(() => {
                   const min = Math.max(
                     0,
-                    Math.floor((Date.now() - activeWorkout.firstExerciseAddedAtMs) / 60000)
+                    Math.floor((nowMs - activeWorkout.firstExerciseAddedAtMs) / 60000)
                   );
                   if (min < 60) return `hace ${min} min`;
                   const hrs = Math.floor(min / 60);
@@ -853,13 +871,13 @@ export function WorkoutStudio() {
                 })()}
               </span>
               <span>·</span>
-              <span className="text-[#DEB868]/90">
+              <span className="text-gothic">
                 Auto-guardado en{' '}
                 {(() => {
                   const rem = Math.max(
                     0,
                     Math.floor(
-                      (135 * 60 * 1000 - (Date.now() - activeWorkout.firstExerciseAddedAtMs)) / 60000
+                      (135 * 60 * 1000 - (nowMs - activeWorkout.firstExerciseAddedAtMs)) / 60000
                     )
                   );
                   if (rem <= 0) return 'proceso...';
@@ -946,7 +964,7 @@ export function WorkoutStudio() {
                 )}
                 <span
                   className={`font-bold ${
-                    liveWorkoutStats.pct === 100 ? 'text-emerald-400' : 'text-gothic'
+                    liveWorkoutStats.pct === 100 ? 'text-status-advance' : 'text-gothic'
                   }`}
                 >
                   {liveWorkoutStats.pct}%
@@ -958,10 +976,14 @@ export function WorkoutStudio() {
               <div
                 className={`h-full rounded-full transition-all duration-300 ${
                   liveWorkoutStats.pct === 100
-                    ? 'bg-gradient-to-r from-emerald-500 to-teal-400 shadow-[0_0_12px_rgba(16,185,129,0.5)]'
-                    : 'bg-gradient-to-r from-[#A88948] via-[#DEB868] to-emerald-400'
+                    ? 'bg-status-advance'
+                    : 'bg-gothic'
                 }`}
-                style={{ width: `${Math.max(4, liveWorkoutStats.pct)}%` }}
+                style={{
+                  width: `${
+                    liveWorkoutStats.completedSets === 0 ? 0 : Math.max(4, liveWorkoutStats.pct)
+                  }%`,
+                }}
               />
             </div>
           </div>
@@ -1119,76 +1141,11 @@ export function WorkoutStudio() {
             <button
               type="button"
               onClick={handleFinishSession}
-              className="w-full flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#DEB868] via-[#E8C87A] to-[#C89D48] py-3.5 px-5 text-xs font-bold uppercase tracking-widest text-[#0B0A0E] shadow-[0_6px_28px_rgba(222,184,104,0.3)] hover:brightness-105 active:scale-[0.99] transition-all"
+              className="w-full flex items-center justify-center gap-2 rounded-2xl bg-gothic py-3.5 px-5 text-xs font-bold uppercase tracking-widest text-background shadow-md hover:opacity-95 active:scale-[0.99] transition-all"
             >
               <Check className="h-4 w-4 stroke-[2.5]" />
               Finalizar y Guardar Sesión
             </button>
-          </div>
-        )}
-
-        {/* ================= COMPACT EXPANDABLE SCIENCE NOTE (AT END OF PAGE) ================= */}
-        {currentTip && (
-          <div className="rounded-2xl border border-stoneborder bg-surface overflow-hidden mt-2">
-            <div className="flex items-center justify-between gap-2 px-4 py-3">
-              <button
-                type="button"
-                onClick={() => setIsTipExpanded((v) => !v)}
-                className="flex-1 min-w-0 text-left"
-              >
-                <span className="block text-[10.5px] text-gothic">
-                  Nota científica · {currentTip.year}
-                </span>
-                <p className="text-xs font-medium text-brand leading-snug mt-0.5">
-                  {currentTip.title}
-                </p>
-              </button>
-
-              <div className="flex items-center gap-1 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setTipIndex((prev) => prev + 1)}
-                  aria-label="Siguiente consejo científico"
-                  className="p-1.5 text-brand-subtle hover:text-brand"
-                >
-                  <RefreshCw className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsTipExpanded((v) => !v)}
-                  aria-label={isTipExpanded ? 'Contraer' : 'Leer completo'}
-                  className="p-1.5 text-brand-subtle hover:text-brand"
-                >
-                  {isTipExpanded ? (
-                    <ChevronUp className="h-4 w-4" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {isTipExpanded && (
-              <div className="border-t border-stoneborder bg-background/60 px-4 py-3.5 space-y-2.5 animate-fade-up">
-                <p className="text-xs text-brand leading-relaxed">
-                  {currentTip.plainExplanation}
-                </p>
-                <p className="border-l-2 border-gothic/60 pl-3 text-xs text-brand-muted leading-relaxed">
-                  {currentTip.practicalAction}
-                </p>
-                <div className="flex items-center justify-between pt-1 text-[11px] text-brand-subtle">
-                  <span>{currentTip.citation}</span>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('science')}
-                    className="inline-flex items-center gap-1 text-gothic hover:underline"
-                  >
-                    <BookOpen className="h-3 w-3" />
-                    Ver más ciencia
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
         )}
       </div>
@@ -1203,15 +1160,17 @@ export function WorkoutStudio() {
         />
       )}
 
-      <PostWorkoutAiCalibrationModal
-        isOpen={showCalibrationModal}
-        uncalibratedExercises={uncalibratedExercises}
-        onConfirm={handleConfirmCalibration}
-        onCancel={() => {
-          setShowCalibrationModal(false);
-          finishAndAnalyzeWorkout();
-        }}
-      />
+      {showCalibrationModal && (
+        <PostWorkoutAiCalibrationModal
+          isOpen={showCalibrationModal}
+          uncalibratedExercises={uncalibratedExercises}
+          onConfirm={handleConfirmCalibration}
+          onCancel={() => {
+            setShowCalibrationModal(false);
+            finishAndAnalyzeWorkout();
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { createPortal } from 'react-dom';
 import {
   ExerciseDeepProfile,
@@ -23,12 +24,24 @@ import {
   resolveExerciseIntelligently,
   synthesizeExerciseDeepProfile,
 } from '@/lib/exerciseClassifierEngine';
-import {
-  ExerciseDeepProfileModal,
-  ExerciseOutOfContextPromptModal,
-} from '@/components/ExerciseIntelligenceModal';
-import { AiCoachModal } from '@/components/AiCoachModal';
 import { getResolvedWorkoutDefaults, MODE_META, toLocalDateKey, uid } from '@/lib/formatters';
+
+const ExerciseDeepProfileModal = dynamic(
+  () =>
+    import('@/components/ExerciseIntelligenceModal').then((m) => m.ExerciseDeepProfileModal),
+  { ssr: false }
+);
+const ExerciseOutOfContextPromptModal = dynamic(
+  () =>
+    import('@/components/ExerciseIntelligenceModal').then(
+      (m) => m.ExerciseOutOfContextPromptModal
+    ),
+  { ssr: false }
+);
+const AiCoachModal = dynamic(
+  () => import('@/components/AiCoachModal').then((m) => m.AiCoachModal),
+  { ssr: false }
+);
 import {
   ArrowDown,
   ArrowLeftRight,
@@ -727,8 +740,8 @@ export function RoutineSetupConfigurator({
               </span>
             </div>
             <p className="mt-1.5 text-xs text-brand-muted leading-relaxed">
-              Ideal si eres principiante o quieres una rutina optimizada con ciencia según tus
-              objetivos, tiempo disponible y físico.
+              Ideal si eres principiante o quieres una rutina optimizada según tus objetivos,
+              tiempo disponible y físico.
             </p>
           </button>
 
@@ -1344,7 +1357,7 @@ export function RoutineSetupConfigurator({
                         {day.exercises.map((ex, idx) => (
                           <div
                             key={`${ex.catalogId}_${idx}`}
-                            className="flex items-center justify-between gap-3 rounded-lg border border-stoneborder/70 bg-[#14121A] px-3 py-2 text-xs transition-colors hover:border-stoneborder"
+                            className="flex items-center justify-between gap-3 rounded-lg border border-stoneborder/70 bg-background px-3 py-2 text-xs transition-colors hover:border-stoneborder"
                           >
                             {/* Editable exercise name */}
                             <div className="flex items-center gap-1.5 min-w-[215px] max-w-[285px] shrink-0">
@@ -1745,54 +1758,54 @@ export function RoutineSetupConfigurator({
       </button>
 
       {/* Out-of-Context Word Verification Prompt Modal */}
-      <ExerciseOutOfContextPromptModal
-        isOpen={Boolean(pendingRoutineOutOfContext)}
-        analysis={pendingRoutineOutOfContext?.analysis ?? null}
-        onConfirmClean={(cleanedName) => {
-          if (!pendingRoutineOutOfContext) return;
-          commitRoutineExerciseAdditionOrEdit(
-            pendingRoutineOutOfContext.dayId,
-            cleanedName,
-            pendingRoutineOutOfContext.mode,
-            pendingRoutineOutOfContext.exerciseIndex
-          );
-        }}
-        onConfirmIntentional={(originalName) => {
-          if (!pendingRoutineOutOfContext) return;
-          commitRoutineExerciseAdditionOrEdit(
-            pendingRoutineOutOfContext.dayId,
-            originalName,
-            pendingRoutineOutOfContext.mode,
-            pendingRoutineOutOfContext.exerciseIndex
-          );
-        }}
-        onCancel={() => setPendingRoutineOutOfContext(null)}
-      />
+      {pendingRoutineOutOfContext && (
+        <ExerciseOutOfContextPromptModal
+          isOpen={true}
+          analysis={pendingRoutineOutOfContext.analysis}
+          onConfirmClean={(cleanedName) => {
+            commitRoutineExerciseAdditionOrEdit(
+              pendingRoutineOutOfContext.dayId,
+              cleanedName,
+              pendingRoutineOutOfContext.mode,
+              pendingRoutineOutOfContext.exerciseIndex
+            );
+          }}
+          onConfirmIntentional={(originalName) => {
+            commitRoutineExerciseAdditionOrEdit(
+              pendingRoutineOutOfContext.dayId,
+              originalName,
+              pendingRoutineOutOfContext.mode,
+              pendingRoutineOutOfContext.exerciseIndex
+            );
+          }}
+          onCancel={() => setPendingRoutineOutOfContext(null)}
+        />
+      )}
 
       {/* Deep Biomechanical Profile Inspection Modal */}
-      <ExerciseDeepProfileModal
-        isOpen={Boolean(inspectedRoutineExercise)}
-        onClose={() => setInspectedRoutineExercise(null)}
-        exerciseName={inspectedRoutineExercise?.name || ''}
-        mode={inspectedRoutineExercise?.mode}
-        catalogId={inspectedRoutineExercise?.catalogId}
-        deepProfile={inspectedRoutineExercise?.deepProfile}
-        isResearching={Boolean(
-          inspectedRoutineExercise &&
+      {inspectedRoutineExercise && (
+        <ExerciseDeepProfileModal
+          isOpen={true}
+          onClose={() => setInspectedRoutineExercise(null)}
+          exerciseName={inspectedRoutineExercise.name}
+          mode={inspectedRoutineExercise.mode}
+          catalogId={inspectedRoutineExercise.catalogId}
+          deepProfile={inspectedRoutineExercise.deepProfile}
+          isResearching={Boolean(
             researchingRoutineExKey[
               `${inspectedRoutineExercise.dayId}_${inspectedRoutineExercise.catalogId || ''}`
             ]
-        )}
-        onTriggerResearch={() => {
-          if (!inspectedRoutineExercise) return;
-          void triggerRoutineExerciseResearch(
-            inspectedRoutineExercise.dayId,
-            inspectedRoutineExercise.name,
-            inspectedRoutineExercise.mode,
-            inspectedRoutineExercise.catalogId || ''
-          );
-        }}
-      />
+          )}
+          onTriggerResearch={() => {
+            void triggerRoutineExerciseResearch(
+              inspectedRoutineExercise.dayId,
+              inspectedRoutineExercise.name,
+              inspectedRoutineExercise.mode,
+              inspectedRoutineExercise.catalogId || ''
+            );
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -1847,14 +1860,22 @@ export function RoutineModalsHost({
   const isOpen = isRationaleOpen || isRoutineOpen;
 
   useEffect(() => {
-    if (isOpen) {
-      const orig = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = orig;
-      };
-    }
-  }, [isOpen]);
+    if (!isOpen) return;
+    const orig = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (aiCoachOpen) setAiCoachOpen(false);
+        else if (isRationaleOpen) onCloseRationale();
+        else onCloseRoutine();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = orig;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [isOpen, aiCoachOpen, isRationaleOpen, onCloseRationale, onCloseRoutine]);
 
   if (!mounted || !isOpen) return null;
 
@@ -1945,18 +1966,20 @@ export function RoutineModalsHost({
           </div>
         </div>
 
-        <AiCoachModal
-          isOpen={aiCoachOpen}
-          onClose={() => setAiCoachOpen(false)}
-          contextHint="routine_manager"
-          routineDays={editorDays || routine?.days || []}
-          onApplyRoutineDays={(cleanedDays) => {
-            applyDaysFn?.(cleanedDays);
-            if (routine) {
-              void onSaveRoutine({ ...routine, days: cleanedDays });
-            }
-          }}
-        />
+        {aiCoachOpen && (
+          <AiCoachModal
+            isOpen={aiCoachOpen}
+            onClose={() => setAiCoachOpen(false)}
+            contextHint="routine_manager"
+            routineDays={editorDays || routine?.days || []}
+            onApplyRoutineDays={(cleanedDays) => {
+              applyDaysFn?.(cleanedDays);
+              if (routine) {
+                void onSaveRoutine({ ...routine, days: cleanedDays });
+              }
+            }}
+          />
+        )}
       </div>,
       document.body
     );

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { ExerciseEvaluation } from '@/types/kairos';
 import { formatMmSs } from '@/lib/formatters';
 
@@ -14,6 +14,7 @@ export function VectorEvolutionChart({
   userWeightKg,
 }: VectorEvolutionChartProps) {
   const points = evaluation.history;
+  const gradientId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const [selectedIndex, setSelectedIndex] = useState<number>(Math.max(0, points.length - 1));
 
   const safeIdx = Math.min(points.length - 1, Math.max(0, selectedIndex));
@@ -31,23 +32,23 @@ export function VectorEvolutionChart({
   const plotW = width - padX * 2;
   const plotH = height - padTop - padBottom;
 
-  const primaries = points.map((p) => p.primaryMetric);
+  const primaries = points.map((p) => (Number.isFinite(p.primaryMetric) ? p.primaryMetric : 0));
   const minP = Math.min(...primaries);
   const maxP = Math.max(...primaries);
-  const spanP = maxP - minP || Math.max(1, maxP * 0.1);
+  const spanP = maxP - minP || Math.max(1, Math.abs(maxP) * 0.1);
   const isLowerBetter = Boolean(activePoint.isLowerBetter);
 
   const bestMetric = isLowerBetter ? minP : maxP;
 
   const coords = points.map((pt, i) => {
+    const val = Number.isFinite(pt.primaryMetric) ? pt.primaryMetric : minP;
     const x =
       points.length === 1
         ? padX + plotW / 2
         : padX + (i / (points.length - 1)) * plotW;
 
-    const norm = isLowerBetter
-      ? (maxP - pt.primaryMetric) / spanP
-      : (pt.primaryMetric - minP) / spanP;
+    const rawNorm = isLowerBetter ? (maxP - val) / spanP : (val - minP) / spanP;
+    const norm = Number.isFinite(rawNorm) ? Math.max(0, Math.min(1, rawNorm)) : 0.5;
 
     const clamped = points.length === 1 ? 0.55 : 0.18 + norm * 0.68;
     const y = padTop + plotH * (1 - clamped);
@@ -120,9 +121,9 @@ export function VectorEvolutionChart({
           aria-label={`Evolución en ${evaluation.exerciseName}`}
         >
           <defs>
-            <linearGradient id={`bronze_arc_${evaluation.catalogId}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#B5A082" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#B5A082" stopOpacity="0.0" />
+            <linearGradient id={`kairos_arc_${gradientId}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="rgb(var(--k-gothic))" stopOpacity="0.26" />
+              <stop offset="100%" stopColor="rgb(var(--k-gothic))" stopOpacity="0.0" />
             </linearGradient>
           </defs>
 
@@ -132,17 +133,17 @@ export function VectorEvolutionChart({
             y1={padTop + plotH}
             x2={width - padX}
             y2={padTop + plotH}
-            stroke="#27242E"
+            stroke="rgb(var(--k-border))"
             strokeWidth="1"
           />
 
-          {areaPath && <path d={areaPath} fill={`url(#bronze_arc_${evaluation.catalogId})`} />}
+          {areaPath && <path d={areaPath} fill={`url(#kairos_arc_${gradientId})`} />}
 
           {smoothPath && (
             <path
               d={smoothPath}
               fill="none"
-              stroke="#B5A082"
+              stroke="rgb(var(--k-gothic))"
               strokeWidth="2.2"
               strokeLinecap="round"
             />
@@ -153,26 +154,35 @@ export function VectorEvolutionChart({
             return (
               <g
                 key={c.pt.sessionId}
+                role="button"
+                tabIndex={0}
+                aria-label={`${c.pt.dateLabel}: ${c.pt.summaryText}`}
                 onClick={() => setSelectedIndex(c.index)}
-                className="cursor-pointer"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedIndex(c.index);
+                  }
+                }}
+                className="cursor-pointer focus:outline-none"
               >
                 <rect x={c.x - 18} y={0} width={36} height={height} fill="transparent" />
                 {isSelected && (
-                  <circle cx={c.x} cy={c.y} r={8} fill="#B5A082" fillOpacity="0.18" />
+                  <circle cx={c.x} cy={c.y} r={8} fill="rgb(var(--k-gothic))" fillOpacity="0.22" />
                 )}
                 <circle
                   cx={c.x}
                   cy={c.y}
                   r={isSelected ? 4.5 : 3.2}
-                  fill={isSelected ? '#DDD7CC' : '#B5A082'}
-                  stroke="#0E0D10"
+                  fill={isSelected ? 'rgb(var(--k-brand))' : 'rgb(var(--k-gothic))'}
+                  stroke="rgb(var(--k-bg))"
                   strokeWidth="1.5"
                 />
                 <text
                   x={c.x}
                   y={height - 6}
                   textAnchor="middle"
-                  fill={isSelected ? '#DDD7CC' : '#5E5952'}
+                  fill={isSelected ? 'rgb(var(--k-brand))' : 'rgb(var(--k-brand-muted))'}
                   fontSize="9.5"
                 >
                   {c.pt.dateLabel}

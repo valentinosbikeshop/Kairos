@@ -891,10 +891,10 @@ export function populateRoutineDayByFocus(dayPlan: RoutineDayPlan): RoutineDayPl
   if (/pierna|legs|lower|cuadriceps|isquio|gluteo|femoral/.test(normFocus)) {
     exercises = [
       pickEx('hyp_hack_squat', 3, 10, '8–10 reps', '2', 150, 'Profundidad completa controlada'),
-      pickEx('hyp_romanian_deadlift', 3, 10, '8–10 reps', '2', 150, 'Máxima elongación isquiosural'),
-      pickEx('hyp_leg_press', 3, 12, '10–12 reps', '2', 120),
+      pickEx('hyp_rdl', 3, 10, '8–10 reps', '2', 150, 'Máxima elongación isquiosural'),
+      pickEx('hyp_leg_press_45', 3, 12, '10–12 reps', '2', 120),
       pickEx('hyp_seated_leg_curl', 3, 12, '10–15 reps', '1', 90),
-      pickEx('hyp_leg_extension', 3, 15, '12–15 reps', '1', 90),
+      pickEx('hyp_leg_extension_stretch', 3, 15, '12–15 reps', '1', 90),
       pickEx('hyp_standing_calf_raise', 4, 15, '12–15 reps', '1', 75),
     ];
   } else if (/empuje|push|pecho|pectoral/.test(normFocus)) {
@@ -903,7 +903,7 @@ export function populateRoutineDayByFocus(dayPlan: RoutineDayPlan): RoutineDayPl
       pickEx('hyp_flat_bench_press', 3, 8, '6–8 reps', '2', 150),
       pickEx('hyp_pec_deck', 3, 12, '12–15 reps', '1', 90),
       pickEx('hyp_cable_lateral_raise', 4, 15, '12–15 reps', '1', 75),
-      pickEx('hyp_overhead_cable_tricep', 3, 12, '10–12 reps', '1', 90),
+      pickEx('hyp_overhead_cable_triceps', 3, 12, '10–12 reps', '1', 90),
     ];
   } else if (/tiron|pull|espalda|dorsal|jale/.test(normFocus)) {
     exercises = [
@@ -918,7 +918,7 @@ export function populateRoutineDayByFocus(dayPlan: RoutineDayPlan): RoutineDayPl
       pickEx('hyp_db_shoulder_press', 3, 10, '8–10 reps', '2', 120),
       pickEx('hyp_cable_lateral_raise', 4, 15, '12–15 reps', '1', 75),
       pickEx('hyp_bayesian_curl', 3, 12, '10–12 reps', '1', 90),
-      pickEx('hyp_overhead_cable_tricep', 3, 12, '10–12 reps', '1', 90),
+      pickEx('hyp_overhead_cable_triceps', 3, 12, '10–12 reps', '1', 90),
       pickEx('hyp_hammer_curl', 3, 12, '10–12 reps', '1', 75),
     ];
   } else {

@@ -57,7 +57,7 @@ export type HyroxStationName =
 
 export type SoundProfile = 'minimal' | 'boxing' | 'tactical';
 
-export type AppTab = 'workout' | 'timer' | 'science' | 'analytics' | 'history';
+export type AppTab = 'workout' | 'timer' | 'analytics' | 'history';
 
 export interface AudioSettings {
   gainPercent: number;

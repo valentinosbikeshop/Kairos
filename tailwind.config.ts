@@ -10,32 +10,31 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Luminous Obsidian & Imperial Gold (vibrant depth, high contrast, zero flatness)
-        background: '#0B0A0E',
-        surface: '#14131A',
-        elevated: '#1D1B26',
-        stoneborder: '#2A2736',
+        // Theme tokens backed by RGB channel CSS variables (default: Obsidian & Imperial Gold)
+        background: 'rgb(var(--k-bg) / <alpha-value>)',
+        surface: 'rgb(var(--k-surface) / <alpha-value>)',
+        elevated: 'rgb(var(--k-elevated) / <alpha-value>)',
+        stoneborder: 'rgb(var(--k-border) / <alpha-value>)',
         brand: {
-          DEFAULT: '#F4F0E8', // Crisp Warm Alabaster
-          muted: '#A39E93',   // Clear Secondary Slate-Ivory
-          subtle: '#6E6A63',  // Balanced Muted Stone
+          DEFAULT: 'rgb(var(--k-brand) / <alpha-value>)',
+          muted: 'rgb(var(--k-brand-muted) / <alpha-value>)',
+          subtle: 'rgb(var(--k-brand-subtle) / <alpha-value>)',
         },
         gothic: {
-          DEFAULT: '#DEB868', // Radiant Imperial Gold
-          muted: '#A88948',
-          crimson: '#E11D48', // Vivid Crimson
+          DEFAULT: 'rgb(var(--k-gothic) / <alpha-value>)',
+          muted: 'rgb(var(--k-gothic-muted) / <alpha-value>)',
+          crimson: 'rgb(var(--k-crimson) / <alpha-value>)',
         },
-        // Vibrant, unmistakable discipline accents
         mode: {
-          hypertrophy: '#60A5FA', // Electric Sapphire
-          strength: '#F59E0B',    // Molten Amber Gold
-          calisthenics: '#10B981', // Kinetic Emerald
-          hyrox: '#F97316',       // Competition Flame
-          cardio: '#38BDF8',      // Aero Cyan
+          hypertrophy: 'rgb(var(--k-mode-hypertrophy) / <alpha-value>)',
+          strength: 'rgb(var(--k-mode-strength) / <alpha-value>)',
+          calisthenics: 'rgb(var(--k-mode-calisthenics) / <alpha-value>)',
+          hyrox: 'rgb(var(--k-mode-hyrox) / <alpha-value>)',
+          cardio: 'rgb(var(--k-mode-cardio) / <alpha-value>)',
         },
         status: {
-          advance: '#10B981',     // Vibrant Emerald
-          regress: '#F43F5E',     // Vivid Ruby
+          advance: 'rgb(var(--k-status-advance) / <alpha-value>)',
+          regress: 'rgb(var(--k-status-regress) / <alpha-value>)',
         },
       },
       fontFamily: {

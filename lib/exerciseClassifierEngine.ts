@@ -103,34 +103,35 @@ const BASE_FITNESS_LEXICON = new Set([
   // Connectives & prepositions
   'de', 'del', 'la', 'las', 'el', 'los', 'en', 'con', 'sin', 'por', 'para', 'a', 'al', 'y', 'e', 'o', 'u', 'un', 'una', 'uno', 'dos', 'tres',
   'c', 'm', 'b', 'x', 'z', 'w', 'v', 't', 'l',
-  // Movements & actions
-  'press', 'empuje', 'remo', 'row', 'rows', 'jalon', 'jalones', 'pull', 'pulldown', 'pullup', 'pullups', 'pullover',
+  // Movements & actions (ES + EN)
+  'press', 'empuje', 'remo', 'remos', 'row', 'rows', 'jalon', 'jalones', 'pull', 'pulldown', 'pullup', 'pullups', 'pullover',
   'chin', 'chinup', 'chinups', 'dominada', 'dominadas', 'sentadilla', 'sentadillas', 'squat', 'squats',
-  'peso', 'muerto', 'deadlift', 'hip', 'thrust', 'puente', 'bridge', 'curl', 'curls',
-  'extension', 'extensiones', 'flexion', 'flexiones', 'pushup', 'pushups', 'dip', 'dips', 'fondo', 'fondos',
+  'peso', 'muerto', 'deadlift', 'hip', 'thrust', 'thrusts', 'puente', 'bridge', 'curl', 'curls',
+  'extension', 'extensiones', 'extensions', 'flexion', 'flexiones', 'pushup', 'pushups', 'dip', 'dips', 'fondo', 'fondos',
   'apertura', 'aperturas', 'fly', 'flies', 'cruce', 'cruces', 'crossover', 'vuelo', 'vuelos',
   'elevacion', 'elevaciones', 'raise', 'raises', 'lateral', 'laterales', 'frontal', 'frontales', 'posterior', 'posteriores',
   'pajaro', 'pajaros', 'encogimiento', 'encogimientos', 'shrug', 'shrugs', 'zancada', 'zancadas', 'estocada', 'estocadas',
   'lunge', 'lunges', 'prensa', 'leg', 'hack', 'hacka', 'sissy', 'pendulo', 'pendulum', 'patada', 'patadas', 'kickback',
   'abduccion', 'abducciones', 'aduccion', 'aducciones', 'abductor', 'abductores', 'aductor', 'aductores',
-  'crunch', 'crunches', 'plancha', 'plank', 'twist', 'giro', 'rotacion', 'woodchopper', 'pallof',
+  'crunch', 'crunches', 'plancha', 'plank', 'side', 'twist', 'giro', 'rotacion', 'woodchopper', 'pallof',
   'swing', 'snatch', 'clean', 'jerk', 'thruster', 'thrusters', 'burpee', 'burpees', 'salto', 'saltos', 'jump', 'jumps',
-  'box', 'step', 'stepup', 'sprint', 'sprints', 'carrera', 'correr', 'running', 'run', 'trote', 'caminata', 'paseo',
+  'box', 'step', 'stepup', 'sprint', 'sprints', 'carrera', 'correr', 'running', 'run', 'trote', 'caminata', 'caminar', 'cinta', 'paseo',
   'carry', 'farmer', 'farmers', 'granjero', 'trineo', 'sled', 'push', 'arrastre', 'skierg', 'rower', 'ergometro',
   'assault', 'bike', 'bici', 'bicicleta', 'ciclismo', 'natacion', 'nado', 'cuerda', 'comba', 'battle', 'rope', 'ropes',
   'wall', 'ball', 'balls', 'lanzamiento', 'lanzamientos', 'slam', 'medball', 'muscle', 'up', 'ups', 'lever', 'front', 'back',
   'planche', 'handstand', 'pino', 'hspu', 'pistol', 'dragon', 'flag', 'lsit', 'vsit', 'hollow', 'arch', 'skin', 'cat',
   'tuck', 'straddle', 'full', 'negativa', 'negativas', 'isometrico', 'isometrica', 'pausa', 'tempo', 'explosivo', 'pliometrico',
-  'good', 'morning', 'buenos', 'dias', 'nordic', 'nordico', 'glute', 'ham', 'ghd', 'reverse', 'hyper', 'hyperextension',
+  'good', 'morning', 'buenos', 'dias', 'nordic', 'nordico', 'glute', 'ham', 'ghd', 'ghr', 'reverse', 'hyper', 'hyperextension',
   'hiperextension', 'hiperextensiones', 'seal', 'pendlay', 'meadows', 'yates', 'kroc', 'helms', 'arnold', 'zottman',
-  'drag', 'spider', 'arana', 'bayesian', 'bayesiano', 'predicador', 'scott', 'concentrado', 'martillo', 'hammer',
+  'drag', 'spider', 'arana', 'bayesian', 'bayesiano', 'predicador', 'preacher', 'scott', 'concentrado', 'martillo', 'hammer',
   'inverso', 'inversa', 'frances', 'rompecraneos', 'rompecabezas', 'skull', 'crusher', 'jm', 'tate', 'katana', 'copa',
   'overhead', 'militar', 'military', 'pushpress', 'landmine', 'viking', 'vikingo', 'guillotina', 'spoto', 'larsen',
-  'floor', 'board', 'pin', 'rack', 'block', 'deficit', 'sumo', 'convencional', 'rumano', 'rdl', 'stiff', 'rigidas',
+  'floor', 'board', 'pin', 'rack', 'block', 'deficit', 'sumo', 'convencional', 'rumano', 'romanian', 'rdl', 'stiff', 'rigidas',
   'zercher', 'goblet', 'jefferson', 'anderson', 'belt', 'bulgara', 'bulgaras', 'bulgarian', 'split', 'cossack', 'curtsy',
   'kas', 'frog', 'donkey', 'burro', 'standing', 'seated', 'lying', 'incline', 'decline', 'flat', 'high', 'low',
   'wide', 'narrow', 'close', 'open', 'single', 'double', 'one', 'two', 'arm', 'arms', 'hand', 'hands',
-  'cristos', 'serrucho', 'trasnuca', 'costurera', 'estricta', 'estrictas', 'estricto', 'bloqueo',
+  'cristos', 'serrucho', 'trasnuca', 'tras', 'nuca', 'costurera', 'estricta', 'estrictas', 'estricto', 'bloqueo',
+  'on', 'of', 'in', 'with', 'to', 'at', 'peck', 'tricep', 'rear', 'treadmill', 'rowing', 'menton', 'punta',
   // Anatomy
   'pecho', 'pectoral', 'pectorales', 'chest', 'pec', 'deck', 'espalda', 'dorsal', 'dorsales', 'lat', 'lats',
   'trapecio', 'trapecios', 'traps', 'romboides', 'lumbar', 'lumbares', 'erectores', 'hombro', 'hombros',
@@ -300,11 +301,11 @@ export const GRIP_VARIANT_OPTIONS: {
 
 export function detectGripVariantFromText(rawName: string): ExerciseGripVariant {
   const n = normalizeSearchText(rawName);
-  if (/\b(?:cuerda|soga)\b/.test(n) && !/\bsaltar|comba|jump\b/.test(n)) return 'cuerda';
+  if (/\b(?:cuerda|soga|rope)\b/.test(n) && !/\b(?:saltar|comba|jump|battle|batalla)\b/.test(n)) return 'cuerda';
   if (/\b(?:barra\s*z|barra\s*ez|ez\s*bar|angulad[oa])\b/.test(n)) return 'barra_z';
-  if (/\b(?:supin[oa]|palmas?\s*arriba|inverso|chin\s*up)\b/.test(n)) return 'supino';
-  if (/\b(?:pron[oa]|palmas?\s*abajo)\b/.test(n)) return 'prono';
-  if (/\b(?:neutr[oa]|martillo|hammer|gironda|triangulo|paralelo)\b/.test(n)) return 'neutro';
+  if (/\b(?:supin[oa]s?|palmas?\s*arriba|inverso|chin\s*up)\b/.test(n)) return 'supino';
+  if (/\b(?:pron[oa]s?|palmas?\s*abajo)\b/.test(n)) return 'prono';
+  if (/\b(?:neutr[oa]s?|martillo|hammer|gironda|triangulo|paralelo)\b/.test(n)) return 'neutro';
   if (/\b(?:unilateral|1\s*mano|una\s*mano|1\s*brazo|1\s*pierna|isolateral|serrucho)\b/.test(n))
     return 'unilateral';
   if (/\b(?:cerrad[oa]|estrech[oa]|close\s*grip)\b/.test(n)) return 'cerrado';
@@ -348,14 +349,26 @@ export function applyGripAndVariantModifiers(
     prof.movementPattern === 'Empuje Horizontal' ||
     prof.movementPattern === 'Empuje Vertical' ||
     /\b(?:press|banca|fondo|flexion|push)\b/.test(normName);
-  const isCurl = /\b(?:curl|biceps)\b/.test(normName) && !/\b(?:femoral|isquio|leg)\b/.test(normName);
+  const isReverseCurl = /\b(?:inverso|inversa|reverse|prono.*curl|curl.*prono)\b/.test(normName);
+  const isPreacherCurl = /\b(?:predicador|scott|preacher)\b/.test(normName);
+  const isWristExercise = /\b(?:muneca|wrist|antebrazo)\b/.test(normName) && !/\bcurl\s+(?:de\s+)?(?:biceps|inverso|martillo)\b/.test(normName);
+  const isCurl =
+    /\b(?:curl|biceps)\b/.test(normName) &&
+    !/\b(?:femoral|isquio|leg\s*curl|nordic|nordico|muneca|wrist)\b/.test(normName);
   const isTriceps =
-    /\b(?:triceps|frances|rompecraneos|pushdown|extension.*codo|copa|katana|patada.*triceps)\b/.test(
+    /\b(?:triceps?|frances|rompecraneos|rompecabezas|pushdown|extension.*codo|copa|katana|patada.*triceps|tras\s*nuca|trasnuca)\b/.test(
       normName
     );
   const isLowerBody =
     prof.movementPattern === 'Dominante de Rodilla' ||
     prof.movementPattern === 'Dominante de Cadera';
+  const isCoreOrCarry =
+    prof.movementPattern === 'Core' ||
+    /\b(?:plancha|plank|pallof|woodchopper|battle\s*rope|granjero|farmer)\b/.test(normName);
+
+  if (isCoreOrCarry || isWristExercise) {
+    return prof;
+  }
 
   if (effectiveGrip === 'supino') {
     if (isPull) {
@@ -455,15 +468,24 @@ export function applyGripAndVariantModifiers(
     prof.cnsFatigueIndex = Math.max(2, prof.cnsFatigueIndex - 1);
     prof.fatigueCoefficient = Math.max(0.65, Math.round((prof.fatigueCoefficient - 0.1) * 100) / 100);
     if (isTriceps) {
-      prof.primaryMuscles = [
-        'Tríceps Braquial (Cabeza Lateral y Cabeza Larga en Acortamiento Pico)',
-        'Tríceps Braquial (Cabeza Medial)',
-      ];
-      prof.resistanceProfile = 'Pico en Contracción (Shortened)';
-      prof.variantAnalysisNote =
-        'Variante con Cuerda en Tríceps: Permite separar las manos y pronar al final de la extensión con ligera extensión humeral, logrando acortamiento máximo de la cabeza lateral y larga del tríceps sin forzar muñecas ni codos (SFR 10/10).';
+      const isOverheadTriceps = /\b(?:tras\s*nuca|trasnuca|overhead|katana|copa|franc[eé]s)\b/.test(normName);
+      if (isOverheadTriceps) {
+        prof.primaryMuscles = ['Tríceps Braquial (Énfasis Cabeza Larga en Estiramiento)'];
+        prof.secondaryMuscles = ['Tríceps Braquial (Cabeza Lateral y Medial)', 'Ancóneo'];
+        prof.resistanceProfile = 'Pico en Estiramiento (Lengthened)';
+        prof.variantAnalysisNote =
+          'Variante Overhead con Cuerda en Tríceps: La flexión del hombro estira al máximo la cabeza larga del tríceps mientras la cuerda libera la rotación de muñecas (SFR 10/10).';
+      } else {
+        prof.primaryMuscles = [
+          'Tríceps Braquial (Cabeza Lateral y Cabeza Larga en Acortamiento Pico)',
+          'Tríceps Braquial (Cabeza Medial)',
+        ];
+        prof.resistanceProfile = 'Pico en Contracción (Shortened)';
+        prof.variantAnalysisNote =
+          'Variante con Cuerda en Tríceps: Permite separar las manos y pronar al final de la extensión con ligera extensión humeral, logrando acortamiento máximo de la cabeza lateral y larga del tríceps sin forzar muñecas ni codos (SFR 10/10).';
+      }
       prof.biomechanicalCue =
-        'Al extender los codos, separa las puntas de la cuerda hacia afuera manteniendo los brazos fijos a los costados.';
+        'Al extender los codos, separa las puntas de la cuerda manteniendo los hombros estables.';
     } else if (isCurl) {
       prof.primaryMuscles = [
         'Bíceps Braquial (Supinación Progresiva)',
@@ -482,7 +504,24 @@ export function applyGripAndVariantModifiers(
     prof.equipmentType = 'Barra Z (Angulada)';
     prof.jointStress.level = 'Bajo';
     prof.sfrScore = Math.min(10, prof.sfrScore + 1);
-    if (isCurl) {
+    if (isCurl && isReverseCurl) {
+      prof.primaryMuscles = [
+        'Braquiorradial (Antebrazo)',
+        'Braquial Anterior',
+        'Extensores Radiales del Carpo',
+      ];
+      prof.secondaryMuscles = ['Bíceps Braquial (En Desventaja por Pronación)'];
+      prof.variantAnalysisNote =
+        'Curl Inverso con Barra Z: La pronación transfiere el trabajo al Braquiorradial y Braquial Anterior mientras la barra angulada protege las muñecas.';
+    } else if (isCurl && isPreacherCurl) {
+      prof.primaryMuscles = [
+        'Bíceps Braquial (Énfasis Cabeza Corta)',
+        'Braquial Anterior',
+      ];
+      prof.secondaryMuscles = ['Braquiorradial', 'Flexores del Antebrazo'];
+      prof.variantAnalysisNote =
+        'Curl Predicador con Barra Z: El apoyo en banco Scott fija el hombro en flexión enfatizando la porción corta y el braquial; la Barra Z reduce el estrés valgo en muñecas y codos.';
+    } else if (isCurl) {
       prof.primaryMuscles = [
         'Bíceps Braquial (Énfasis Cabeza Larga)',
         'Braquial Anterior',
@@ -601,54 +640,63 @@ export function synthesizeExerciseDeepProfile(
     return applyGripAndVariantModifiers(catalogItem.deepProfile, rawName, mode, effectiveGrip);
   }
 
-  // 1. Determine Equipment Type (order matters: specific machines/smith/cables/EZ bar before generic barbell)
+  // 1. Determine Equipment Type using ORIGINAL rawName so alias canonicalization never drops "en máquina", "con mancuerna", "en polea", "con barra Z"!
+  const eqSource = rawName || clean;
   let equipmentType: ExerciseDeepProfile['equipmentType'] = 'Barra';
-  if (/\b(?:multipower|smith)\b/i.test(clean)) {
+  if (/\b(?:battle\s*ropes?|cuerdas?\s*de\s*batalla)\b/i.test(eqSource)) {
+    equipmentType = 'Battle Rope / Cuerda';
+  } else if (/\b(?:cinta|treadmill|caminadora|skierg|erg[oó]metro|stairmaster|assault|airbike|bici|bicicleta|ciclismo|el[ií]ptica)\b/i.test(eqSource)) {
+    equipmentType = 'Ergo / Cardio';
+  } else if (/\b(?:wall\s*balls?|bal[oó]n\s*medicinal|medball)\b/i.test(eqSource)) {
+    equipmentType = 'Balón Medicinal';
+  } else if (/\b(?:sled|trineo)\b/i.test(eqSource)) {
+    equipmentType = 'Trineo / Sled';
+  } else if (/\b(?:multipower|smith)\b/i.test(eqSource)) {
     equipmentType = 'Multipower / Smith';
-  } else if (
-    /\b(?:barra\s*t|t[\s-]*bar|landmine|en\s*punta)\b/i.test(clean)
-  ) {
+  } else if (/\b(?:barra\s*t|t[\s-]*bar|landmine|en\s*punta|remos?\s*en\s*t)\b/i.test(eqSource)) {
     equipmentType = 'Barra T / Discos';
+  } else if (/\b(?:poleas?|cables?|cruces?|crossover|bayesian[oa]?|katana|face\s*pull|jal[oó]n|pushdown|woodchopper|le[ñn]adores|pulldown|pallof)\b/i.test(eqSource)) {
+    equipmentType = 'Polea / Cable';
   } else if (
-    /\b(?:m[aá]quinas?|convergente|pec\s*deck|contractora|prensa|hack|hacka|sill[oó]n|camilla|p[eé]ndulo|pendulum|abductor|aductor|glute\s*drive|glute\s*builder|belt\s*squat|reverse\s*hyper|curl\s*femoral|leg\s*curl|femoral\s*(?:sentad[oa]|tumbad[oa]|acostad[oa]|de\s*pie)|leg\s*extension|extensi[oó]n\s*de\s*cu[aá]driceps|elevaci[oó]n\s*de\s*talones\s*(?:sentado|en\s*m[aá]quina|en\s*prensa)|calf\s*raise|machine)\b/i.test(
-      clean
+    /\b(?:m[aá]quinas?|convergente|pec\s*deck|peck\s*deck|contractora|prensa|leg\s*press|hack|hacka|sill[oó]n|camilla|p[eé]ndulo|pendulum|abductor|aductor|abducci[oó]n|aducci[oó]n|glute\s*drive|glute\s*builder|belt\s*squat|reverse\s*hyper|hiperextensi[oó]n\s*inversa|curl\s*femoral|leg\s*curl|femoral\s*(?:sentad[oa]|tumbad[oa]|acostad[oa]|de\s*pie)|leg\s*extension|extensi[oó]n\s*de\s*cu[aá]driceps|elevaci[oó]n\s*de\s*talones\s*(?:sentado|de\s*pie|en\s*m[aá]quina|en\s*prensa)|calf\s*raise|machine)\b/i.test(
+      eqSource
     ) &&
-    !/\b(?:mancuernas?|c\/manc|barra\s+libre|con\s+barra)\b/i.test(clean)
+    !/\b(?:mancuernas?|c\/manc|barra\s+libre|con\s+barra)\b/i.test(eqSource)
   ) {
     equipmentType = 'Máquina';
   } else if (
-    /\b(?:poleas?|cables?|cruces?|crossover|bayesian[oa]?|katana|face\s*pull|jal[oó]n|pushdown|woodchopper|le[ñn]adores|pulldown)\b/i.test(
-      clean
-    )
-  ) {
-    equipmentType = 'Polea / Cable';
-  } else if (
-    /\b(?:barra\s*[zw]|barra\s*ez|ez\s*bar|rompecabezas|skull\s*crusher|press\s*franc[eé]s|predicador)\b/i.test(
-      clean
+    /\b(?:barra\s*[zw]|barra\s*ez|ez\s*bar|rompecr[aá]neos|rompecabezas|skull\s*crusher|press\s*franc[eé]s)\b/i.test(
+      eqSource
     ) &&
-    !/\b(?:mancuernas?|c\/manc|poleas?)\b/i.test(clean)
+    !/\b(?:mancuernas?|c\/manc|poleas?)\b/i.test(eqSource)
   ) {
     equipmentType = 'Barra Z (Angulada)';
   } else if (
-    /\b(?:mancuernas?|c\/manc|dumbbell|arnold|martillo|concentrado|p[aá]jaros|serrucho|goblet|zottman|copa)\b/i.test(
-      clean
+    /\b(?:mancuernas?|c\/manc|dumbbell|arnold|martillo|concentrado|p[aá]jaros|serrucho|goblet|zottman|copa|tras\s*nuca|trasnuca)\b/i.test(
+      eqSource
     ) &&
-    !/\b(?:barra|multipower|smith|poleas?|m[aá]quinas?)\b/i.test(clean)
+    !/\b(?:con\s+barra|barra\s+libre|multipower|smith|poleas?|m[aá]quinas?)\b/i.test(eqSource)
   ) {
     equipmentType = 'Mancuernas';
-  } else if (/\b(?:b[uú]lgara|zancadas?)\b/i.test(clean) && !/\b(?:barra|smith|multipower)\b/i.test(clean)) {
+  } else if (/\b(?:b[uú]lgara|bulgarian|zancadas?|estocadas?|lunges?)\b/i.test(eqSource) && !/\b(?:barra|smith|multipower)\b/i.test(eqSource)) {
     equipmentType = 'Mancuernas';
-  } else if (/\b(?:kettlebells?|pesa\s*rusa|saco|sandbag|trineo|sled|wall\s*balls?|farmers|granjero)\b/i.test(clean)) {
+  } else if (/\b(?:kettlebells?|pesa\s*rusa|saco|sandbag|farmers?|granjero)\b/i.test(eqSource)) {
     equipmentType = 'Kettlebell / Libre';
-  } else if (/\b(?:cuerda|comba|running|correr|sprint|nataci[oó]n|ciclismo|bici|skierg|erg[oó]metro|stairmaster|assault)\b/i.test(clean)) {
+  } else if (/\b(?:ghd|glute\s*ham|hiperextensi[oó]n|banco\s*de\s*lumbares|fondos?\s*entre\s*bancos|bench\s*dips?)\b/i.test(eqSource)) {
+    equipmentType = 'Banco / Peso Corporal';
+  } else if (/\b(?:cuerda|comba|running|correr|sprint|nataci[oó]n|ciclismo)\b/i.test(eqSource)) {
     equipmentType = 'Ergo / Cardio';
+  } else if (/\b(?:disco|plate)\b/i.test(eqSource) && !/\b(?:barra|prensa|hack|maquina|m[aá]quina)\b/i.test(eqSource)) {
+    equipmentType = 'Disco / Libre';
   } else if (
     mode === 'calisthenics' ||
-    /\b(?:dominadas?|fondos?|flexiones|push\s*ups?|front\s*lever|back\s*lever|planche|handstand|pino|muscle\s*up|pistol|l-sit|dragon\s*flag|plancha|plank|n[oó]rdic[oa]?|burpees?|sissy|rueda\s*abdominal|ab\s*wheel|elevaciones\s*de\s*piernas|tibial)\b/i.test(
-      clean
+    /\b(?:dominadas?|fondos?|dips?|flexiones|push\s*ups?|front\s*lever|back\s*lever|planche|handstand|pino|hspu|muscle[\s-]*up|pistol|l-?sit|dragon\s*flag|plancha|plank|n[oó]rdic[oa]?|burpees?|sissy|rueda\s*abdominal|ab\s*wheel|elevaci[oó]n(?:es)?\s*de\s*piernas|hanging\s*leg\s*raise|tibial)\b/i.test(
+      eqSource
     )
   ) {
     equipmentType = 'Peso Corporal';
+  } else if (/\b(?:hip\s*thrust|puente\s*de\s*gl[uú]teo)\b/i.test(eqSource) && !/\b(?:m[aá]quina|smith|multipower)\b/i.test(eqSource)) {
+    equipmentType = 'Barra';
   }
 
   // 2. Default Biomechanical Variables
@@ -672,8 +720,271 @@ export function synthesizeExerciseDeepProfile(
     'Controla la fase excéntrica durante 2–3 segundos manteniendo estabilidad axial y máxima tensión en el músculo objetivo.';
   let fatigueCoefficient = 1.0;
 
-  // 3. Deep Anatomical & Physiological Rules Engine
-  if (/\b(?:aperturas?|pec\s*deck|cruces?|crossover|fly)\b/i.test(clean)) {
+  // 3. Deep Anatomical & Physiological Rules Engine (strict specificity ordering!)
+  if (/\b(?:gemelos?|pantorrillas?|talones|s[oó]leo|calf|calves|tibial)\b/i.test(clean)) {
+    // Calves FIRST so "Pantorrillas en prensa" / "Calf raise on leg press" NEVER falls into leg press/quads
+    const isTibialis = /\btibial/i.test(clean);
+    const isSeated = /\b(?:sentad[oa]|seated|s[oó]leo)\b/i.test(clean);
+    primaryMuscles = isTibialis
+      ? ['Tibial Anterior']
+      : isSeated
+        ? ['Sóleo (Flexión Plantar con Rodilla Flexionada)']
+        : ['Gastrocnemio (Gemelo Medial y Lateral)'];
+    secondaryMuscles = isTibialis ? ['Extensores de los Dedos del Pie'] : isSeated ? ['Gastrocnemio'] : ['Sóleo'];
+    stabilizerMuscles = isTibialis ? ['Peroneo Largo'] : ['Tibial Posterior', 'Peroneo Largo y Corto'];
+    movementPattern = 'Aislamiento';
+    mechanicType = 'Aislamiento';
+    resistanceProfile = 'Pico en Estiramiento (Lengthened)';
+    sfrScore = 9;
+    cnsFatigueIndex = 2;
+    localFatigueIndex = 7;
+    jointStress = { level: 'Bajo', joints: ['Tobillo (Tendón de Aquiles)'] };
+    recoveryHours = 24;
+    optimalRepRange = '10–20 reps';
+    fatigueCoefficient = 0.65;
+  } else if (/\b(?:battle\s*ropes?|cuerdas?\s*de\s*batalla)\b/i.test(clean)) {
+    // Battle Ropes BEFORE generic cuerda/triceps
+    primaryMuscles = ['Deltoides Anterior y Lateral', 'Core Abdominal', 'Sistema Cardiorrespiratorio'];
+    secondaryMuscles = ['Antebrazo (Agarre)', 'Dorsal Ancho', 'Cuádriceps (Estabilidad Atlética)'];
+    stabilizerMuscles = ['Trapecio Superior y Medio', 'Erectores Espinales'];
+    movementPattern = 'Híbrido / Funcional';
+    mechanicType = 'Metabólico / Cíclico';
+    resistanceProfile = 'Constante / Lineal';
+    sfrScore = 8;
+    cnsFatigueIndex = 6;
+    localFatigueIndex = 8;
+    jointStress = { level: 'Bajo', joints: ['Hombro', 'Muñeca'] };
+    recoveryHours = 24;
+    optimalRepRange = '20–45s intervalos';
+    fatigueCoefficient = 1.05;
+  } else if (/\b(?:mu[ñn]ecas?|wrist)\b/i.test(clean)) {
+    // Wrist curls / extensions BEFORE generic curl/extension
+    const isExt = /\b(?:extensi[oó]n|extension|extensor)\b/i.test(clean);
+    primaryMuscles = isExt
+      ? ['Extensores del Antebrazo (Extensor Radial y Cubital del Carpo)']
+      : ['Flexores del Antebrazo (Flexor Radial y Cubital del Carpo)'];
+    secondaryMuscles = ['Braquiorradial', 'Flexores/Extensores de los Dedos'];
+    stabilizerMuscles = ['Estabilizadores del Codo'];
+    movementPattern = 'Aislamiento';
+    mechanicType = 'Aislamiento';
+    resistanceProfile = 'Rango Medio (Mid-Range)';
+    sfrScore = 9;
+    cnsFatigueIndex = 1;
+    localFatigueIndex = 7;
+    jointStress = { level: 'Bajo', joints: ['Muñeca'] };
+    recoveryHours = 24;
+    optimalRepRange = '12–20 reps';
+    fatigueCoefficient = 0.55;
+  } else if (/\b(?:farmer|farmers|granjero|paseo\s*del\s*granjero|caminata\s*(?:de|del)\s*granjero)\b/i.test(clean)) {
+    // Farmers Carry BEFORE generic mancuernas/cardio
+    primaryMuscles = ['Trapecio Superior y Medio', 'Flexores del Antebrazo (Agarre)', 'Core Antilateral'];
+    secondaryMuscles = ['Glúteo Medio y Mayor', 'Deltoides (Estabilización Escapular)', 'Pantorrillas (Gemelos / Sóleo)'];
+    stabilizerMuscles = ['Erectores Espinales', 'Manguito Rotador'];
+    movementPattern = 'Híbrido / Funcional';
+    mechanicType = 'Compuesto Multiarticular';
+    resistanceProfile = 'Constante / Lineal';
+    sfrScore = 8;
+    cnsFatigueIndex = 6;
+    localFatigueIndex = 8;
+    jointStress = { level: 'Bajo', joints: ['Muñeca', 'Hombro', 'Columna Lumbar'] };
+    recoveryHours = 36;
+    optimalRepRange = '30–60m / 45s';
+    fatigueCoefficient = 1.1;
+  } else if (/\b(?:cinta|treadmill|caminadora)\b/i.test(clean)) {
+    // Incline Treadmill Walk BEFORE "inclinada" -> chest press
+    const isInclined = /\b(?:inclinad[oa]|inclinaci[oó]n|incline)\b/i.test(clean);
+    primaryMuscles = isInclined
+      ? ['Glúteo Mayor', 'Pantorrillas (Gastrocnemio y Sóleo)', 'Sistema Cardiorrespiratorio (Zona 2)']
+      : ['Sistema Cardiorrespiratorio (Oxidativo / VO2 Máx)', 'Cuádriceps', 'Pantorrillas (Gemelos / Sóleo)'];
+    secondaryMuscles = ['Isquiosurales', 'Cuádriceps'];
+    stabilizerMuscles = ['Core Antirrotacional', 'Glúteo Medio'];
+    movementPattern = 'Cardio';
+    mechanicType = 'Metabólico / Cíclico';
+    resistanceProfile = 'Constante / Lineal';
+    sfrScore = 9;
+    cnsFatigueIndex = 2;
+    localFatigueIndex = 4;
+    jointStress = { level: 'Bajo', joints: ['Tobillo', 'Rodilla'] };
+    recoveryHours = 24;
+    optimalRepRange = '20–45 min continuos';
+    fatigueCoefficient = 0.65;
+  } else if (/\b(?:plancha\s*lateral|side\s*plank)\b/i.test(clean)) {
+    // Side Plank BEFORE generic lateral raise / plank
+    primaryMuscles = ['Oblicuos Externos e Internos', 'Cuadrado Lumbar', 'Core Antilateral'];
+    secondaryMuscles = ['Glúteo Medio', 'Transverso Abdominal'];
+    stabilizerMuscles = ['Deltoides y Manguito Rotador (Hombro de Apoyo)', 'Serrato Anterior'];
+    movementPattern = 'Core';
+    mechanicType = 'Isométrico';
+    resistanceProfile = 'Constante / Lineal';
+    sfrScore = 9;
+    cnsFatigueIndex = 2;
+    localFatigueIndex = 7;
+    jointStress = { level: 'Bajo', joints: ['Hombro', 'Columna Lumbar'] };
+    recoveryHours = 24;
+    optimalRepRange = '30–60s por lado';
+    fatigueCoefficient = 0.6;
+  } else if (/\b(?:pallof|woodchopper|le[ñn]adores|rotaci[oó]n\s*de\s*tronco)\b/i.test(clean)) {
+    // Pallof Press / Woodchopper BEFORE generic press / cable
+    const isPallof = /\bpallof\b/i.test(clean);
+    primaryMuscles = isPallof
+      ? ['Oblicuos y Core Antirrotacional', 'Transverso del Abdomen']
+      : ['Oblicuos Externos e Internos', 'Recto Abdominal'];
+    secondaryMuscles = isPallof
+      ? ['Recto Abdominal', 'Deltoides Anterior (Fijador)']
+      : ['Serrato Anterior', 'Glúteos y Cadera (Estabilidad Pélvica)'];
+    stabilizerMuscles = ['Manguito Rotador', 'Multífidos Lumbares'];
+    movementPattern = 'Core';
+    mechanicType = isPallof ? 'Isométrico' : 'Aislamiento';
+    resistanceProfile = 'Constante / Lineal';
+    sfrScore = 9;
+    cnsFatigueIndex = 2;
+    localFatigueIndex = 6;
+    jointStress = { level: 'Bajo', joints: ['Columna Lumbar', 'Hombro'] };
+    recoveryHours = 24;
+    optimalRepRange = '10–15 reps por lado';
+    fatigueCoefficient = 0.6;
+  } else if (/\b(?:reverse\s*hyper|hiperextensi[oó]n\s*inversa)\b/i.test(clean)) {
+    // Reverse Hyper BEFORE generic hyperextension / hip
+    primaryMuscles = ['Glúteo Mayor', 'Isquiosurales', 'Erectores Espinales'];
+    secondaryMuscles = ['Glúteo Medio', 'Multífidos Lumbares'];
+    stabilizerMuscles = ['Core Abdominal', 'Dorsal Ancho (Fijación de Torso)'];
+    movementPattern = 'Dominante de Cadera';
+    mechanicType = 'Compuesto';
+    resistanceProfile = 'Pico en Contracción (Shortened)';
+    sfrScore = 9;
+    cnsFatigueIndex = 4;
+    localFatigueIndex = 7;
+    jointStress = { level: 'Bajo', joints: ['Cadera', 'Columna Lumbar (Descompresión)'] };
+    recoveryHours = 36;
+    optimalRepRange = '10–15 reps';
+    fatigueCoefficient = 0.85;
+  } else if (/\b(?:hiperextensi[oó]n|hiperextensiones|back\s*extension|banco\s*de\s*lumbares|glute\s*ham|ghd|ghr)\b/i.test(clean)) {
+    // Back Extension / GHD
+    const isGhd = /\b(?:glute\s*ham|ghd|ghr)\b/i.test(clean);
+    primaryMuscles = isGhd
+      ? ['Isquiosurales (Bíceps Femoral, Semitendinoso y Semimembranoso)', 'Glúteo Mayor']
+      : ['Glúteo Mayor', 'Isquiosurales', 'Erectores Espinales'];
+    secondaryMuscles = isGhd ? ['Gastrocnemio', 'Erectores Espinales'] : ['Aductor Mayor', 'Multífidos Lumbares'];
+    stabilizerMuscles = ['Core Abdominal (Bracing)', 'Trapecio Medio'];
+    movementPattern = 'Dominante de Cadera';
+    mechanicType = 'Compuesto';
+    resistanceProfile = 'Pico en Estiramiento (Lengthened)';
+    sfrScore = 9;
+    cnsFatigueIndex = isGhd ? 6 : 4;
+    localFatigueIndex = 8;
+    jointStress = { level: isGhd ? 'Moderado' : 'Bajo', joints: ['Cadera', 'Rodilla', 'Columna Lumbar'] };
+    recoveryHours = isGhd ? 48 : 36;
+    optimalRepRange = isGhd ? '6–12 reps' : '10–15 reps';
+    fatigueCoefficient = isGhd ? 1.15 : 0.9;
+  } else if (/\b(?:abducci[oó]n|abductor(?:es)?)\b/i.test(clean)) {
+    // Hip Abduction BEFORE generic machine / apertura
+    primaryMuscles = ['Glúteo Medio y Menor', 'Glúteo Mayor (Fibras Superiores)'];
+    secondaryMuscles = ['Tensor de la Fascia Lata', 'Piriforme'];
+    stabilizerMuscles = ['Core Abdominal (Estabilidad Pélvica)'];
+    movementPattern = 'Dominante de Cadera';
+    mechanicType = 'Aislamiento';
+    resistanceProfile = 'Pico en Contracción (Shortened)';
+    sfrScore = 9;
+    cnsFatigueIndex = 2;
+    localFatigueIndex = 8;
+    jointStress = { level: 'Bajo', joints: ['Cadera'] };
+    recoveryHours = 24;
+    optimalRepRange = '12–20 reps';
+    fatigueCoefficient = 0.7;
+  } else if (/\b(?:aducci[oó]n|aductor(?:es)?)\b/i.test(clean)) {
+    // Hip Adduction
+    primaryMuscles = ['Aductor Mayor, Largo y Corto'];
+    secondaryMuscles = ['Grácil y Pectíneo', 'Glúteo Mayor (Fibras Inferiores)'];
+    stabilizerMuscles = ['Core y Suelo Pélvico'];
+    movementPattern = 'Dominante de Cadera';
+    mechanicType = 'Aislamiento';
+    resistanceProfile = 'Pico en Estiramiento (Lengthened)';
+    sfrScore = 9;
+    cnsFatigueIndex = 2;
+    localFatigueIndex = 7;
+    jointStress = { level: 'Bajo', joints: ['Cadera (Pubis / Inguinal)'] };
+    recoveryHours = 24;
+    optimalRepRange = '12–20 reps';
+    fatigueCoefficient = 0.7;
+  } else if (/\b(?:curl\s*femoral|camilla\s*femoral|leg\s*curl|femoral\s*(?:sentad[oa]|tumbad[oa]|acostad[oa]|de\s*pie)|n[oó]rdic[oa]?|nordic)\b/i.test(clean)) {
+    // Hamstring Knee Flexion BEFORE generic curl!
+    const isSeatedOrNordic = /\b(?:sentad[oa]|seated|n[oó]rdic[oa]?|nordic)\b/i.test(clean);
+    primaryMuscles = ['Isquiosurales (Bíceps Femoral, Semitendinoso y Semimembranoso)'];
+    secondaryMuscles = ['Gastrocnemio (Gemelos)', 'Grácil y Sartorio'];
+    stabilizerMuscles = ['Core Abdominal y Glúteos (Control Pélvico)', 'Tibial Anterior'];
+    movementPattern = 'Dominante de Cadera';
+    mechanicType = 'Aislamiento';
+    resistanceProfile = isSeatedOrNordic
+      ? 'Pico en Estiramiento (Lengthened)'
+      : 'Pico en Contracción (Shortened)';
+    sfrScore = 9;
+    cnsFatigueIndex = /\bn[oó]rdic|nordic/i.test(clean) ? 6 : 3;
+    localFatigueIndex = 8;
+    jointStress = { level: 'Bajo', joints: ['Rodilla'] };
+    recoveryHours = 36;
+    optimalRepRange = '8–15 reps';
+    fatigueCoefficient = 0.9;
+  } else if (/\bmuscle[\s-]*up\b/i.test(clean)) {
+    // Muscle-Up (dynamic pull + dip transition, NOT isometric!)
+    primaryMuscles = ['Dorsal Ancho', 'Pectoral Mayor', 'Tríceps Braquial'];
+    secondaryMuscles = ['Bíceps Braquial', 'Deltoides Anterior', 'Core Abdominal'];
+    stabilizerMuscles = ['Redondo Mayor', 'Manguito Rotador', 'Flexores del Antebrazo (Agarre Falso)'];
+    movementPattern = 'Tracción Vertical';
+    mechanicType = 'Compuesto Multiarticular';
+    resistanceProfile = 'Rango Medio (Mid-Range)';
+    sfrScore = 7;
+    cnsFatigueIndex = 8;
+    localFatigueIndex = 8;
+    jointStress = { level: 'Alto', joints: ['Hombro', 'Codo', 'Muñeca'] };
+    recoveryHours = 48;
+    optimalRepRange = '3–8 reps explosivas';
+    fatigueCoefficient = 1.45;
+  } else if (/\b(?:hspu|handstand\s*push[\s-]*ups?|flexiones?\s*(?:en\s*)?pino)\b/i.test(clean)) {
+    // Handstand Push-Ups (dynamic vertical push BEFORE static handstand!)
+    primaryMuscles = ['Deltoides Anterior', 'Deltoides Lateral', 'Tríceps Braquial'];
+    secondaryMuscles = ['Trapecio Superior', 'Pectoral Mayor (Haz Clavicular)', 'Serrato Anterior'];
+    stabilizerMuscles = ['Core Abdominal', 'Manguito Rotador', 'Flexores de Muñeca'];
+    movementPattern = 'Empuje Vertical';
+    mechanicType = 'Compuesto';
+    resistanceProfile = 'Pico en Estiramiento (Lengthened)';
+    sfrScore = 8;
+    cnsFatigueIndex = 7;
+    localFatigueIndex = 8;
+    jointStress = { level: 'Moderado', joints: ['Hombro', 'Muñeca', 'Codo'] };
+    recoveryHours = 48;
+    optimalRepRange = '4–10 reps';
+    fatigueCoefficient = 1.3;
+  } else if (/\b(?:remo\s*al\s*ment[oó]n|remo\s*al\s*cuello|upright\s*row)\b/i.test(clean)) {
+    // Upright Row BEFORE generic "remo|row"!
+    primaryMuscles = ['Deltoides Lateral', 'Trapecio Superior'];
+    secondaryMuscles = ['Deltoides Anterior', 'Bíceps Braquial', 'Braquiorradial'];
+    stabilizerMuscles = ['Manguito Rotador', 'Core y Erectores Espinales'];
+    movementPattern = 'Tracción Vertical';
+    mechanicType = 'Compuesto';
+    resistanceProfile = 'Pico en Contracción (Shortened)';
+    sfrScore = 8;
+    cnsFatigueIndex = 4;
+    localFatigueIndex = 7;
+    jointStress = { level: 'Moderado', joints: ['Hombro (Subacromial)', 'Muñeca'] };
+    recoveryHours = 36;
+    optimalRepRange = '10–15 reps';
+    fatigueCoefficient = 0.85;
+  } else if (/\b(?:fondos?\s*entre\s*bancos|bench\s*dips?|dips?\s*en\s*banco|dips?\s*en\s*paralelas\s*para\s*tr[ií]ceps)\b/i.test(clean)) {
+    // Triceps-focused dips BEFORE chest dips
+    primaryMuscles = ['Tríceps Braquial (Cabeza Lateral, Larga y Medial)'];
+    secondaryMuscles = ['Deltoides Anterior', 'Pectoral Mayor (Porción Inferior)'];
+    stabilizerMuscles = ['Manguito Rotador', 'Serrato Anterior', 'Core'];
+    movementPattern = 'Empuje Horizontal';
+    mechanicType = 'Compuesto';
+    resistanceProfile = 'Pico en Estiramiento (Lengthened)';
+    sfrScore = 8;
+    cnsFatigueIndex = 5;
+    localFatigueIndex = 8;
+    jointStress = { level: 'Moderado', joints: ['Hombro (Anterior)', 'Codo'] };
+    recoveryHours = 36;
+    optimalRepRange = '8–15 reps';
+    fatigueCoefficient = 1.0;
+  } else if (/\b(?:aperturas?|pec\s*deck|peck\s*deck|cruces?|crossover|fly|flies)\b/i.test(clean) && !/\b(?:rear\s*delt|posterior)\b/i.test(clean)) {
     // Pectoral Isolation
     primaryMuscles = ['Pectoral Mayor (Porción Esternocostal y Clavicular)'];
     secondaryMuscles = ['Deltoides Anterior', 'Bíceps Braquial (Cabeza Corta - Fijador)'];
@@ -691,10 +1002,10 @@ export function synthesizeExerciseDeepProfile(
     recoveryHours = 36;
     optimalRepRange = '10–15 reps';
     fatigueCoefficient = 0.85;
-  } else if (/\b(?:banca|press\s*plano|press\s*inclinado|press\s*declinado|press\s*de\s*pecho|flexiones|fondos?\s*en\s*paralelas|guillotina)\b/i.test(clean)) {
+  } else if (/\b(?:banca|bench\s*press|press\s*plano|press\s*inclinado|press\s*declinado|press\s*de\s*pecho|flexiones|push\s*ups?|fondos?\s*en\s*paralelas|fondos?\s*en\s*anillas|dips?|guillotina|spoto\s*press|floor\s*press|board\s*press)\b/i.test(clean) && !/\b(?:jm\s*press|agarre\s*cerrado|press\s*cerrado|close\s*grip)\b/i.test(clean)) {
     // Horizontal Push / Chest Compound
-    const isIncline = /\b(?:inclinad[oa]|clavicular|superior)\b/i.test(clean);
-    const isDeclineOrDips = /\b(?:declinad[oa]|fondos?|inferior)\b/i.test(clean);
+    const isIncline = /\b(?:inclinad[oa]|incline|clavicular|superior)\b/i.test(clean);
+    const isDeclineOrDips = /\b(?:declinad[oa]|decline|fondos?|dips?|inferior)\b/i.test(clean);
     primaryMuscles = isIncline
       ? ['Pectoral Mayor (Haz Clavicular / Superior)']
       : isDeclineOrDips
@@ -731,9 +1042,9 @@ export function synthesizeExerciseDeepProfile(
     recoveryHours = 36;
     optimalRepRange = '10–15 reps';
     fatigueCoefficient = 0.85;
-  } else if (/\b(?:jal[oó]n|dominadas?|pull\s*ups?|chin\s*ups?|pulldown|muscle\s*up)\b/i.test(clean)) {
+  } else if (/\b(?:jal[oó]n|dominadas?|pull\s*ups?|chin\s*ups?|pulldown)\b/i.test(clean)) {
     // Vertical Pull
-    const isNeutralOrSupine = /\b(?:neutro|supin[oa]|cerrado|chin)\b/i.test(clean);
+    const isNeutralOrSupine = /\b(?:neutro|neutral|supin[oa]|cerrado|chin)\b/i.test(clean);
     primaryMuscles = isNeutralOrSupine
       ? ['Dorsal Ancho (Fibras Iliocostales / Inferiores)', 'Redondo Mayor']
       : ['Dorsal Ancho (Anchura Torácica)', 'Redondo Mayor', 'Trapecio Inferior'];
@@ -749,10 +1060,10 @@ export function synthesizeExerciseDeepProfile(
     recoveryHours = 48;
     optimalRepRange = '6–12 reps';
     fatigueCoefficient = equipmentType === 'Peso Corporal' ? 1.25 : 1.1;
-  } else if (/\b(?:remo|row|t-bar|pendlay|seal|meadows|serrucho)\b/i.test(clean) && mode !== 'cardio' && mode !== 'hyrox') {
+  } else if (/\b(?:remos?|row|t[\s-]*bar|pendlay|seal|meadows|serrucho)\b/i.test(clean) && !/\b(?:rowing\s*1000|row\s*1000|concept\s*2)\b/i.test(clean) && mode !== 'cardio' && mode !== 'hyrox') {
     // Horizontal Pull / Row
     const isChestSupportedOrCable =
-      /\b(?:pecho\s*apoyado|seal|m[aá]quina|polea|gironda|sentado)\b/i.test(clean);
+      /\b(?:pecho\s*apoyado|seal|m[aá]quina|polea|gironda|sentad[oa]|seated|barra\s*t|t[\s-]*bar|remos?\s*en\s*t)\b/i.test(clean);
     primaryMuscles = ['Dorsal Ancho', 'Trapecio Medio e Inferior', 'Romboides Mayor y Menor'];
     secondaryMuscles = ['Deltoides Posterior', 'Bíceps Braquial', 'Braquiorradial'];
     stabilizerMuscles = isChestSupportedOrCable
@@ -786,7 +1097,7 @@ export function synthesizeExerciseDeepProfile(
     recoveryHours = 36;
     optimalRepRange = '10–15 reps';
     fatigueCoefficient = 0.8;
-  } else if (/\b(?:p[aá]jaros|face\s*pull|deltoide\s*posterior|cruces?\s*inversos?)\b/i.test(clean)) {
+  } else if (/\b(?:p[aá]jaros|face\s*pull|deltoides?\s*posterior|vuelos?\s*posteriores?|rear\s*delt|cruces?\s*inversos?|y\s*raise|elevaciones?\s*en\s*y)\b/i.test(clean)) {
     // Rear Delts
     primaryMuscles = ['Deltoides Posterior', 'Infraespinoso y Redondo Menor'];
     secondaryMuscles = ['Trapecio Medio e Inferior', 'Romboides'];
@@ -801,7 +1112,7 @@ export function synthesizeExerciseDeepProfile(
     recoveryHours = 24;
     optimalRepRange = '12–20 reps';
     fatigueCoefficient = 0.7;
-  } else if (/\b(?:elevaciones?\s*laterales|laterales|vuelos?\s*laterales|elevaciones?\s*frontales)\b/i.test(clean)) {
+  } else if (/\b(?:elevaci[oó]n(?:es)?\s*laterales?|lateral\s*raises?|vuelos?\s*laterales?|elevaci[oó]n(?:es)?\s*frontales?|front\s*raises?)\b/i.test(clean)) {
     // Lateral / Front Delt Isolation
     const isFront = /\bfrontal/i.test(clean);
     primaryMuscles = isFront ? ['Deltoides Anterior'] : ['Deltoides Lateral (Porción Acromial Media)'];
@@ -820,7 +1131,7 @@ export function synthesizeExerciseDeepProfile(
     recoveryHours = 24;
     optimalRepRange = '12–20 reps';
     fatigueCoefficient = 0.75;
-  } else if (/\b(?:press\s*militar|press\s*de\s*hombros?|arnold|overhead|ohp|hspu|flexiones\s*en\s*pino)\b/i.test(clean)) {
+  } else if (/\b(?:press\s*militar|press\s*de\s*hombros?|shoulder\s*press|arnold|overhead\s*press|ohp|z[\s-]*press)\b/i.test(clean)) {
     // Vertical Push
     primaryMuscles = ['Deltoides Anterior', 'Deltoides Lateral'];
     secondaryMuscles = ['Tríceps Braquial', 'Pectoral Mayor (Haz Clavicular)', 'Serrato Anterior'];
@@ -835,11 +1146,37 @@ export function synthesizeExerciseDeepProfile(
     recoveryHours = 48;
     optimalRepRange = mode === 'strength' ? '4–6 reps' : '6–10 reps';
     fatigueCoefficient = 1.25;
-  } else if (/\b(?:curl)\b/i.test(clean) && !/\b(?:femoral|pierna|isquio|leg|nordic)\b/i.test(clean)) {
-    // Biceps Curls
-    const isLengthened = /\b(?:bayesian[oa]?|inclinad[oa])\b/i.test(clean);
-    const isShortened = /\b(?:predicador|scott|spider|ara[ñn]a|concentrado)\b/i.test(clean);
-    const isHammerOrReverse = /\b(?:martillo|hammer|inverso|zottman)\b/i.test(clean);
+  } else if (/\b(?:tr[ií]ceps?|franc[eé]s|rompecr[aá]neos|rompecabezas|skull\s*crusher|katana|copa|pushdown|patada\s*de\s*tr[ií]ceps|jm\s*press|agarre\s*cerrado|press\s*cerrado|close\s*grip)\b/i.test(clean)) {
+    // Triceps (supports "tras nuca" with space AND singular "tricep"!)
+    const isOverheadOrLengthened = /\b(?:franc[eé]s|rompecr[aá]neos|rompecabezas|skull\s*crusher|katana|copa|overhead|tras\s*nuca|trasnuca)\b/i.test(clean);
+    const isCompoundTriceps = /\b(?:cerrado|close\s*grip|jm\s*press)\b/i.test(clean);
+    primaryMuscles = isOverheadOrLengthened
+      ? ['Tríceps Braquial (Énfasis Cabeza Larga en Estiramiento)']
+      : ['Tríceps Braquial (Cabeza Lateral y Medial)'];
+    secondaryMuscles = isCompoundTriceps
+      ? ['Pectoral Mayor', 'Deltoides Anterior', 'Ancóneo']
+      : ['Tríceps Braquial (Cabeza Larga)', 'Ancóneo'];
+    stabilizerMuscles = ['Manguito Rotador', 'Dorsal Ancho (Estabilizador Humeral)', 'Core'];
+    movementPattern = isCompoundTriceps ? 'Empuje Horizontal' : 'Aislamiento';
+    mechanicType = isCompoundTriceps ? 'Compuesto' : 'Aislamiento';
+    resistanceProfile = isOverheadOrLengthened
+      ? 'Pico en Estiramiento (Lengthened)'
+      : 'Pico en Contracción (Shortened)';
+    sfrScore = 9;
+    cnsFatigueIndex = isCompoundTriceps ? 5 : 3;
+    localFatigueIndex = 8;
+    jointStress = {
+      level: /\b(?:franc[eé]s|rompecr[aá]neos|skull\s*crusher|jm\s*press)\b/i.test(clean) ? 'Moderado' : 'Bajo',
+      joints: ['Codo (Tendón del Tríceps)'],
+    };
+    recoveryHours = isCompoundTriceps ? 36 : 24;
+    optimalRepRange = isCompoundTriceps ? '6–10 reps' : '10–15 reps';
+    fatigueCoefficient = isCompoundTriceps ? 1.05 : 0.8;
+  } else if (/\b(?:curl)\b/i.test(clean) && !/\b(?:femoral|pierna|isquio|leg|n[oó]rdic|nordic|muneca|mu[ñn]eca|wrist)\b/i.test(clean)) {
+    // Biceps Curls (check reverse/hammer/preacher/bayesian cleanly!)
+    const isLengthened = /\b(?:bayesian[oa]?|inclinad[oa]|incline)\b/i.test(clean);
+    const isShortened = /\b(?:predicador|preacher|scott|spider|ara[ñn]a|concentrado|concentration)\b/i.test(clean);
+    const isHammerOrReverse = /\b(?:martillo|hammer|inverso|invertido|reverse|zottman|prono)\b/i.test(clean);
 
     primaryMuscles = isHammerOrReverse
       ? ['Braquiorradial', 'Braquial Anterior', 'Bíceps Braquial']
@@ -868,33 +1205,7 @@ export function synthesizeExerciseDeepProfile(
     recoveryHours = 24;
     optimalRepRange = '8–15 reps';
     fatigueCoefficient = 0.75;
-  } else if (/\b(?:tr[ií]ceps|franc[eé]s|rompecr[aá]neos|rompecabezas|katana|copa|pushdown|patada\s*de\s*tr[ií]ceps|jm\s*press|banca\s*agarre\s*cerrado)\b/i.test(clean)) {
-    // Triceps
-    const isOverheadOrLengthened = /\b(?:franc[eé]s|rompecr[aá]neos|rompecabezas|katana|copa|overhead|trasnuca)\b/i.test(clean);
-    const isCompoundTriceps = /\b(?:cerrado|jm\s*press)\b/i.test(clean);
-    primaryMuscles = isOverheadOrLengthened
-      ? ['Tríceps Braquial (Énfasis Cabeza Larga en Estiramiento)']
-      : ['Tríceps Braquial (Cabeza Lateral y Medial)'];
-    secondaryMuscles = isCompoundTriceps
-      ? ['Pectoral Mayor', 'Deltoides Anterior', 'Ancóneo']
-      : ['Tríceps Braquial (Cabeza Larga)', 'Ancóneo'];
-    stabilizerMuscles = ['Manguito Rotador', 'Dorsal Ancho (Estabilizador Humeral)', 'Core'];
-    movementPattern = isCompoundTriceps ? 'Empuje Horizontal' : 'Aislamiento';
-    mechanicType = isCompoundTriceps ? 'Compuesto' : 'Aislamiento';
-    resistanceProfile = isOverheadOrLengthened
-      ? 'Pico en Estiramiento (Lengthened)'
-      : 'Pico en Contracción (Shortened)';
-    sfrScore = 9;
-    cnsFatigueIndex = isCompoundTriceps ? 5 : 3;
-    localFatigueIndex = 8;
-    jointStress = {
-      level: /\b(?:franc[eé]s|rompecr[aá]neos|jm\s*press)\b/i.test(clean) ? 'Moderado' : 'Bajo',
-      joints: ['Codo (Tendón del Tríceps)'],
-    };
-    recoveryHours = isCompoundTriceps ? 36 : 24;
-    optimalRepRange = isCompoundTriceps ? '6–10 reps' : '10–15 reps';
-    fatigueCoefficient = isCompoundTriceps ? 1.05 : 0.8;
-  } else if (/\b(?:extensi[oó]n(?:es)?\s*de\s*cu[aá]driceps|sill[oó]n\s*de\s*cu[aá]driceps|sissy)\b/i.test(clean)) {
+  } else if (/\b(?:extensi[oó]n(?:es)?\s*de\s*cu[aá]driceps|sill[oó]n\s*de\s*cu[aá]driceps|leg\s*extension|sissy)\b/i.test(clean)) {
     // Quad Isolation
     primaryMuscles = ['Cuádriceps (Recto Femoral, Vasto Lateral, Medial e Intermedio)'];
     secondaryMuscles = ['Tensor de la Fascia Lata'];
@@ -911,16 +1222,16 @@ export function synthesizeExerciseDeepProfile(
     recoveryHours = 36;
     optimalRepRange = '10–15 reps';
     fatigueCoefficient = 0.9;
-  } else if (/\b(?:sentadilla|squat|prensa|hack|hacka|p[eé]ndulo|b[uú]lgara|zancadas?|estocadas?|lunge|pistol)\b/i.test(clean)) {
+  } else if (/\b(?:sentadilla|squat|prensa|leg\s*press|hack|hacka|p[eé]ndulo|pendulum|b[uú]lgara|bulgarian|zancadas?|estocadas?|lunges?|step[\s-]*up|subida\s*al\s*caj[oó]n|pistol)\b/i.test(clean) && !/\b(?:sandbag)\b/i.test(clean)) {
     // Knee Dominant Compound
-    const isMachineLeg = /\b(?:prensa|hack|hacka|p[eé]ndulo|smith|multipower)\b/i.test(clean);
-    const isUnilateral = /\b(?:b[uú]lgara|zancadas?|estocadas?|lunge|pistol)\b/i.test(clean);
+    const isMachineLeg = /\b(?:prensa|leg\s*press|hack|hacka|p[eé]ndulo|pendulum|smith|multipower|belt\s*squat)\b/i.test(clean);
+    const isUnilateral = /\b(?:b[uú]lgara|bulgarian|zancadas?|estocadas?|lunges?|step[\s-]*up|subida\s*al\s*caj[oó]n|pistol)\b/i.test(clean);
     primaryMuscles = isUnilateral
       ? ['Cuádriceps (Vasto Lateral y Medial)', 'Glúteo Mayor (En Estiramiento)']
       : ['Cuádriceps (Vasto Lateral, Medial e Intermedio)', 'Glúteo Mayor'];
     secondaryMuscles = ['Aductor Mayor', 'Erectores Espinales', 'Isquiosurales (Estabilización Dinámica)'];
     stabilizerMuscles = isUnilateral
-      ? ['Glúteo Medio y Menor (Estabilidad Pélvica)', 'Core Antirrotacional', ' Estabilizadores de Tobillo']
+      ? ['Glúteo Medio y Menor (Estabilidad Pélvica)', 'Core Antirrotacional', 'Estabilizadores de Tobillo']
       : ['Transverso Abdominal y Oblicuos (Presión Intraabdominal)', 'Erectores Torácicos', 'Gastrocnemio / Sóleo'];
     movementPattern = 'Dominante de Rodilla';
     mechanicType = 'Compuesto';
@@ -935,27 +1246,9 @@ export function synthesizeExerciseDeepProfile(
     recoveryHours = isMachineLeg ? 48 : 72;
     optimalRepRange = mode === 'strength' ? '3–6 reps' : '6–12 reps';
     fatigueCoefficient = isMachineLeg ? 1.45 : 1.75;
-  } else if (/\b(?:curl\s*femoral|camilla|leg\s*curl|n[oó]rdic[oa]?)\b/i.test(clean)) {
-    // Hamstring Knee Flexion
-    const isSeatedOrNordic = /\b(?:sentado|n[oó]rdic[oa]?)\b/i.test(clean);
-    primaryMuscles = ['Isquiosurales (Bíceps Femoral, Semitendinoso y Semimembranoso)'];
-    secondaryMuscles = ['Gastrocnemio (Gemelos)', 'Grácil y Sartorio'];
-    stabilizerMuscles = ['Core Abdominal y Glúteos (Control Pélvico)', 'Tibial Anterior'];
-    movementPattern = 'Dominante de Cadera';
-    mechanicType = 'Aislamiento';
-    resistanceProfile = isSeatedOrNordic
-      ? 'Pico en Estiramiento (Lengthened)'
-      : 'Pico en Contracción (Shortened)';
-    sfrScore = 9;
-    cnsFatigueIndex = /\bn[oó]rdic/i.test(clean) ? 6 : 3;
-    localFatigueIndex = 8;
-    jointStress = { level: 'Bajo', joints: ['Rodilla'] };
-    recoveryHours = 36;
-    optimalRepRange = '8–15 reps';
-    fatigueCoefficient = 0.9;
-  } else if (/\b(?:peso\s*muerto|rumano|rdl|deadlift|stiff|piernas\s*r[ií]gidas|buenos\s*d[ií]as|good\s*morning)\b/i.test(clean)) {
+  } else if (/\b(?:peso\s*muerto|rumano|romanian|rdl|deadlift|stiff|piernas\s*r[ií]gidas|buenos\s*d[ií]as|good\s*morning|rack\s*pulls?)\b/i.test(clean)) {
     // Hip Hinge Compound
-    const isRdl = /\b(?:rumano|rdl|stiff|r[ií]gidas|buenos\s*d[ií]as|good\s*morning)\b/i.test(clean);
+    const isRdl = /\b(?:rumano|romanian|rdl|stiff|r[ií]gidas|buenos\s*d[ií]as|good\s*morning)\b/i.test(clean);
     primaryMuscles = isRdl
       ? ['Isquiosurales (Semitendinoso, Semimembranoso y Bíceps Femoral)', 'Glúteo Mayor']
       : ['Glúteo Mayor', 'Isquiosurales', 'Erectores Espinales'];
@@ -974,14 +1267,12 @@ export function synthesizeExerciseDeepProfile(
     recoveryHours = 72;
     optimalRepRange = mode === 'strength' ? '2–5 reps' : '6–10 reps';
     fatigueCoefficient = isRdl ? 1.65 : 2.0;
-  } else if (/\b(?:hip\s*thrust|puente\s*de\s*gl[uú]teo|glute\s*bridge|patada\s*de\s*gl[uú]teo|abducci[oó]n|abductor|kas)\b/i.test(clean)) {
+  } else if (/\b(?:hip\s*thrust|puente\s*de\s*gl[uú]teo|glute\s*bridge|patada\s*de\s*gl[uú]teo|glute\s*kickback|kas)\b/i.test(clean)) {
     // Glutes
-    const isIsolationGlute = /\b(?:patada|abducci[oó]n|abductor)\b/i.test(clean);
-    primaryMuscles = isIsolationGlute
-      ? ['Glúteo Medio y Menor', 'Glúteo Mayor (Fibras Superiores)']
-      : ['Glúteo Mayor (Máximo Reclutamiento en Acortamiento)'];
+    const isIsolationGlute = /\b(?:patada|kickback)\b/i.test(clean);
+    primaryMuscles = ['Glúteo Mayor (Máximo Reclutamiento en Acortamiento)'];
     secondaryMuscles = isIsolationGlute
-      ? ['Tensor de la Fascia Lata']
+      ? ['Isquiosurales', 'Glúteo Medio']
       : ['Isquiosurales', 'Aductor Mayor', 'Cuádriceps'];
     stabilizerMuscles = ['Recto Abdominal y Oblicuos (Retroversión Pélvica)', 'Erectores Espinales'];
     movementPattern = 'Dominante de Cadera';
@@ -994,25 +1285,7 @@ export function synthesizeExerciseDeepProfile(
     recoveryHours = isIsolationGlute ? 24 : 36;
     optimalRepRange = isIsolationGlute ? '12–20 reps' : '8–12 reps';
     fatigueCoefficient = isIsolationGlute ? 0.75 : 1.15;
-  } else if (/\b(?:gemelos?|pantorrillas?|talones|s[oó]leo|calf)\b/i.test(clean)) {
-    // Calves
-    const isSeated = /\b(?:sentado|s[oó]leo)\b/i.test(clean);
-    primaryMuscles = isSeated
-      ? ['Sóleo (Flexión Plantar con Rodilla Flexionada)']
-      : ['Gastrocnemio (Gemelo Medial y Lateral)'];
-    secondaryMuscles = isSeated ? ['Gastrocnemio'] : ['Sóleo'];
-    stabilizerMuscles = ['Tibial Posterior', 'Peroneo Largo y Corto'];
-    movementPattern = 'Aislamiento';
-    mechanicType = 'Aislamiento';
-    resistanceProfile = 'Pico en Estiramiento (Lengthened)';
-    sfrScore = 9;
-    cnsFatigueIndex = 2;
-    localFatigueIndex = 7;
-    jointStress = { level: 'Bajo', joints: ['Tobillo (Tendón de Aquiles)'] };
-    recoveryHours = 24;
-    optimalRepRange = '10–20 reps';
-    fatigueCoefficient = 0.65;
-  } else if (/\b(?:front\s*lever|back\s*lever|planche|handstand|pino|human\s*flag|dragon\s*flag|l-sit)\b/i.test(clean)) {
+  } else if (/\b(?:front\s*lever|back\s*lever|planche|handstand|pino|human\s*flag|bandera\s*humana|dragon\s*flag|l-?sit|v-?sit)\b/i.test(clean)) {
     // Calisthenics Statics
     primaryMuscles = ['Core Abdominal Profundo (Recto y Transverso)', 'Dorsal Ancho / Deltoides Anterior'];
     secondaryMuscles = ['Serrato Anterior', 'Tríceps Braquial (Bloqueo Articular)', 'Glúteo Mayor y Psoas Ilíaco'];
@@ -1027,13 +1300,13 @@ export function synthesizeExerciseDeepProfile(
     recoveryHours = 48;
     optimalRepRange = '8–20 seg isométricos';
     fatigueCoefficient = 1.4;
-  } else if (/\b(?:crunch|abdomen|abdominal(?:es)?|plancha|plank|rueda|ab\s*wheel|elevaci[oó]n\s*de\s*piernas|pallof)\b/i.test(clean)) {
-    // Core & Abs
+  } else if (/\b(?:crunch|abdomen|abdominal(?:es)?|plancha|plank|rueda|ab\s*wheel|rollout|elevaci[oó]n(?:es)?\s*de\s*piernas|hanging\s*leg\s*raise|toes\s*to\s*bar|sit[\s-]*ups?|hollow)\b/i.test(clean)) {
+    // Core & Abs (now catches BOTH "elevación" singular AND "elevaciones" plural!)
     primaryMuscles = ['Recto Abdominal', 'Oblicuos Externos e Internos'];
     secondaryMuscles = ['Transverso del Abdomen', 'Psoas Ilíaco / Flexores de Cadera'];
     stabilizerMuscles = ['Serrato Anterior', 'Glúteo Mayor', 'Multífidos'];
     movementPattern = 'Core';
-    mechanicType = /\b(?:plancha|plank|pallof)\b/i.test(clean) ? 'Isométrico' : 'Aislamiento';
+    mechanicType = /\b(?:plancha|plank|hollow)\b/i.test(clean) ? 'Isométrico' : 'Aislamiento';
     resistanceProfile = 'Rango Medio (Mid-Range)';
     sfrScore = 9;
     cnsFatigueIndex = 2;
@@ -1042,40 +1315,30 @@ export function synthesizeExerciseDeepProfile(
     recoveryHours = 24;
     optimalRepRange = '12–20 reps / 45s';
     fatigueCoefficient = 0.65;
-  } else if (/\b(?:aducci[oó]n|aductor(?:es)?)\b/i.test(clean)) {
-    // Hip Adductors
-    primaryMuscles = ['Aductor Mayor, Largo y Corto (Glúteos y Cadera)'];
-    secondaryMuscles = ['Grácil y Pectíneo', 'Glúteo Mayor (Fibras Inferiores)'];
-    stabilizerMuscles = ['Core y Suelo Pélvico'];
-    movementPattern = 'Dominante de Cadera';
-    mechanicType = 'Aislamiento';
-    resistanceProfile = 'Pico en Estiramiento (Lengthened)';
-    sfrScore = 9;
-    cnsFatigueIndex = 2;
-    localFatigueIndex = 7;
-    jointStress = { level: 'Bajo', joints: ['Cadera ( Pubis / Inguinal)'] };
-    recoveryHours = 24;
-    optimalRepRange = '12–20 reps';
-    fatigueCoefficient = 0.7;
-  } else if (/\b(?:antebrazo[s]?|mu[ñn]eca[s]?|wrist|farmer|granjero|paseo)\b/i.test(clean) && mode !== 'hyrox') {
-    // Forearms / Grip / Carries
-    primaryMuscles = ['Bíceps y Antebrazo (Flexores y Extensores del Carpo / Braquiorradial)'];
+  } else if (/\b(?:antebrazo[s]?|grip|agarre)\b/i.test(clean) && mode !== 'hyrox') {
+    // Forearms / Grip
+    primaryMuscles = ['Antebrazo (Flexores y Extensores del Carpo / Braquiorradial)'];
     secondaryMuscles = ['Trapecio Superior y Medio', 'Core Antilateral'];
-    stabilizerMuscles = ['Manguito Rotador', 'Glúteo Medio'];
+    stabilizerMuscles = ['Manguito Rotador'];
     movementPattern = 'Aislamiento';
     mechanicType = 'Aislamiento';
     resistanceProfile = 'Constante / Lineal';
     sfrScore = 9;
-    cnsFatigueIndex = 3;
+    cnsFatigueIndex = 2;
     localFatigueIndex = 7;
     jointStress = { level: 'Bajo', joints: ['Muñeca', 'Codo'] };
     recoveryHours = 24;
     optimalRepRange = '12–20 reps / 45s';
-    fatigueCoefficient = 0.7;
-  } else if (/\b(?:clean|snatch|jerk|cargada|arrancada|envi[oó]n|thruster|swing|kettlebell\s*swing|salto\s*al\s*caj[oó]n|box\s*jump)\b/i.test(clean)) {
-    // Olympic / Explosive Power / Kettlebell Ballistic
-    primaryMuscles = ['Glúteos y Cadera (Triple Extensión)', 'Cuádriceps', 'Trapecio y Deltoides'];
-    secondaryMuscles = ['Isquiosurales', 'Core y Erectores Espinales', 'Pantorrillas (Gemelos / Sóleo)'];
+    fatigueCoefficient = 0.65;
+  } else if (/\b(?:clean|snatch|jerk|cargada|arrancada|envi[oó]n|thrusters?|swing|kettlebell\s*swing|salto\s*al\s*caj[oó]n|box\s*jump)\b/i.test(clean)) {
+    // Olympic / Explosive Power / Thrusters
+    const isThruster = /\bthrusters?\b/i.test(clean);
+    primaryMuscles = isThruster
+      ? ['Cuádriceps', 'Glúteo Mayor', 'Deltoides Anterior y Lateral']
+      : ['Glúteos y Cadera (Triple Extensión)', 'Cuádriceps', 'Trapecio y Deltoides'];
+    secondaryMuscles = isThruster
+      ? ['Tríceps Braquial', 'Core y Erectores Espinales', 'Sistema Cardiorrespiratorio']
+      : ['Isquiosurales', 'Core y Erectores Espinales', 'Pantorrillas (Gemelos / Sóleo)'];
     stabilizerMuscles = ['Manguito Rotador', 'Flexores del Antebrazo', 'Transverso Abdominal'];
     movementPattern = 'Híbrido / Funcional';
     mechanicType = 'Compuesto Multiarticular';
@@ -1085,21 +1348,21 @@ export function synthesizeExerciseDeepProfile(
     localFatigueIndex = 8;
     jointStress = { level: 'Moderado', joints: ['Cadera', 'Rodilla', 'Hombro', 'Columna Lumbar'] };
     recoveryHours = 48;
-    optimalRepRange = '3–8 reps explosivas';
+    optimalRepRange = isThruster ? '8–15 reps metabólicas' : '3–8 reps explosivas';
     fatigueCoefficient = 1.5;
   } else if (
     mode === 'hyrox' ||
     mode === 'cardio' ||
-    /\b(?:skierg|sled|trineo|burpees?|wall\s*balls?|farmers|granjero|sandbag|cuerda|comba|running|correr|sprint|nataci[oó]n|ciclismo|bici|stairmaster|el[ií]ptica)\b/i.test(clean)
+    /\b(?:skierg|sled|trineo|burpees?|wall\s*balls?|sandbag|cuerda|comba|running|correr|sprint|nataci[oó]n|ciclismo|bici|stairmaster|el[ií]ptica)\b/i.test(clean)
   ) {
     // Hyrox & Cardio with station-specific and discipline-specific muscle mapping
     const isSkiOrRow = /\b(?:skierg|row|remo)\b/i.test(clean);
     const isSledPushOrWallBall = /\b(?:sled\s*push|empuje\s*trineo|wall\s*balls?|sandbag|lunge)\b/i.test(clean);
-    const isSledPullOrFarmers = /\b(?:sled\s*pull|arrastre|farmers|granjero)\b/i.test(clean);
+    const isSledPull = /\b(?:sled\s*pull|arrastre)\b/i.test(clean);
     const isSwimming = /\b(?:nataci[oó]n|nado|crol|mariposa|braza)\b/i.test(clean);
     const isJumpRope = /\b(?:cuerda|comba|jump\s*rope|saltos?\s*dobles?)\b/i.test(clean);
     const isHyroxStation =
-      mode === 'hyrox' || /\b(?:skierg|sled|trineo|burpees?|wall\s*balls?|farmers|granjero|sandbag)\b/i.test(clean);
+      mode === 'hyrox' || /\b(?:skierg|sled|trineo|burpees?|wall\s*balls?|sandbag)\b/i.test(clean);
 
     if (isSkiOrRow) {
       primaryMuscles = ['Dorsal / Espalda', 'Sistema Cardiorrespiratorio (Umbral de Lactato)'];
@@ -1107,7 +1370,7 @@ export function synthesizeExerciseDeepProfile(
     } else if (isSledPushOrWallBall) {
       primaryMuscles = ['Cuádriceps', 'Glúteos y Cadera', 'Sistema Cardiorrespiratorio'];
       secondaryMuscles = ['Deltoides (Anterior / Lateral)', 'Pantorrillas (Gemelos / Sóleo)', 'Core y Erectores Espinales'];
-    } else if (isSledPullOrFarmers) {
+    } else if (isSledPull) {
       primaryMuscles = ['Trapecio / Romboides', 'Dorsal / Espalda', 'Glúteos y Cadera'];
       secondaryMuscles = ['Bíceps y Antebrazo', 'Isquiosurales', 'Core y Erectores Espinales'];
     } else if (isSwimming) {
@@ -1140,8 +1403,7 @@ export function synthesizeExerciseDeepProfile(
     optimalRepRange = isHyroxStation ? 'bloques de distancia / tiempo' : 'ritmo continuo o intervalos';
     fatigueCoefficient = isHyroxStation ? 1.3 : 0.9;
   } else {
-    // Universal fallback for any novel custom exercise not caught above:
-    // Infer anatomical group from keywords or training mode so it NEVER uses generic placeholders
+    // Universal fallback for any novel custom exercise not caught above
     if (/\b(?:pecho|pectoral|empuje|push)\b/i.test(clean)) {
       primaryMuscles = ['Pectoral Mayor'];
       secondaryMuscles = ['Deltoides Anterior', 'Tríceps Braquial'];
@@ -1173,8 +1435,8 @@ export function synthesizeExerciseDeepProfile(
       movementPattern = 'Isométrico de Palanca';
       jointStress = { level: 'Moderado', joints: ['Hombro', 'Codo', 'Muñeca'] };
     } else {
-      primaryMuscles = ['Pectoral', 'Dorsal / Espalda', 'Cuádriceps'];
-      secondaryMuscles = ['Deltoides (Anterior / Lateral)', 'Core y Erectores Espinales'];
+      primaryMuscles = ['Grupo Muscular a Confirmar'];
+      secondaryMuscles = ['Sinergistas a Confirmar'];
       movementPattern = 'Híbrido / Funcional';
       jointStress = { level: 'Moderado', joints: ['Hombro', 'Cadera', 'Rodilla'] };
     }
@@ -1202,101 +1464,139 @@ export function synthesizeExerciseDeepProfile(
   return applyGripAndVariantModifiers(baseSynthesized, rawName, mode, effectiveGrip);
 }
 
-// Anatomical keyword inference for novel custom exercises
+// Anatomical keyword inference for novel custom exercises (strict priority order!)
 const MUSCLE_KEYWORDS: {
   regex: RegExp;
   muscleGroup: string;
   pattern?: ExerciseClassificationResult['movementPattern'];
 }[] = [
-  // Pectoral / Pecho
+  // Calves (BEFORE leg press!)
   {
-    regex: /\b(?:pecho|pectoral|banca|aperturas?|cruces?|pec\s*deck|press\s*plano|inclinado|declinado|guillotina|chest)\b/i,
-    muscleGroup: 'Pectoral',
-    pattern: 'Empuje Horizontal',
-  },
-  // Espalda / Dorsal
-  {
-    regex: /\b(?:espalda|dorsal|remo|jal[oó]n|dominada|pull\s*ups?|chin\s*ups?|pull\s*down|pull\s*over|lat\b|back|trapecio|encogimientos?|t-bar|landmine\s*row)\b/i,
-    muscleGroup: 'Espalda / Dorsal',
-    pattern: 'Tracción Vertical',
-  },
-  // Hombros / Deltoides
-  {
-    regex: /\b(?:hombro[s]?|deltoide[s]?|militar|overhead|ohp|arnold|laterales|vuelos|p[aá]jaros|face\s*pull|frontales|shoulder)\b/i,
-    muscleGroup: 'Deltoides',
-    pattern: 'Empuje Vertical',
-  },
-  // Tríceps
-  {
-    regex: /\b(?:tr[ií]ceps?|franc[eé]s|rompecr[aá]neos|rompecabezas|skull\s*crusher|pushdown|copa\s*tr[ií]ceps|patada\s*tr[ií]ceps|fondos?\s*en\s*paralelas|fondos?\s*entre\s*bancos)\b/i,
-    muscleGroup: 'Tríceps',
-    pattern: 'Aislamiento',
-  },
-  // Bíceps
-  {
-    regex: /\b(?:b[ií]ceps?|curl|martillo|hammer|predicador|scott|bayesian|spider|ara[ñn]a|concentrado|biceps)\b/i,
-    muscleGroup: 'Bíceps',
-    pattern: 'Aislamiento',
-  },
-  // Cuádriceps
-  {
-    regex: /\b(?:cu[aá]driceps?|sentadilla|squat|prensa|leg\s*press|hack|hacka|sill[oó]n|sissy|extension(?:es)?\s*de\s*pierna|b[uú]lgara|estocada|zancada|lunge)\b/i,
-    muscleGroup: 'Cuádriceps',
-    pattern: 'Dominante de Rodilla',
-  },
-  // Isquios / Femoral
-  {
-    regex: /\b(?:femoral|isquios?|isquiotibiales?|leg\s*curl|camilla|nordic|curl\s*femoral|stiff|piernas\s*r[ií]gidas)\b/i,
-    muscleGroup: 'Isquiosurales',
-    pattern: 'Dominante de Cadera',
-  },
-  // Glúteos
-  {
-    regex: /\b(?:gl[uú]teo[s]?|hip\s*thrust|puente|patada\s*gl[uú]teo|abductor|abducci[oó]n|kas\s*glute)\b/i,
-    muscleGroup: 'Glúteos',
-    pattern: 'Dominante de Cadera',
-  },
-  // Aductores
-  {
-    regex: /\b(?:aductor(?:es)?|aducci[oó]n)\b/i,
-    muscleGroup: 'Aductores (Mayor, Largo y Corto)',
-    pattern: 'Dominante de Cadera',
-  },
-  // Gemelos / Pantorrillas
-  {
-    regex: /\b(?:gemelos?|pantorrilla[s]?|calf|elevacion\s*talones|soleo|tibial)\b/i,
+    regex: /\b(?:gemelos?|pantorrilla[s]?|calf|calves|talones|soleo|tibial)\b/i,
     muscleGroup: 'Pantorrillas',
     pattern: 'Aislamiento',
   },
-  // Core / Abdomen
+  // Battle Ropes / Farmers Carry / Thrusters (BEFORE generic cuerda/mancuernas/press!)
   {
-    regex: /\b(?:abdominal(?:es)?|abdomen|core|crunch|plancha|plank|rueda|ab\s*wheel|l-sit|leg\s*raise|elevacion\s*de\s*piernas|hollow|pallof)\b/i,
+    regex: /\b(?:battle\s*ropes?|cuerdas?\s*de\s*batalla)\b/i,
+    muscleGroup: 'Deltoides / Core / Antebrazo',
+    pattern: 'Híbrido / Funcional',
+  },
+  {
+    regex: /\b(?:granjero|farmers?\s*(?:carry|walk)?)\b/i,
+    muscleGroup: 'Trapecio / Antebrazo / Core',
+    pattern: 'Híbrido / Funcional',
+  },
+  {
+    regex: /\b(?:thrusters?)\b/i,
+    muscleGroup: 'Cuádriceps / Glúteo / Deltoides',
+    pattern: 'Híbrido / Funcional',
+  },
+  // Forearms / Wrist (BEFORE curl/extension/triceps!)
+  {
+    regex: /\b(?:mu[ñn]eca[s]?|wrist|antebrazo[s]?|curl\s*inverso|reverse\s*curl)\b/i,
+    muscleGroup: 'Antebrazo / Agarre',
+    pattern: 'Aislamiento',
+  },
+  // Core / Abs / Planks (BEFORE lateral!)
+  {
+    regex: /\b(?:plancha\s*lateral|side\s*plank|pallof|woodchopper|le[ñn]adores|abdominal(?:es)?|abdomen|core|crunch|plancha|plank|rueda|ab\s*wheel|l-?sit|leg\s*raise|elevaci[oó]n(?:es)?\s*de\s*piernas|hollow|dragon\s*flag)\b/i,
     muscleGroup: 'Abdomen / Core',
     pattern: 'Core',
   },
-  // Calistenia estáticos
+  // Hip Abduction / Adduction (specific BEFORE generic glutes!)
   {
-    regex: /\b(?:front\s*lever|back\s*lever|planche|handstand|pino|muscle\s*up|dragon\s*flag)\b/i,
-    muscleGroup: 'Espalda / Core / Hombros',
-    pattern: 'Core',
+    regex: /\b(?:abductor(?:es)?|abducci[oó]n)\b/i,
+    muscleGroup: 'Abductores / Glúteo Medio',
+    pattern: 'Dominante de Cadera',
   },
-  // Cardio / Hyrox
   {
-    regex: /\b(?:cuerda|comba|running|correr|trote|sprint|nataci[oó]n|ciclismo|bici|skierg|sled|burpees?|wall\s*balls?|farmers)\b/i,
+    regex: /\b(?:aductor(?:es)?|aducci[oó]n)\b/i,
+    muscleGroup: 'Aductores',
+    pattern: 'Dominante de Cadera',
+  },
+  // Hamstrings / Posterior Chain (BEFORE curl/biceps!)
+  {
+    regex: /\b(?:femoral|isquios?|isquiotibiales?|leg\s*curl|camilla\s*femoral|n[oó]rdic[oa]?|nordic|ghd|glute\s*ham|rumano|romanian|rdl|good\s*morning|buenos\s*d[ií]as|stiff|piernas\s*r[ií]gidas)\b/i,
+    muscleGroup: 'Isquiosurales',
+    pattern: 'Dominante de Cadera',
+  },
+  // Reverse Hyper / Back Extension / Glutes
+  {
+    regex: /\b(?:reverse\s*hyper|hiperextensi[oó]n|back\s*extension|gl[uú]teo[s]?|hip\s*thrust|puente|patada\s*(?:de\s*)?gl[uú]teo|kas\s*glute)\b/i,
+    muscleGroup: 'Glúteos',
+    pattern: 'Dominante de Cadera',
+  },
+  // Upright Row (BEFORE remo/espalda!)
+  {
+    regex: /\b(?:remo\s*al\s*ment[oó]n|remo\s*al\s*cuello|upright\s*row)\b/i,
+    muscleGroup: 'Deltoides / Trapecio',
+    pattern: 'Tracción Vertical',
+  },
+  // Muscle-Up & HSPU (BEFORE static calisthenics & press!)
+  {
+    regex: /\b(?:muscle\s*up)\b/i,
+    muscleGroup: 'Espalda / Pectoral / Tríceps',
+    pattern: 'Tracción Vertical',
+  },
+  {
+    regex: /\b(?:hspu|handstand\s*push\s*ups?|flexiones?\s*(?:en\s*)?pino)\b/i,
+    muscleGroup: 'Deltoides / Tríceps',
+    pattern: 'Empuje Vertical',
+  },
+  // Cardio / Incline treadmill (BEFORE inclinado -> pectoral, but NEVER hijack cable rope curl/triceps!)
+  {
+    regex: /\b(?:cinta|treadmill|caminadora|comba|saltos?\s*de\s*cuerda|jump\s*rope|running|correr|trote|sprint|nataci[oó]n|ciclismo|bici|skierg|sled|burpees?|wall\s*balls?)\b/i,
     muscleGroup: 'Cardiovascular / Full Body',
     pattern: 'Cardio',
+  },
+  // Tríceps (BEFORE biceps/press/pecho for dips en bancos & tras nuca!)
+  {
+    regex: /\b(?:tr[ií]ceps?|franc[eé]s|rompecr[aá]neos|rompecabezas|skull\s*crusher|pushdown|copa|katana|jm\s*press|fondos?\s*entre\s*bancos|bench\s*dips?|dips?.*tr[ií]ceps)\b/i,
+    muscleGroup: 'Tríceps',
+    pattern: 'Aislamiento',
+  },
+  // Hombros / Deltoides (BEFORE pectoral press!)
+  {
+    regex: /\b(?:hombro[s]?|deltoide[s]?|militar|overhead|ohp|arnold|laterales?|vuelos?|p[aá]jaros|face\s*pull|frontales?|rear\s*delt|shoulder)\b/i,
+    muscleGroup: 'Deltoides',
+    pattern: 'Empuje Vertical',
+  },
+  // Bíceps
+  {
+    regex: /\b(?:b[ií]ceps?|curl|martillo|hammer|predicador|preacher|scott|bayesian|spider|ara[ñn]a|concentrado)\b/i,
+    muscleGroup: 'Bíceps',
+    pattern: 'Aislamiento',
+  },
+  // Espalda / Dorsal / Trapecio
+  {
+    regex: /\b(?:espalda|dorsal|remos?|row|jal[oó]n|dominada|pull\s*ups?|chin\s*ups?|pulldown|pull\s*over|pullover|lat\b|back|trapecio|encogimientos?|shrugs?|t[\s-]*bar|landmine\s*row)\b/i,
+    muscleGroup: 'Espalda / Dorsal',
+    pattern: 'Tracción Vertical',
+  },
+  // Pectoral / Pecho
+  {
+    regex: /\b(?:pecho|pectoral|banca|bench\s*press|aperturas?|cruces?|pec\s*deck|peck\s*deck|press\s*plano|inclinad[oa]|declinad[oa]|guillotina|chest|fondos?\s*en\s*paralelas)\b/i,
+    muscleGroup: 'Pectoral',
+    pattern: 'Empuje Horizontal',
+  },
+  // Cuádriceps
+  {
+    regex: /\b(?:cu[aá]driceps?|sentadilla|squat|prensa|leg\s*press|hack|hacka|sill[oó]n|sissy|leg\s*extension|b[uú]lgara|bulgarian|estocada|zancada|lunge)\b/i,
+    muscleGroup: 'Cuádriceps',
+    pattern: 'Dominante de Rodilla',
+  },
+  // Calistenia estáticos
+  {
+    regex: /\b(?:front\s*lever|back\s*lever|planche|handstand|pino|human\s*flag|bandera\s*humana)\b/i,
+    muscleGroup: 'Espalda / Core / Hombros',
+    pattern: 'Core',
   },
 ];
 
 /**
- * Checks if user specified an explicit equipment that contradicts the catalog item.
- * E.g., user said "con mancuernas" but catalog item is "con Barra".
- */
-/**
  * Checks if user specified an explicit equipment or mutually exclusive movement variant
  * that contradicts the catalog item.
- * E.g., user said "Sentadilla en Smith" vs catalog item "Sentadilla Hack Profunda",
- * or user said "Aductor" vs "Abductor".
  */
 function hasConflictingEquipment(userText: string, catalogItemName: string): boolean {
   const normUser = normalizeSearchText(userText);
@@ -1313,6 +1613,7 @@ function hasConflictingEquipment(userText: string, catalogItemName: string): boo
     { key: 'prensa', match: /\b(?:prensa|leg\s*press)\b/ },
     { key: 'sissy', match: /\b(?:sissy)\b/ },
     { key: 'goblet', match: /\b(?:goblet|copa)\b/ },
+    { key: 'tbar', match: /\b(?:barra\s*t|t\s*bar|remos?\s*en\s*t)\b/ },
   ];
 
   for (const cat of eqCategories) {
@@ -1325,26 +1626,48 @@ function hasConflictingEquipment(userText: string, catalogItemName: string): boo
     }
   }
 
-  // Generic "maquina" vs free weights/smith/cable when both explicitly differ
+  // Generic "maquina"/"machine" vs free weights/smith/cable when both explicitly differ
   if (
-    /\bmaquinas?\b/.test(normUser) &&
-    (/\b(?:mancuernas?|c\/manc|barra\s+libre|con\s+barra|multipower|smith)\b/.test(normItem) &&
-      !/\bmaquinas?\b/.test(normItem))
+    /\b(?:maquinas?|machine)\b/.test(normUser) &&
+    /\b(?:mancuernas?|c\/manc|dumbbell|barra\s+libre|con\s+barra|barbell|multipower|smith|poleas?|cables?)\b/.test(normItem) &&
+    !/\b(?:maquinas?|machine)\b/.test(normItem)
   ) {
     return true;
   }
 
-  // Mutually exclusive anatomical/posture pairs
+  // "arnold" in user must match arnold in item; "en polea" / "en maquina" conflicts with dumbbell arnold
+  if (/\barnold\b/.test(normUser) && !/\barnold\b/.test(normItem)) return true;
+  if (/\b(?:poleas?|cables?|maquinas?)\b/.test(normUser) && /\bmancuernas?\b/.test(normItem) && !/\b(?:poleas?|cables?|maquinas?)\b/.test(normItem)) {
+    return true;
+  }
+
+  // Mutually exclusive anatomical/posture/movement pairs
   const exclusivePairs: Array<[RegExp, RegExp]> = [
-    [/\baductor(?:es)?\b/, /\babductor(?:es)?\b/],
-    [/\bsentad[oa]s?\b/, /\b(?:tumbad[oa]s?|acostad[oa]s?|de\s+pie)\b/],
-    [/\b(?:tumbad[oa]s?|acostad[oa]s?)\b/, /\b(?:sentad[oa]s?|de\s+pie)\b/],
-    [/\binclinad[oa]s?\b/, /\b(?:declinad[oa]s?|plan[oa]s?)\b/],
-    [/\bdeclinad[oa]s?\b/, /\b(?:inclinad[oa]s?|plan[oa]s?)\b/],
+    [/\b(?:aductor(?:es)?|aduccion|adduction)\b/, /\b(?:abductor(?:es)?|abduccion|abduction)\b/],
+    [/\b(?:sentad[oa]s?|seated)\b/, /\b(?:tumbad[oa]s?|acostad[oa]s?|lying|de\s+pie|standing)\b/],
+    [/\b(?:tumbad[oa]s?|acostad[oa]s?|lying)\b/, /\b(?:sentad[oa]s?|seated|de\s+pie|standing)\b/],
+    [/\b(?:inclinad[oa]s?|incline)\b/, /\b(?:declinad[oa]s?|decline|plan[oa]s?|flat)\b/],
+    [/\b(?:declinad[oa]s?|decline)\b/, /\b(?:inclinad[oa]s?|incline|plan[oa]s?|flat)\b/],
+    [/\b(?:supin[oa]s?|chin)\b/, /\b(?:pron[oa]s?)\b/],
+    [/\b(?:rumano|romanian|rdl)\b/, /\b(?:convencional|sumo)\b/],
+    [/\b(?:pantorrilla[s]?|gemelo[s]?|talones|calf|calves|soleo)\b/, /\b(?:cuadriceps|gluteo|isquio)\b/],
+    [/\b(?:plancha|plank)\b/, /\b(?:elevacion(?:es)?\s*lateral(?:es)?|vuelos?)\b/],
+    [/\b(?:battle\s*ropes?|batalla)\b/, /\b(?:triceps?|biceps?|polea)\b/],
+    [/\b(?:entre\s*bancos|bench\s*dips?)\b/, /\bparalelas\b/],
+    [/\b(?:triceps?|tricep)\b/, /\b(?:pectoral|pecho)\b/],
+    [/\b(?:muneca|wrist)\b/, /\b(?:triceps?|biceps?)\b/],
+    [/\b(?:nordic[oa]?|femoral|leg\s*curl|ghd|glute\s*ham)\b/, /\b(?:biceps?|predicador|hip\s*thrust)\b/],
+    [/\b(?:caminar|cinta|treadmill)\b/, /\b(?:aperturas?|fly|press)\b/],
+    [/\b(?:granjero|farmers?)\b/, /\b(?:press|banca|militar|curl)\b/],
+    [/\b(?:inverso|invertido|reverse)\b/, /\b(?:curl\s*de\s*biceps|predicador|bayesian)\b/],
+    [/\bpallof\b/, /\b(?:woodchopper|lenadores)\b/],
   ];
 
   for (const [a, b] of exclusivePairs) {
-    if ((a.test(normUser) && b.test(normItem) && !a.test(normItem)) || (b.test(normUser) && a.test(normItem) && !b.test(normItem))) {
+    if (
+      (a.test(normUser) && b.test(normItem) && !a.test(normItem)) ||
+      (b.test(normUser) && a.test(normItem) && !b.test(normItem))
+    ) {
       return true;
     }
   }
@@ -1401,10 +1724,10 @@ export function extractStructuredExerciseTokens(rawInput: string): StructuredExe
     line = line.replace(colonSetsMatch[0], ' ');
   }
 
-  // 3. Extract Trailing Leaked Next Section Header (if not matched by colon regex)
-  // E.g. ". Espalda", " - 2. Espalda", "Espalda" at end of line (ignoring prepositions like "al pecho")
+  // 3. Extract Trailing Leaked Next Section Header (ONLY after explicit delimiter or numbered header,
+  // NEVER after plain whitespace inside phrases like "Remo con pecho apoyado en máquina"!)
   const trailingSectionMatch = line.match(
-    /(?:[:\-–|/.]\s*|\s+)(?<!\b(?:al|a|en|de|del|para)\s+)(?:(\d{1,2}\s*[.):\-]\s*)?(espalda|pecho|pectoral|pierna|piernas|hombro|hombros|brazo|brazos|b[ií]ceps|tr[ií]ceps|core|abdomen|gl[uú]teo|gluteos|cardio|d[ií]a\s*\d*|sesi[oó]n\s*\w*|bloque\s*\d*)\b.*)$/i
+    /(?:[:\-–|/.]\s+|\s+(?=\d{1,2}\s*[.):\-]\s*(?:espalda|pecho|pectoral|pierna|piernas|hombro|hombros|brazo|brazos|b[ií]ceps|tr[ií]ceps|core|abdomen|gl[uú]teo|gluteos|cardio|d[ií]a\s*\d*|sesi[oó]n\s*\w*|bloque\s*\d*)\b))(\d{1,2}\s*[.):\-]\s*)?(espalda|pecho|pectoral|pierna|piernas|hombro|hombros|brazo|brazos|b[ií]ceps|tr[ií]ceps|core|abdomen|gl[uú]teo|gluteos|cardio|d[ií]a\s*\d*|sesi[oó]n\s*\w*|bloque\s*\d*)\b.*$/i
   );
   if (trailingSectionMatch) {
     if (!leakedNextSection) {
@@ -1555,29 +1878,54 @@ export function resolveExerciseIntelligently(
   let bestMatch: {
     item: ExerciseCatalogItem;
     score: number;
+    rawScore: number;
     matchedAlias?: string;
   } | null = null;
 
   for (const m of Array.from(new Set(allModes))) {
     const hits = smartSearchExercises(catalogPool, m, clean);
     if (hits.length > 0) {
-      const top = hits[0];
-      const rawScore = top.isCrossMode ? top.score - 15 : top.score;
-      if (!bestMatch || rawScore > bestMatch.score) {
-        bestMatch = {
-          item: top.item,
-          score: rawScore,
-          matchedAlias: top.matchedAlias,
-        };
+      for (const top of hits) {
+        if (hasConflictingEquipment(clean, top.item.name)) continue;
+        const rankScore = top.isCrossMode ? top.score - 12 : top.score;
+        if (!bestMatch || rankScore > bestMatch.score) {
+          bestMatch = {
+            item: top.item,
+            score: rankScore,
+            rawScore: top.rawScore,
+            matchedAlias: top.matchedAlias,
+          };
+        }
+        break;
       }
     }
   }
 
-  // 2. High confidence catalog match (exact match, close synonym or alias)
-  if (bestMatch && bestMatch.score >= 88 && !hasConflictingEquipment(clean, bestMatch.item.name)) {
+  // 2. High confidence catalog match (evaluated strictly on RAW match score, never mode-boosted score!)
+  if (bestMatch && bestMatch.rawScore >= 88 && !hasConflictingEquipment(rawInput, bestMatch.item.name)) {
     const item = bestMatch.item;
-    const deepProfile =
+    const baseDeepProfile =
       item.deepProfile || synthesizeExerciseDeepProfile(item.name, item.mode, item.id);
+    // Preserve explicit equipment from rawInput when catalog item is more generic (e.g. "Extensión de muñeca con mancuerna", "Remo con pecho apoyado en máquina")
+    const rawProfileHint = synthesizeExerciseDeepProfile(rawInput, item.mode);
+    const mergedBase: ExerciseDeepProfile = {
+      ...baseDeepProfile,
+      equipmentType:
+        /\b(?:mancuernas?|dumbbell|poleas?|cables?|m[aá]quinas?|machine|smith|multipower|barra\s*[zw]|ez\s*bar|con\s+barra|barbell)\b/i.test(
+          rawInput
+        )
+          ? rawProfileHint.equipmentType
+          : baseDeepProfile.equipmentType,
+    };
+    // Apply explicit grip / unilateral / equipment modifiers from ORIGINAL rawInput, falling back to canonical item grip when rawInput doesn't specify one
+    const rawGrip = detectGripVariantFromText(rawInput);
+    const effectiveGripSource = rawGrip !== 'standard' ? rawInput : item.name;
+    const deepProfile = applyGripAndVariantModifiers(mergedBase, effectiveGripSource, item.mode);
+    const detectedGrip = rawGrip !== 'standard' ? rawGrip : detectGripVariantFromText(item.name);
+    const effectiveMuscleGroup =
+      detectedGrip === 'prono' && /\bcurl\b/i.test(rawInput)
+        ? deepProfile.primaryMuscles[0] || item.muscleGroup
+        : item.muscleGroup;
 
     return {
       rawInput,
@@ -1585,12 +1933,12 @@ export function resolveExerciseIntelligently(
       canonicalCatalogId: item.id,
       canonicalName: item.name,
       isCanonicalMatch: true,
-      confidence: Math.min(100, bestMatch.score),
-      muscleGroup: item.muscleGroup,
+      confidence: Math.min(100, Math.max(0, bestMatch.rawScore)),
+      muscleGroup: effectiveMuscleGroup,
       mode: item.mode,
       defaultRestSeconds: item.defaultRestSeconds,
       matchedAlias: bestMatch.matchedAlias,
-      biomechanicalCue: item.biomechanicalCue || deepProfile.biomechanicalCue,
+      biomechanicalCue: deepProfile.biomechanicalCue || item.biomechanicalCue,
       movementPattern: deepProfile.movementPattern,
       deepProfile,
       outOfContextAnalysis,
@@ -1603,8 +1951,8 @@ export function resolveExerciseIntelligently(
     };
   }
 
-  // 3. Fallback: Strip equipment modifiers ONLY to infer muscle group & rest defaults
-  // NEVER overwrite user's exercise name or pretend it is a canonical catalog match when equipment differs
+  // 3. Fallback: Strip equipment modifiers ONLY to infer rest defaults
+  // NEVER overwrite user's exercise name or override biomechanical synthesis when equipment/variant differs!
   let strippedCore = clean;
   for (const em of EQUIPMENT_MODIFIERS) {
     strippedCore = strippedCore.replace(em, ' ');
@@ -1614,8 +1962,11 @@ export function resolveExerciseIntelligently(
   if (strippedCore.length >= 4 && strippedCore !== clean) {
     for (const m of Array.from(new Set(allModes))) {
       const hits = smartSearchExercises(catalogPool, m, strippedCore);
-      if (hits.length > 0 && hits[0].score >= 88 && !hasConflictingEquipment(clean, hits[0].item.name)) {
-        const item = hits[0].item;
+      const safeHit = hits.find(
+        (h) => h.rawScore >= 90 && !hasConflictingEquipment(clean, h.item.name)
+      );
+      if (safeHit) {
+        const item = safeHit.item;
         const formattedUserClean = formatCapitalizedExercise(clean);
         const deepProfile = synthesizeExerciseDeepProfile(formattedUserClean, item.mode);
 
@@ -1625,11 +1976,12 @@ export function resolveExerciseIntelligently(
           canonicalCatalogId: `custom_${normalizeSearchText(formattedUserClean).replace(/[^a-z0-9]+/g, '_')}`,
           canonicalName: formattedUserClean,
           isCanonicalMatch: false,
-          confidence: Math.min(82, hits[0].score - 10),
-          muscleGroup: item.muscleGroup,
+          confidence: Math.min(82, Math.max(0, safeHit.rawScore - 10)),
+          muscleGroup:
+            deepProfile.primaryMuscles[0]?.split('(')[0]?.trim() || item.muscleGroup,
           mode: item.mode,
           defaultRestSeconds: item.defaultRestSeconds,
-          matchedAlias: hits[0].matchedAlias || strippedCore,
+          matchedAlias: safeHit.matchedAlias || strippedCore,
           biomechanicalCue: deepProfile.biomechanicalCue || item.biomechanicalCue,
           movementPattern: deepProfile.movementPattern,
           deepProfile,
@@ -1645,11 +1997,12 @@ export function resolveExerciseIntelligently(
     }
   }
 
-  // 4. Moderate match: keep user's exact wording while borrowing biomechanical reference
-  if (bestMatch && bestMatch.score >= 75) {
+  // 4. Moderate match: keep user's exact wording AND synthesize muscles from user's exact wording (never blindly copy wrong catalog muscle!)
+  if (bestMatch && bestMatch.rawScore >= 72 && !hasConflictingEquipment(clean, bestMatch.item.name)) {
     const item = bestMatch.item;
     const formattedUserClean = formatCapitalizedExercise(clean);
     const deepProfile = synthesizeExerciseDeepProfile(formattedUserClean, item.mode);
+    const inferredKw = MUSCLE_KEYWORDS.find((mk) => mk.regex.test(clean));
 
     return {
       rawInput,
@@ -1657,13 +2010,16 @@ export function resolveExerciseIntelligently(
       canonicalCatalogId: `custom_${normalizeSearchText(formattedUserClean).replace(/[^a-z0-9]+/g, '_')}`,
       canonicalName: formattedUserClean,
       isCanonicalMatch: false,
-      confidence: bestMatch.score,
-      muscleGroup: item.muscleGroup,
+      confidence: Math.min(85, Math.max(0, bestMatch.rawScore)),
+      muscleGroup:
+        inferredKw?.muscleGroup ||
+        deepProfile.primaryMuscles[0]?.split('(')[0]?.trim() ||
+        item.muscleGroup,
       mode: item.mode,
       defaultRestSeconds: item.defaultRestSeconds,
       matchedAlias: bestMatch.matchedAlias,
       biomechanicalCue: deepProfile.biomechanicalCue || item.biomechanicalCue,
-      movementPattern: deepProfile.movementPattern,
+      movementPattern: inferredKw?.pattern || deepProfile.movementPattern,
       deepProfile,
       outOfContextAnalysis,
       targetWeightKg: tokens.targetWeightKg,
@@ -1687,13 +2043,17 @@ export function resolveExerciseIntelligently(
     }
   }
 
-  // Determine mode
+  // Determine mode (never treat "con cuerda" in cable curl/triceps as cardio jump rope!)
   let inferredMode: TrainingMode = targetMode ?? 'hypertrophy';
-  if (/\b(?:skierg|sled|burpees?|wall\s*balls?|farmers|hyrox)\b/i.test(clean)) {
+  const isCableRopeStrength = /\b(?:curl|tr[ií]ceps?|poleas?|cables?|face\s*pull|jal[oó]n|pushdown|extensi[oó]n|press|remo|martillo)\b/i.test(rawInput);
+  if (/\b(?:skierg|sled|burpees?|wall\s*balls?|farmers?|granjero|thrusters?|battle\s*ropes?|hyrox)\b/i.test(clean)) {
     inferredMode = 'hyrox';
-  } else if (/\b(?:cuerda|running|correr|nataci[oó]n|ciclismo|bici|km|ritmo)\b/i.test(clean)) {
+  } else if (
+    !isCableRopeStrength &&
+    /\b(?:cuerda|comba|cinta|treadmill|caminadora|running|correr|nataci[oó]n|ciclismo|bici|km|ritmo)\b/i.test(clean)
+  ) {
     inferredMode = 'cardio';
-  } else if (/\b(?:front\s*lever|back\s*lever|planche|handstand|pino|muscle\s*up|l-sit|dominadas?\s*estrictas)\b/i.test(clean)) {
+  } else if (/\b(?:front\s*lever|back\s*lever|planche|handstand|pino|hspu|muscle[\s-]*up|l-?sit|dragon\s*flag|dominadas?\s*estrictas)\b/i.test(clean)) {
     inferredMode = 'calisthenics';
   } else if (/\b(?:1rm|rpe\s*[89]|fuerza\s*m[aá]xima)\b/i.test(clean)) {
     inferredMode = 'strength';
@@ -1711,7 +2071,7 @@ export function resolveExerciseIntelligently(
     canonicalCatalogId: customId,
     canonicalName: displayName || clean,
     isCanonicalMatch: false,
-    confidence: 50,
+    confidence: inferredMuscle !== 'Músculo Principal' ? 70 : 40,
     muscleGroup:
       inferredMuscle !== 'Músculo Principal'
         ? inferredMuscle

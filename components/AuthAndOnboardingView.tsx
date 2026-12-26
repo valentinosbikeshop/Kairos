@@ -10,7 +10,7 @@ import {
 } from '@/types/kairos';
 import { getAgeFromBirthDate } from '@/lib/formatters';
 import { RoutineSetupConfigurator } from '@/components/RoutineBuilderAndRationale';
-import { ArrowLeft, ArrowRight, KeyRound, Lock, ShieldCheck, User } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, EyeOff, KeyRound, Lock, ShieldCheck, User } from 'lucide-react';
 
 export function AuthAndOnboardingView() {
   const {
@@ -28,8 +28,12 @@ export function AuthAndOnboardingView() {
   const [authMode, setAuthMode] = useState<'register' | 'login' | 'recover'>('register');
   const [displayName, setDisplayName] = useState('');
   const [username, setUsername] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [submittingAuth, setSubmittingAuth] = useState(false);
 
@@ -78,15 +82,45 @@ export function AuthAndOnboardingView() {
         setAuthError(res.error || 'Credenciales incorrectas.');
       }
     } else {
-      // Recover Password Mode
-      if (password !== confirmPassword) {
-        setAuthError('Las contraseñas no coinciden.');
+      // Secure Password Change Mode (requires currentPassword verified server-side)
+      if (!currentPassword) {
+        setAuthError('Ingresa tu contraseña actual para validar tu identidad.');
         setSubmittingAuth(false);
         return;
       }
-      const res = await recoverUserPassword({ username, newPassword: password });
-      if (!res.ok) {
-        setAuthError(res.error || 'No se pudo recuperar la cuenta.');
+      if (password.length < 6) {
+        setAuthError('La nueva contraseña debe tener al menos 6 caracteres.');
+        setSubmittingAuth(false);
+        return;
+      }
+      if (password !== confirmPassword) {
+        setAuthError('Las contraseñas nuevas no coinciden.');
+        setSubmittingAuth(false);
+        return;
+      }
+      try {
+        const res = await fetch('/api/auth/reset-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username,
+            currentPassword,
+            newPassword: password,
+          }),
+        });
+        const data = (await res.json()) as { ok?: boolean; error?: string };
+        if (!res.ok || !data.ok) {
+          setAuthError(data.error || 'No se pudo actualizar la contraseña.');
+        } else {
+          const loginRes = await loginUser({ username, password });
+          if (!loginRes.ok) {
+            setAuthMode('login');
+            setCurrentPassword('');
+            setConfirmPassword('');
+          }
+        }
+      } catch {
+        setAuthError('Sin conexión con el servidor. Verifica tu red.');
       }
     }
     setSubmittingAuth(false);
@@ -126,18 +160,21 @@ export function AuthAndOnboardingView() {
     setOnboardingStep(2);
   };
 
+  // Unused destructuring kept compatible with context type
+  void recoverUserPassword;
+
   // ==================== SCREEN 1: ACCOUNT CREATION / LOGIN ====================
   if (!user) {
     return (
-      <div className="min-h-[100dvh] flex flex-col justify-center px-6 py-10 gothic-sanctuary-bg">
+      <div className="min-h-[100dvh] flex flex-col justify-center px-6 py-6 sm:py-10 overflow-y-auto gothic-sanctuary-bg">
         {/* Gothic Emblem Header */}
-        <div className="text-center space-y-2 mb-8">
+        <div className="text-center space-y-2 mb-6 sm:mb-8">
           <div className="text-xs tracking-[0.35em] text-gothic">❖</div>
           <h1 className="font-gothic text-3xl font-semibold tracking-[0.22em] text-brand">
             KAIROS
           </h1>
           <p className="text-xs text-brand-muted max-w-[270px] mx-auto leading-relaxed">
-            Disciplina física y ciencia aplicada. Crea tu cuenta para resguardar tu progreso sin
+            Disciplina física y registro preciso. Crea tu cuenta para resguardar tu progreso sin
             riesgo de perderlo.
           </p>
           <div className="gothic-divider w-36 mx-auto mt-3" />
@@ -150,7 +187,7 @@ export function AuthAndOnboardingView() {
               <div className="flex items-center gap-2 text-gothic">
                 <KeyRound className="h-4 w-4" />
                 <span className="font-gothic text-xs font-semibold uppercase tracking-wider text-brand">
-                  Recuperar Contraseña
+                  Cambiar Contraseña
                 </span>
               </div>
               <button
@@ -159,7 +196,7 @@ export function AuthAndOnboardingView() {
                   setAuthMode('login');
                   setAuthError(null);
                 }}
-                className="text-xs text-brand-muted hover:text-brand"
+                className="text-xs text-brand-muted hover:text-brand py-1 px-2"
               >
                 Cancelar
               </button>
@@ -172,7 +209,7 @@ export function AuthAndOnboardingView() {
                   setAuthMode('register');
                   setAuthError(null);
                 }}
-                className={`rounded-lg py-2 text-xs font-semibold transition-colors ${
+                className={`min-h-[44px] rounded-lg py-2 text-xs font-semibold transition-colors ${
                   authMode === 'register'
                     ? 'bg-elevated text-brand border border-stoneborder'
                     : 'text-brand-muted'
@@ -186,7 +223,7 @@ export function AuthAndOnboardingView() {
                   setAuthMode('login');
                   setAuthError(null);
                 }}
-                className={`rounded-lg py-2 text-xs font-semibold transition-colors ${
+                className={`min-h-[44px] rounded-lg py-2 text-xs font-semibold transition-colors ${
                   authMode === 'login'
                     ? 'bg-elevated text-brand border border-stoneborder'
                     : 'text-brand-muted'
@@ -204,6 +241,7 @@ export function AuthAndOnboardingView() {
                 <input
                   type="text"
                   required
+                  autoComplete="name"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="Ej: Isaías"
@@ -219,6 +257,7 @@ export function AuthAndOnboardingView() {
                 <input
                   type="text"
                   required
+                  autoComplete="username"
                   autoCapitalize="none"
                   autoCorrect="off"
                   value={username}
@@ -229,6 +268,32 @@ export function AuthAndOnboardingView() {
               </div>
             </div>
 
+            {authMode === 'recover' && (
+              <div>
+                <label className="block text-xs text-brand-muted mb-1">Contraseña actual</label>
+                <div className="relative">
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-subtle" />
+                  <input
+                    type={showCurrentPassword ? 'text' : 'password'}
+                    required
+                    autoComplete="current-password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    placeholder="Tu contraseña vigente"
+                    className="w-full rounded-xl border border-stoneborder bg-background py-2.5 pl-10 pr-12 text-[16px] text-brand placeholder-brand-subtle focus:border-gothic focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    aria-label={showCurrentPassword ? 'Ocultar contraseña actual' : 'Mostrar contraseña actual'}
+                    onClick={() => setShowCurrentPassword((v) => !v)}
+                    className="absolute right-0.5 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-lg text-brand-subtle hover:text-brand"
+                  >
+                    {showCurrentPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div>
               <label className="block text-xs text-brand-muted mb-1">
                 {authMode === 'recover' ? 'Nueva contraseña' : 'Contraseña'}
@@ -236,13 +301,23 @@ export function AuthAndOnboardingView() {
               <div className="relative">
                 <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-subtle" />
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   required
+                  autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
+                  minLength={authMode === 'login' ? undefined : 6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Mínimo 4 caracteres"
-                  className="w-full rounded-xl border border-stoneborder bg-background py-2.5 pl-10 pr-3.5 text-[16px] text-brand placeholder-brand-subtle focus:border-gothic focus:outline-none"
+                  placeholder={authMode === 'login' ? 'Tu contraseña' : 'Mínimo 6 caracteres'}
+                  className="w-full rounded-xl border border-stoneborder bg-background py-2.5 pl-10 pr-12 text-[16px] text-brand placeholder-brand-subtle focus:border-gothic focus:outline-none"
                 />
+                <button
+                  type="button"
+                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-lg text-brand-subtle hover:text-brand"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
               </div>
             </div>
 
@@ -254,32 +329,50 @@ export function AuthAndOnboardingView() {
                     setAuthMode('recover');
                     setAuthError(null);
                   }}
-                  className="text-[11px] text-gothic hover:underline cursor-pointer"
+                  className="text-[11px] text-gothic hover:underline cursor-pointer py-1"
                 >
-                  ¿Olvidaste tu contraseña?
+                  Cambiar contraseña
                 </button>
               </div>
             )}
 
             {authMode === 'recover' && (
-              <div>
-                <label className="block text-xs text-brand-muted mb-1">Confirmar nueva contraseña</label>
-                <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-subtle" />
-                  <input
-                    type="password"
-                    required
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Repite la contraseña"
-                    className="w-full rounded-xl border border-stoneborder bg-background py-2.5 pl-10 pr-3.5 text-[16px] text-brand placeholder-brand-subtle focus:border-gothic focus:outline-none"
-                  />
+              <>
+                <div>
+                  <label className="block text-xs text-brand-muted mb-1">Confirmar nueva contraseña</label>
+                  <div className="relative">
+                    <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-subtle" />
+                    <input
+                      type={showConfirmPassword ? 'text' : 'password'}
+                      required
+                      autoComplete="new-password"
+                      minLength={6}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Repite la nueva contraseña"
+                      className="w-full rounded-xl border border-stoneborder bg-background py-2.5 pl-10 pr-12 text-[16px] text-brand placeholder-brand-subtle focus:border-gothic focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      aria-label={showConfirmPassword ? 'Ocultar confirmación' : 'Mostrar confirmación'}
+                      onClick={() => setShowConfirmPassword((v) => !v)}
+                      className="absolute right-0.5 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-lg text-brand-subtle hover:text-brand"
+                    >
+                      {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
                 </div>
-              </div>
+                <p className="text-[11px] text-brand-muted leading-snug rounded-xl border border-stoneborder bg-background/60 px-3 py-2">
+                  Por seguridad, cambiar tu contraseña requiere validar la contraseña actual. Si olvidaste tu clave, solicita un restablecimiento al administrador.
+                </p>
+              </>
             )}
 
             {authError && (
-              <p className="rounded-xl border border-status-regress/40 bg-status-regress/10 px-3 py-2 text-xs text-brand">
+              <p
+                role="alert"
+                className="rounded-xl border border-status-regress/40 bg-status-regress/10 px-3 py-2 text-xs text-brand"
+              >
                 {authError}
               </p>
             )}
@@ -287,7 +380,7 @@ export function AuthAndOnboardingView() {
             <button
               type="submit"
               disabled={submittingAuth}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-brand py-3.5 text-xs font-bold uppercase tracking-widest text-background transition-opacity disabled:opacity-60 active:scale-[0.99]"
+              className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl bg-brand py-3.5 text-xs font-bold uppercase tracking-widest text-background transition-opacity disabled:opacity-60 active:scale-[0.99]"
             >
               <span>
                 {submittingAuth
@@ -295,7 +388,7 @@ export function AuthAndOnboardingView() {
                   : authMode === 'register'
                     ? 'Crear Cuenta desde Cero'
                     : authMode === 'recover'
-                      ? 'Restablecer Contraseña'
+                      ? 'Actualizar Contraseña'
                       : 'Entrar a mi Cuenta'}
               </span>
               <ArrowRight className="h-4 w-4" />

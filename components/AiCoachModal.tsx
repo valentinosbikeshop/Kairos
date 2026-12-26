@@ -26,6 +26,7 @@ interface ChatMessage {
   content: string;
   timestamp: number;
   suggestedActions?: AiActionSuggestion[];
+  modelUsed?: string | null;
 }
 
 interface AiCoachModalProps {
@@ -365,6 +366,7 @@ export function AiCoachModal({
         ok: boolean;
         message?: { role: 'assistant'; content: string };
         suggestedActions?: AiActionSuggestion[];
+        modelUsed?: string | null;
         error?: string;
       };
 
@@ -377,6 +379,7 @@ export function AiCoachModal({
             role: 'assistant',
             content: data.message!.content,
             suggestedActions: incomingActions,
+            modelUsed: data.modelUsed ?? null,
             timestamp: Date.now(),
           },
         ]);
@@ -397,6 +400,7 @@ export function AiCoachModal({
             role: 'assistant',
             content: fallback.content,
             suggestedActions: fallback.suggestedActions || [],
+            modelUsed: 'kairos-scientific-fallback',
             timestamp: Date.now(),
           },
         ]);
@@ -414,6 +418,7 @@ export function AiCoachModal({
           role: 'assistant',
           content: fallback.content,
           suggestedActions: fallback.suggestedActions || [],
+          modelUsed: 'kairos-offline-fallback',
           timestamp: Date.now(),
         },
       ]);
@@ -526,28 +531,26 @@ export function AiCoachModal({
       const existingBlock =
         activeWorkout.blocks.find((b) => b.mode === targetMode) || activeWorkout.blocks[0];
 
-      let blockId = existingBlock?.id;
-      if (!blockId) {
+      if (!existingBlock) {
+        // Avoid stale-closure bug: create the block and notify user to add exercise with 1 tap once block is ready
         addBlockToWorkout(targetMode);
-        setTimeout(() => {
-          const freshCatalog = BUILTIN_EXERCISES.find(
-            (c) => c.id === action.payload.catalogId
-          );
-          if (freshCatalog && activeWorkout.blocks[0]) {
-            addExerciseToBlock(activeWorkout.blocks[0].id, freshCatalog);
-          }
-        }, 150);
-      } else {
-        const catalogItem = BUILTIN_EXERCISES.find(
-          (c) => c.id === action.payload.catalogId
+        markActionExecuted(
+          action.id,
+          `✓ Bloque "${targetMode}" creado. Toca nuevamente para añadir "${exName}" si no apareció aún.`
         );
-        if (catalogItem) {
-          addExerciseToBlock(blockId, catalogItem);
-        } else {
-          createAndAddCustomExercise(blockId, exName, targetMode, {
-            muscleGroup: action.payload.muscleGroup,
-          });
-        }
+        return;
+      }
+
+      const blockId = existingBlock.id;
+      const catalogItem = BUILTIN_EXERCISES.find(
+        (c) => c.id === action.payload.catalogId
+      );
+      if (catalogItem) {
+        addExerciseToBlock(blockId, catalogItem);
+      } else {
+        createAndAddCustomExercise(blockId, exName, targetMode, {
+          muscleGroup: action.payload.muscleGroup,
+        });
       }
 
       markActionExecuted(action.id, `✓ "${exName}" añadido a tu entrenamiento activo`);
@@ -629,12 +632,12 @@ export function AiCoachModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/80 backdrop-blur-md">
-      <div className="relative flex h-[92dvh] w-full max-w-[430px] flex-col rounded-t-3xl border-t border-x border-stoneborder bg-[#0B090F] shadow-2xl text-brand animate-fade-up pb-[env(safe-area-inset-bottom)]">
+    <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/75 backdrop-blur-md">
+      <div className="relative flex h-[92dvh] w-full max-w-[430px] flex-col rounded-t-3xl border-t border-x border-stoneborder bg-background shadow-2xl text-brand animate-fade-up pb-[env(safe-area-inset-bottom)]">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-stoneborder/70 px-4 py-3 bg-[#110E17]/80 backdrop-blur-md">
+        <div className="flex items-center justify-between border-b border-stoneborder px-4 py-3 bg-surface/95 backdrop-blur-md">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-gothic/40 bg-gothic/20 text-gothic shadow-[0_0_12px_rgba(157,78,221,0.2)]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-gothic/40 bg-gothic/15 text-gothic">
               <Sparkles className="h-4 w-4" />
             </div>
             <div>
@@ -642,7 +645,7 @@ export function AiCoachModal({
                 <span className="font-gothic text-xs font-bold tracking-[0.18em] text-brand">
                   KAIROS AI
                 </span>
-                <span className="rounded-full bg-gothic/25 border border-gothic/40 px-1.5 py-0.2 text-[9px] font-mono text-gothic font-semibold">
+                <span className="rounded-full bg-gothic/15 border border-gothic/40 px-1.5 py-0.5 text-[9px] font-mono text-gothic font-semibold">
                   {activeConfig.badge}
                 </span>
               </div>
@@ -655,7 +658,7 @@ export function AiCoachModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-stoneborder bg-background p-1.5 text-brand-muted hover:text-brand"
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl border border-stoneborder bg-background text-brand-muted hover:text-brand"
             aria-label="Cerrar chat de IA"
           >
             <X className="h-4 w-4" />
@@ -664,8 +667,8 @@ export function AiCoachModal({
 
         {/* Global Action Feedback Notification */}
         {actionFeedback && (
-          <div className="mx-4 mt-2 rounded-xl border border-emerald-500/40 bg-emerald-950/80 px-3 py-2 text-xs font-semibold text-emerald-200 shadow-lg animate-fade-up flex items-center gap-2">
-            <Check className="h-4 w-4 text-emerald-400 shrink-0" />
+          <div className="mx-4 mt-2 rounded-xl border border-status-advance/45 bg-status-advance/15 px-3 py-2 text-xs font-semibold text-brand shadow-sm animate-fade-up flex items-center gap-2">
+            <Check className="h-4 w-4 text-status-advance shrink-0" />
             <span>{actionFeedback}</span>
           </div>
         )}
@@ -686,14 +689,19 @@ export function AiCoachModal({
                 <div className="mb-1 flex items-center gap-1.5 text-[10px] text-gothic font-semibold uppercase tracking-wider">
                   <span>❖</span>
                   <span>Kairos Coach</span>
+                  {m.modelUsed && (
+                    <span className="font-mono font-normal normal-case tracking-normal text-[9px] text-brand-subtle">
+                      · {m.modelUsed.startsWith('gemini') ? `Gemini (${m.modelUsed})` : m.modelUsed === 'kairos-agentic-engine' ? 'Acción directa' : 'Motor local'}
+                    </span>
+                  )}
                 </div>
               )}
 
               <div
                 className={`max-w-[92%] rounded-2xl p-3 text-xs leading-relaxed shadow-sm ${
                   m.role === 'user'
-                    ? 'bg-gothic/25 text-brand border border-gothic/40'
-                    : 'bg-[#14111C] text-brand-muted border border-stoneborder/80'
+                    ? 'bg-gothic/15 text-brand border border-gothic/40'
+                    : 'bg-surface text-brand-muted border border-stoneborder'
                 }`}
               >
                 {m.role === 'assistant' ? (
@@ -717,9 +725,9 @@ export function AiCoachModal({
                         key={action.id}
                         type="button"
                         onClick={() => handleExecuteAction(action)}
-                        className={`inline-flex items-center justify-between rounded-xl border px-3 py-2 text-left text-xs font-medium transition-all shadow-sm active:scale-95 ${
+                        className={`min-h-[40px] inline-flex items-center justify-between rounded-xl border px-3 py-2 text-left text-xs font-medium transition-all shadow-sm active:scale-95 ${
                           isDone
-                            ? 'border-emerald-500/50 bg-emerald-950/50 text-emerald-200'
+                            ? 'border-status-advance/50 bg-status-advance/15 text-brand'
                             : 'border-gothic/40 bg-surface text-brand hover:border-gothic hover:bg-gothic/15'
                         }`}
                       >
@@ -727,7 +735,7 @@ export function AiCoachModal({
                           {isDone ? `✓ Aplicado: ${action.label.replace(/^[✓⚡📋✨▶️]+\s*/, '')}` : action.label}
                         </span>
                         {isDone ? (
-                          <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                          <Check className="h-3.5 w-3.5 shrink-0 text-status-advance" />
                         ) : (
                           <Plus className="h-3.5 w-3.5 shrink-0 text-gothic" />
                         )}
@@ -742,7 +750,7 @@ export function AiCoachModal({
           {isLoading && (
             <div className="flex items-center gap-2 text-xs text-gothic animate-pulse py-2">
               <Sparkles className="h-3.5 w-3.5 animate-spin" />
-              <span>Analizando literatura científica y biomecánica...</span>
+              <span>Analizando biomecánica y fisiología...</span>
             </div>
           )}
         </div>
@@ -759,7 +767,7 @@ export function AiCoachModal({
                   key={i}
                   type="button"
                   onClick={() => void handleSend(sug)}
-                  className="shrink-0 rounded-xl border border-stoneborder/70 bg-[#161220] px-2.5 py-1 text-[11px] text-brand-muted hover:border-gothic/50 hover:text-brand"
+                  className="shrink-0 rounded-xl border border-stoneborder bg-elevated px-2.5 py-1.5 text-[11px] text-brand-muted hover:border-gothic/50 hover:text-brand"
                 >
                   {sug}
                 </button>
@@ -769,7 +777,7 @@ export function AiCoachModal({
         )}
 
         {/* Input Bar */}
-        <div className="border-t border-stoneborder/70 bg-[#100D16] p-3">
+        <div className="border-t border-stoneborder bg-surface p-3">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -782,12 +790,13 @@ export function AiCoachModal({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Haz tu pregunta a la IA (ej: '¿Cómo optimizar mi rutina?')"
-              className="flex-1 rounded-xl border border-stoneborder bg-background px-3.5 py-2.5 text-xs text-brand placeholder-brand-subtle focus:border-gothic focus:outline-none"
+              className="flex-1 rounded-xl border border-stoneborder bg-background px-3.5 py-2.5 text-[16px] sm:text-xs text-brand placeholder-brand-subtle focus:border-gothic focus:outline-none"
             />
             <button
               type="submit"
               disabled={!input.trim() || isLoading}
-              className="rounded-xl bg-brand px-3 py-2.5 text-xs font-bold text-background uppercase tracking-wider disabled:opacity-40 active:scale-95 transition-opacity"
+              aria-label="Enviar mensaje"
+              className="min-h-[42px] min-w-[42px] flex items-center justify-center rounded-xl bg-gothic px-3 py-2.5 text-xs font-bold text-background uppercase tracking-wider disabled:opacity-40 active:scale-95 transition-opacity"
             >
               <Send className="h-3.5 w-3.5" />
             </button>

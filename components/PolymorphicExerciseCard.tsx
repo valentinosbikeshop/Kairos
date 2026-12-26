@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   CalisthenicsDynamicSet,
   CalisthenicsIsometricSet,
@@ -54,7 +55,12 @@ import {
   GRIP_VARIANT_OPTIONS,
   synthesizeExerciseDeepProfile,
 } from '@/lib/exerciseClassifierEngine';
-import { ExerciseDeepProfileModal } from '@/components/ExerciseIntelligenceModal';
+
+const ExerciseDeepProfileModal = dynamic(
+  () =>
+    import('@/components/ExerciseIntelligenceModal').then((m) => m.ExerciseDeepProfileModal),
+  { ssr: false }
+);
 
 interface TimeMmSsInputProps {
   seconds: number;
@@ -372,8 +378,8 @@ export function PolymorphicExerciseCard({
             >
               {isResearching ? (
                 <>
-                  <RefreshCw className="h-2.5 w-2.5 animate-spin text-amber-400" />
-                  <span className="text-amber-300">Investigando IA...</span>
+                  <RefreshCw className="h-2.5 w-2.5 animate-spin text-gothic" />
+                  <span className="text-gothic">Investigando IA...</span>
                 </>
               ) : (
                 <>
@@ -492,18 +498,20 @@ export function PolymorphicExerciseCard({
         </div>
       </div>
 
-      <ExerciseDeepProfileModal
-        isOpen={showDeepProfile}
-        onClose={() => setShowDeepProfile(false)}
-        exerciseName={exercise.name}
-        mode={exercise.mode}
-        catalogId={exercise.catalogId}
-        deepProfile={deepProfile}
-        isResearching={isResearching}
-        onTriggerResearch={() =>
-          void researchCustomExercise(exercise.name, exercise.mode, exercise.catalogId)
-        }
-      />
+      {showDeepProfile && (
+        <ExerciseDeepProfileModal
+          isOpen={showDeepProfile}
+          onClose={() => setShowDeepProfile(false)}
+          exerciseName={exercise.name}
+          mode={exercise.mode}
+          catalogId={exercise.catalogId}
+          deepProfile={deepProfile}
+          isResearching={isResearching}
+          onTriggerResearch={() =>
+            void researchCustomExercise(exercise.name, exercise.mode, exercise.catalogId)
+          }
+        />
+      )}
 
       {/* ================= A. MODO HIPERTROFIA ================= */}
       {exercise.mode === 'hypertrophy' && (
@@ -698,7 +706,7 @@ export function PolymorphicExerciseCard({
 // ============================================================================
 
 function calculateBarbellPlatesPerSide(totalKg: number, barWeightKg = 20): string | null {
-  if (!totalKg || totalKg <= barWeightKg) return null;
+  if (!Number.isFinite(totalKg) || !totalKg || totalKg <= barWeightKg) return null;
   let rem = Math.round(((totalKg - barWeightKg) / 2) * 100) / 100;
   if (rem <= 0) return null;
   const denominations = [25, 20, 15, 10, 5, 2.5, 1.25];

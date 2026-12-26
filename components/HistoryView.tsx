@@ -32,37 +32,37 @@ const DISCIPLINE_CALENDAR_META: Record<
   hypertrophy: {
     label: 'Hipertrofia',
     shortLabel: 'HIP',
-    colorHex: '#60A5FA',
-    dotClass: 'bg-[#60A5FA]',
-    badgeClass: 'border-[#60A5FA]/50 bg-[#60A5FA]/15 text-[#93C5FD]',
+    colorHex: 'rgb(var(--k-mode-hypertrophy))',
+    dotClass: 'bg-mode-hypertrophy',
+    badgeClass: 'border-mode-hypertrophy/50 bg-mode-hypertrophy/15 text-brand',
   },
   strength: {
     label: 'Fuerza',
     shortLabel: 'FUE',
-    colorHex: '#F59E0B',
-    dotClass: 'bg-[#F59E0B]',
-    badgeClass: 'border-[#F59E0B]/50 bg-[#F59E0B]/15 text-[#FCD34D]',
+    colorHex: 'rgb(var(--k-mode-strength))',
+    dotClass: 'bg-mode-strength',
+    badgeClass: 'border-mode-strength/50 bg-mode-strength/15 text-brand',
   },
   calisthenics: {
     label: 'Calistenia',
     shortLabel: 'CAL',
-    colorHex: '#10B981',
-    dotClass: 'bg-[#10B981]',
-    badgeClass: 'border-[#10B981]/50 bg-[#10B981]/15 text-[#6EE7B7]',
+    colorHex: 'rgb(var(--k-mode-calisthenics))',
+    dotClass: 'bg-mode-calisthenics',
+    badgeClass: 'border-mode-calisthenics/50 bg-mode-calisthenics/15 text-brand',
   },
   hyrox: {
     label: 'Hyrox',
     shortLabel: 'HYR',
-    colorHex: '#F97316',
-    dotClass: 'bg-[#F97316]',
-    badgeClass: 'border-[#F97316]/50 bg-[#F97316]/15 text-[#FDBA74]',
+    colorHex: 'rgb(var(--k-mode-hyrox))',
+    dotClass: 'bg-mode-hyrox',
+    badgeClass: 'border-mode-hyrox/50 bg-mode-hyrox/15 text-brand',
   },
   cardio: {
     label: 'Cardio / Running',
     shortLabel: 'CAR',
-    colorHex: '#38BDF8',
-    dotClass: 'bg-[#38BDF8]',
-    badgeClass: 'border-[#38BDF8]/50 bg-[#38BDF8]/15 text-[#7DD3FC]',
+    colorHex: 'rgb(var(--k-mode-cardio))',
+    dotClass: 'bg-mode-cardio',
+    badgeClass: 'border-mode-cardio/50 bg-mode-cardio/15 text-brand',
   },
 };
 
@@ -274,20 +274,28 @@ export function HistoryView() {
   }, [selectedDateYmd, sessionsByDateMap, sortedSessions]);
 
   const handleExport = () => {
-    const json = exportBackupJson();
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `kairos-${user?.username || 'cuenta'}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    setStatusBanner({
-      ok: true,
-      text: 'Copia de seguridad descargada.',
-    });
+    try {
+      const json = exportBackupJson();
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeName = (user?.username || 'cuenta').replace(/[^a-zA-Z0-9_-]/g, '_');
+      a.href = url;
+      a.download = `kairos-${safeName}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setStatusBanner({
+        ok: true,
+        text: 'Copia de seguridad descargada.',
+      });
+    } catch {
+      setStatusBanner({
+        ok: false,
+        text: 'No se pudo exportar la copia de seguridad.',
+      });
+    }
   };
 
   const handleFileImport = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -298,6 +306,9 @@ export function HistoryView() {
       const content = typeof reader.result === 'string' ? reader.result : '';
       const res = importBackupJson(content);
       setStatusBanner({ ok: res.ok, text: res.message });
+    };
+    reader.onerror = () => {
+      setStatusBanner({ ok: false, text: 'No se pudo leer el archivo seleccionado.' });
     };
     reader.readAsText(file);
     e.target.value = '';
@@ -321,7 +332,7 @@ export function HistoryView() {
         <button
           type="button"
           onClick={() => handleLogForgottenWorkoutOnDate(selectedDateYmd || todayYmd)}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-gothic/50 bg-gothic/15 px-3 py-1.5 text-xs font-semibold text-brand hover:border-gothic active:scale-95 transition-all"
+          className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border border-gothic/50 bg-gothic/15 px-3 py-1.5 text-xs font-semibold text-brand hover:border-gothic active:scale-95 transition-all"
         >
           <PlusCircle className="h-3.5 w-3.5 text-gothic" />
           <span>Registrar día</span>
@@ -346,47 +357,49 @@ export function HistoryView() {
           </div>
 
           <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() =>
-                setCalendarMonth((prev) =>
-                  prev.month === 0
-                    ? { year: prev.year - 1, month: 11 }
-                    : { year: prev.year, month: prev.month - 1 }
-                )
-              }
-              className="rounded-lg border border-stoneborder bg-background p-1.5 text-brand-muted hover:text-brand active:scale-95"
-              title="Mes anterior"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setCalendarMonth({
-                  year: todayDate.getFullYear(),
-                  month: todayDate.getMonth(),
-                });
-                setSelectedDateYmd(null);
-              }}
-              className="rounded-lg border border-stoneborder bg-background px-2.5 py-1 text-[11px] font-medium text-brand-muted hover:text-brand active:scale-95"
-            >
-              Hoy
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                setCalendarMonth((prev) =>
-                  prev.month === 11
-                    ? { year: prev.year + 1, month: 0 }
-                    : { year: prev.year, month: prev.month + 1 }
-                )
-              }
-              className="rounded-lg border border-stoneborder bg-background p-1.5 text-brand-muted hover:text-brand active:scale-95"
-              title="Mes siguiente"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
+              <button
+                type="button"
+                aria-label="Mes anterior"
+                onClick={() =>
+                  setCalendarMonth((prev) =>
+                    prev.month === 0
+                      ? { year: prev.year - 1, month: 11 }
+                      : { year: prev.year, month: prev.month - 1 }
+                  )
+                }
+                className="rounded-lg border border-stoneborder bg-background p-1.5 text-brand-muted hover:text-brand active:scale-95"
+                title="Mes anterior"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCalendarMonth({
+                    year: todayDate.getFullYear(),
+                    month: todayDate.getMonth(),
+                  });
+                  setSelectedDateYmd(null);
+                }}
+                className="rounded-lg border border-stoneborder bg-background px-2.5 py-1 text-[11px] font-medium text-brand-muted hover:text-brand active:scale-95"
+              >
+                Hoy
+              </button>
+              <button
+                type="button"
+                aria-label="Mes siguiente"
+                onClick={() =>
+                  setCalendarMonth((prev) =>
+                    prev.month === 11
+                      ? { year: prev.year + 1, month: 0 }
+                      : { year: prev.year, month: prev.month + 1 }
+                  )
+                }
+                className="rounded-lg border border-stoneborder bg-background p-1.5 text-brand-muted hover:text-brand active:scale-95"
+                title="Mes siguiente"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
           </div>
         </div>
 
@@ -650,6 +663,7 @@ export function HistoryView() {
 
                     <button
                       type="button"
+                      aria-label={isExpanded ? 'Contraer detalles de la sesión' : 'Expandir detalles de la sesión'}
                       onClick={() => setExpandedSessionId(isExpanded ? null : session.id)}
                       className="p-1.5 text-brand-subtle hover:text-brand"
                     >
@@ -696,6 +710,7 @@ export function HistoryView() {
                     ) : (
                       <button
                         type="button"
+                        aria-label="Eliminar sesión"
                         onClick={() => setConfirmDeleteId(session.id)}
                         className="rounded-xl border border-stoneborder bg-background px-3 py-2 text-xs text-brand-subtle hover:text-status-regress"
                       >
@@ -852,9 +867,28 @@ function EditSessionModal({
   );
   const [notes, setNotes] = useState(session.notes || '');
 
+  React.useEffect(() => {
+    const orig = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = orig;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4">
-      <div className="w-full max-w-[430px] rounded-t-3xl sm:rounded-3xl border border-stoneborder bg-surface p-5 space-y-4 animate-fade-up pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-[430px] max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-stoneborder bg-surface p-5 space-y-4 animate-fade-up pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-between">
           <h3 className="font-gothic text-sm font-semibold text-brand">
             Editar Fecha y Datos de Sesión
@@ -862,7 +896,8 @@ function EditSessionModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-stoneborder bg-background p-1.5 text-brand-muted"
+            aria-label="Cerrar editor de sesión"
+            className="rounded-xl border border-stoneborder bg-background p-2 text-brand-muted hover:text-brand"
           >
             <X className="h-4 w-4" />
           </button>

@@ -1,10 +1,16 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AiCoachModal } from '@/components/AiCoachModal';
+import dynamic from 'next/dynamic';
 import { useKairos } from '@/lib/kairosContext';
 import { useTimerEngine } from '@/components/TimerEngine';
 import { ArrowLeftRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+
+// Dynamic import keeps AiCoachModal + aiChatEngine (~64KB) out of the initial `/` bundle
+const AiCoachModal = dynamic(
+  () => import('@/components/AiCoachModal').then((m) => m.AiCoachModal),
+  { ssr: false }
+);
 
 export function FloatingAiCoachButton() {
   const { activeTab, activeWorkout } = useKairos();
@@ -13,12 +19,12 @@ export function FloatingAiCoachButton() {
   const [isOpen, setIsOpen] = useState(false);
   const [dockSide, setDockSide] = useState<'left' | 'right'>('right');
   const [isTucked, setIsTucked] = useState(false);
-  // Custom user-dragged vertical offset from bottom (in px); null = smart automatic positioning per screen
   const [customBottomPx, setCustomBottomPx] = useState<number | null>(null);
 
   const [dragOffset, setDragOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
 
+  const dragOffsetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const startPosRef = useRef<{ x: number; y: number; baseBottom: number }>({
     x: 0,
     y: 0,
@@ -26,8 +32,8 @@ export function FloatingAiCoachButton() {
   });
   const startTimeRef = useRef<number>(0);
   const hasMovedRef = useRef<boolean>(false);
+  const mouseCleanupRef = useRef<(() => void) | null>(null);
 
-  // Load saved preferences
   useEffect(() => {
     try {
       const savedSide = localStorage.getItem('kairos_ai_dock_side');
@@ -41,21 +47,24 @@ export function FloatingAiCoachButton() {
           setCustomBottomPx(parsed);
         }
       }
-    } catch {}
+    } catch {
+      // Ignore storage failures
+    }
+    return () => {
+      mouseCleanupRef.current?.();
+      mouseCleanupRef.current = null;
+    };
   }, []);
 
-  // Smart context-aware position depending on activeTab, active workout blocks, and floating timer HUD
   const smartBottomPx = useMemo(() => {
     const floatingTimerVisible = timerSnapshot.isActive && activeTab !== 'timer';
     const timerHudBump = floatingTimerVisible ? 66 : 0;
 
     if (activeTab === 'workout') {
-      // When the user has exercise blocks on screen, the "Finalizar" bar and "+ Serie" buttons sit near the bottom
       const hasBlocks = activeWorkout.blocks.length > 0;
       return (hasBlocks ? 148 : 96) + timerHudBump;
     }
     if (activeTab === 'timer') {
-      // Elevate above timer transport controls & simulation bar
       return 144;
     }
     if (activeTab === 'history') {
@@ -74,6 +83,7 @@ export function FloatingAiCoachButton() {
     };
     startTimeRef.current = Date.now();
     hasMovedRef.current = false;
+    dragOffsetRef.current = { x: 0, y: 0 };
     setIsDragging(true);
   };
 
@@ -83,13 +93,15 @@ export function FloatingAiCoachButton() {
     if (Math.hypot(dx, dy) > 7) {
       hasMovedRef.current = true;
     }
+    dragOffsetRef.current = { x: dx, y: dy };
     setDragOffset({ x: dx, y: dy });
   };
 
   const finishDrag = (clientX?: number) => {
     setIsDragging(false);
-    const { x: dx, y: dy } = dragOffset;
+    const { x: dx, y: dy } = dragOffsetRef.current;
     const duration = Date.now() - startTimeRef.current;
+    dragOffsetRef.current = { x: 0, y: 0 };
     setDragOffset({ x: 0, y: 0 });
 
     if (!hasMovedRef.current || (Math.hypot(dx, dy) < 10 && duration < 280)) {
@@ -101,7 +113,6 @@ export function FloatingAiCoachButton() {
       return;
     }
 
-    // Compute new vertical position (dragging up = negative dy = larger bottomPx)
     const maxBottom =
       typeof window !== 'undefined' ? Math.max(220, window.innerHeight - 130) : 480;
     const nextBottom = Math.round(
@@ -110,9 +121,10 @@ export function FloatingAiCoachButton() {
     setCustomBottomPx(nextBottom);
     try {
       localStorage.setItem('kairos_ai_bottom_px', String(nextBottom));
-    } catch {}
+    } catch {
+      // Ignore
+    }
 
-    // Determine horizontal side by viewport midpoint or swipe delta
     let nextSide = dockSide;
     if (typeof window !== 'undefined' && typeof clientX === 'number') {
       nextSide = clientX < window.innerWidth / 2 ? 'left' : 'right';
@@ -125,9 +137,10 @@ export function FloatingAiCoachButton() {
     setDockSide(nextSide);
     try {
       localStorage.setItem('kairos_ai_dock_side', nextSide);
-    } catch {}
+    } catch {
+      // Ignore
+    }
 
-    // If user dragged all the way against the outer screen edge, tuck into compact edge pill
     if (typeof window !== 'undefined' && typeof clientX === 'number') {
       if (clientX <= 18 || clientX >= window.innerWidth - 18) {
         setIsTucked(true);
@@ -156,30 +169,37 @@ export function FloatingAiCoachButton() {
 
   const handleMouseDown = (e: React.MouseEvent) => {
     if (e.button !== 0) return;
+    mouseCleanupRef.current?.();
     beginDrag(e.clientX, e.clientY);
 
     const onMouseMove = (moveEvent: MouseEvent) => {
       updateDrag(moveEvent.clientX, moveEvent.clientY);
     };
     const onMouseUp = (upEvent: MouseEvent) => {
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('mouseup', onMouseUp);
+      mouseCleanupRef.current?.();
+      mouseCleanupRef.current = null;
       finishDrag(upEvent.clientX);
     };
 
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('mouseup', onMouseUp);
+    mouseCleanupRef.current = () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+    };
   };
 
   const toggleDockSide = (e: React.MouseEvent) => {
     e.stopPropagation();
     const nextSide = dockSide === 'right' ? 'left' : 'right';
     setDockSide(nextSide);
-    setCustomBottomPx(null); // Reset to smart vertical placement
+    setCustomBottomPx(null);
     try {
       localStorage.setItem('kairos_ai_dock_side', nextSide);
       localStorage.removeItem('kairos_ai_bottom_px');
-    } catch {}
+    } catch {
+      // Ignore
+    }
   };
 
   const contextHint = useMemo(() => {
@@ -222,7 +242,7 @@ export function FloatingAiCoachButton() {
             onClick={() => setIsTucked(false)}
             title="Expandir botón KAIROS IA"
             aria-label="Expandir asistente de IA KAIROS"
-            className={`flex items-center gap-1 border border-gothic/70 bg-[#161224]/95 py-2.5 px-2 text-gothic shadow-lg backdrop-blur-xl ${
+            className={`flex items-center gap-1 border border-gothic/70 bg-elevated/95 py-2.5 px-2 text-gothic shadow-lg backdrop-blur-xl ${
               dockSide === 'right' ? 'rounded-l-2xl border-r-0' : 'rounded-r-2xl border-l-0'
             }`}
           >
@@ -242,22 +262,20 @@ export function FloatingAiCoachButton() {
                   setIsOpen(true);
                 }
               }}
-              title="Consultor Científico KAIROS AI · Arrastra libremente a cualquier altura o esquina"
+              title="Asistente KAIROS AI · Arrastra libremente a cualquier altura o esquina"
               aria-label="Abrir asistente de IA KAIROS"
-              className="group relative flex h-11 w-11 items-center justify-center rounded-full border border-gothic/70 bg-[#161224]/95 text-gothic shadow-[0_6px_24px_rgba(0,0,0,0.75)] backdrop-blur-xl hover:scale-105 hover:border-gothic active:scale-95 ring-1 ring-white/10 transition-transform cursor-grab active:cursor-grabbing"
+              className="group relative flex h-11 w-11 items-center justify-center rounded-full border border-gothic/70 bg-elevated/95 text-gothic shadow-xl backdrop-blur-xl hover:scale-105 hover:border-gothic active:scale-95 ring-1 ring-stoneborder/60 transition-transform cursor-grab active:cursor-grabbing"
             >
-              {/* Subtle gothic glow ring */}
-              <span className="absolute -inset-1 rounded-full bg-gothic/25 opacity-60 blur-md group-hover:opacity-100 transition-opacity pointer-events-none" />
+              <span className="absolute -inset-1 rounded-full bg-gothic/20 opacity-60 blur-md group-hover:opacity-100 transition-opacity pointer-events-none" />
 
               <div className="relative flex items-center justify-center pointer-events-none">
-                <Sparkles className="h-4 w-4 text-gothic drop-shadow-[0_0_10px_rgba(157,78,221,0.8)]" />
+                <Sparkles className="h-4 w-4 text-gothic" />
                 <span className="absolute -bottom-1.5 -right-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-brand text-[8px] font-black text-background shadow-md">
                   IA
                 </span>
               </div>
             </button>
 
-            {/* Quick toggle side / auto-dock badge on hover */}
             <button
               type="button"
               onClick={toggleDockSide}
@@ -270,7 +288,6 @@ export function FloatingAiCoachButton() {
               <ArrowLeftRight className="h-2.5 w-2.5" />
             </button>
 
-            {/* Quick tuck-to-edge button */}
             <button
               type="button"
               onClick={(e) => {
@@ -289,7 +306,9 @@ export function FloatingAiCoachButton() {
         )}
       </div>
 
-      <AiCoachModal isOpen={isOpen} onClose={() => setIsOpen(false)} contextHint={contextHint} />
+      {isOpen && (
+        <AiCoachModal isOpen={isOpen} onClose={() => setIsOpen(false)} contextHint={contextHint} />
+      )}
     </>
   );
 }

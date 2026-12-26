@@ -3,8 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTimerEngine } from '@/components/TimerEngine';
 import { SoundSettingsButton } from '@/components/AudioMixerPanel';
-import { getDailyMotivationalQuote } from '@/lib/knowledgeBase';
-import { formatMmSs, formatTimerMs } from '@/lib/formatters';
+import { formatMmSs, formatTimerMs, getDailyMotivationalQuote } from '@/lib/formatters';
 import { TimerKind } from '@/types/kairos';
 import { HeartRateMonitorWidget } from '@/components/HeartRateMonitorWidget';
 import {
@@ -58,16 +57,36 @@ export function TimerProView() {
   const [labTab, setLabTab] = useState<TimerKind>('intervals');
   const [customRestSec, setCustomRestSec] = useState(90);
 
-  // Intervals
-  const [intervalPresets, setIntervalPresets] = useState<IntervalPresetItem[]>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem('kairos_interval_presets_v1');
-        if (saved) return JSON.parse(saved);
-      } catch {}
+  // Intervals (hydration-safe: load localStorage presets in useEffect)
+  const [intervalPresets, setIntervalPresets] = useState<IntervalPresetItem[]>(
+    DEFAULT_INTERVAL_PRESETS
+  );
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('kairos_interval_presets_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (
+          Array.isArray(parsed) &&
+          parsed.length > 0 &&
+          parsed.every(
+            (p) =>
+              p &&
+              typeof p.id === 'string' &&
+              typeof p.name === 'string' &&
+              Number.isFinite(p.work) &&
+              Number.isFinite(p.rest) &&
+              Number.isFinite(p.rnd)
+          )
+        ) {
+          setIntervalPresets(parsed);
+        }
+      }
+    } catch {
+      // Fallback to defaults
     }
-    return DEFAULT_INTERVAL_PRESETS;
-  });
+  }, []);
 
   const [editingPreset, setEditingPreset] = useState<IntervalPresetItem | null>(null);
 
@@ -82,7 +101,11 @@ export function TimerProView() {
   const [isoPrepSec, setIsoPrepSec] = useState(5);
   const [isoHoldSec, setIsoHoldSec] = useState(15);
 
-  const dailyQuote = useMemo(() => getDailyMotivationalQuote(), []);
+  const [dailyQuote, setDailyQuote] = useState(() => getDailyMotivationalQuote(new Date(2026, 0, 1)));
+
+  useEffect(() => {
+    setDailyQuote(getDailyMotivationalQuote(new Date()));
+  }, []);
 
   // Reset cancellation confirmation when timer stops or naturally completes
   useEffect(() => {
@@ -111,18 +134,20 @@ export function TimerProView() {
 
   const ringRadius = 110;
   const ringCircumference = 2 * Math.PI * ringRadius;
-  const activeFraction = snapshot.isActive ? snapshot.progressFraction : 1;
+  const activeFraction = snapshot.isActive && Number.isFinite(snapshot.progressFraction)
+    ? Math.max(0, Math.min(1, snapshot.progressFraction))
+    : 1;
   const strokeDashoffset = ringCircumference * (1 - activeFraction);
 
   const ringStrokeHex = !snapshot.isActive
-    ? '#2A2736'
+    ? 'rgb(var(--k-border))'
     : snapshot.phase === 'prep'
       ? '#F59E0B'
       : snapshot.phase === 'rest'
         ? '#38BDF8'
         : snapshot.phase === 'finished'
           ? '#10B981'
-          : '#DEB868';
+          : 'rgb(var(--k-gothic))';
 
   const statusHeadline = !snapshot.isActive
     ? 'En calma'
@@ -145,17 +170,17 @@ export function TimerProView() {
       startRestTimer(customRestSec, `Descanso ${customRestSec}s`);
     } else if (labTab === 'intervals') {
       startIntervalTimer({
-        prepSeconds: prepSec,
-        workSeconds: workSec,
-        restSeconds: intervalRestSec,
-        rounds,
-        label: `Intervalos ${workSec}s/${intervalRestSec}s`,
+        prepSeconds: Math.max(0, prepSec),
+        workSeconds: Math.max(3, workSec || 45),
+        restSeconds: Math.max(0, intervalRestSec),
+        rounds: Math.max(1, rounds || 8),
+        label: `Intervalos ${Math.max(3, workSec || 45)}s/${Math.max(0, intervalRestSec)}s`,
       });
     } else {
       startIsometricTimer({
-        prepSeconds: isoPrepSec,
-        holdSeconds: isoHoldSec,
-        label: `Isometría ${isoHoldSec}s`,
+        prepSeconds: Math.max(0, isoPrepSec),
+        holdSeconds: Math.max(3, isoHoldSec || 15),
+        label: `Isometría ${Math.max(3, isoHoldSec || 15)}s`,
       });
     }
   };
@@ -236,7 +261,7 @@ export function TimerProView() {
               cy="125"
               r={ringRadius}
               fill="none"
-              stroke="#1E1C23"
+              stroke="rgb(var(--k-elevated))"
               strokeWidth="5"
             />
             <circle
@@ -706,9 +731,28 @@ function EditIntervalPresetModal({
   const [rest, setRest] = useState(preset.rest);
   const [rnd, setRnd] = useState(preset.rnd);
 
+  useEffect(() => {
+    const orig = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = orig;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4">
-      <div className="w-full max-w-[430px] rounded-t-3xl sm:rounded-3xl border border-stoneborder bg-surface p-5 space-y-4 animate-fade-up pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-[430px] max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-stoneborder bg-surface p-5 space-y-4 animate-fade-up pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-gothic">
             <Sliders className="h-4 w-4" />
@@ -719,7 +763,8 @@ function EditIntervalPresetModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-stoneborder bg-background p-1.5 text-brand-muted hover:text-brand"
+            aria-label="Cerrar editor de bloque"
+            className="rounded-xl border border-stoneborder bg-background p-2 text-brand-muted hover:text-brand"
           >
             <X className="h-4 w-4" />
           </button>

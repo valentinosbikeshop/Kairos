@@ -2,13 +2,12 @@
 
 import React, { useEffect, useState } from 'react';
 import {
-  Activity,
   AlertTriangle,
   Brain,
   Check,
   Clock,
   Cpu,
-  Dumbbell,
+  Edit3,
   Flame,
   Info,
   Layers,
@@ -52,19 +51,19 @@ export function ExerciseOutOfContextPromptModal({
   if (!isOpen || !analysis) return null;
 
   return (
-    <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md animate-fadeIn">
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-amber-500/40 bg-[#141218] shadow-[0_25px_70px_rgba(0,0,0,0.9)]">
+    <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/70 p-4 backdrop-blur-md animate-fadeIn">
+      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-mode-strength/45 bg-surface shadow-2xl">
         {/* Header */}
-        <div className="flex items-start justify-between border-b border-stoneborder/70 bg-amber-500/10 px-5 py-4">
+        <div className="flex items-start justify-between border-b border-stoneborder bg-mode-strength/10 px-5 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-500/40 bg-amber-500/15 text-amber-300">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-mode-strength/45 bg-mode-strength/15 text-mode-strength">
               <AlertTriangle className="h-5 w-5" />
             </div>
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300">
-                Filtro Contextual KAIROS IA
+              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-mode-strength">
+                Filtro Contextual KAIROS
               </span>
-              <h3 className="font-display text-base font-bold text-brand">
+              <h3 className="font-gothic text-base font-bold text-brand">
                 ¿Palabras fuera del ejercicio?
               </h3>
             </div>
@@ -72,7 +71,7 @@ export function ExerciseOutOfContextPromptModal({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg p-1.5 text-muted hover:bg-white/5 hover:text-brand"
+            className="rounded-lg p-2 text-brand-muted hover:bg-elevated hover:text-brand"
             aria-label="Cerrar"
           >
             <X className="h-4 w-4" />
@@ -81,14 +80,14 @@ export function ExerciseOutOfContextPromptModal({
 
         {/* Body */}
         <div className="space-y-4 p-5">
-          <p className="text-xs leading-relaxed text-brand/90">
-            Al analizar <span className="font-semibold text-white">«{analysis.originalInput}»</span>,
-            la IA detectó {analysis.suspiciousWords.length === 1 ? 'una palabra que parece no pertenecer' : 'palabras que parecen no pertenecer'} al contexto biomecánico del ejercicio:
+          <p className="text-xs leading-relaxed text-brand-muted">
+            Al analizar <span className="font-semibold text-brand">«{analysis.originalInput}»</span>,
+            se detectaron {analysis.suspiciousWords.length === 1 ? 'una palabra que parece no pertenecer' : 'palabras que parecen no pertenecer'} al contexto biomecánico habitual:
           </p>
 
           {/* Suspicious words pills */}
-          <div className="rounded-xl border border-rose-500/30 bg-rose-950/20 p-3">
-            <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-rose-300">
+          <div className="rounded-xl border border-status-regress/35 bg-status-regress/10 p-3">
+            <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-status-regress">
               {analysis.suspiciousWords.length === 1
                 ? 'Palabra detectada fuera de contexto:'
                 : 'Palabras detectadas fuera de contexto:'}
@@ -97,29 +96,31 @@ export function ExerciseOutOfContextPromptModal({
               {analysis.suspiciousWords.map((word, idx) => (
                 <span
                   key={`${word}_${idx}`}
-                  className="inline-flex items-center gap-1 rounded-lg border border-rose-500/50 bg-rose-500/20 px-2.5 py-1 font-mono text-xs font-bold text-rose-200"
+                  className="inline-flex items-center gap-1 rounded-lg border border-status-regress/45 bg-status-regress/15 px-2.5 py-1 font-mono text-xs font-bold text-brand"
                 >
-                  <ShieldAlert className="h-3.5 w-3.5 text-rose-400" />
+                  <ShieldAlert className="h-3.5 w-3.5 text-status-regress" />
                   {word}
                 </span>
               ))}
             </div>
           </div>
 
-          <p className="text-xs leading-relaxed text-muted">
-            ¿Incluiste {analysis.suspiciousWords.length === 1 ? 'esta palabra' : 'estas palabras'} <strong className="text-brand">con querer</strong> o fue un <strong className="text-brand">error</strong>? Puedes corregir el nombre abajo o proceder directamente con la investigación biomecánica:
+          <p className="text-xs leading-relaxed text-brand-muted">
+            ¿Incluiste {analysis.suspiciousWords.length === 1 ? 'esta palabra' : 'estas palabras'}{' '}
+            <strong className="text-brand">con querer</strong> o fue un{' '}
+            <strong className="text-brand">error</strong>? Puedes corregir el nombre abajo:
           </p>
 
           {/* Editable Clean Name */}
           <div>
-            <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
-              Nombre limpio sugerido por la IA (editable)
+            <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-status-advance">
+              Nombre limpio sugerido (editable)
             </label>
             <input
               type="text"
               value={editableCleanName}
               onChange={(e) => setEditableCleanName(e.target.value)}
-              className="w-full rounded-xl border border-emerald-500/40 bg-[#0E0D10] px-3.5 py-2.5 text-sm font-semibold text-brand focus:border-emerald-400 focus:outline-none"
+              className="w-full rounded-xl border border-status-advance/45 bg-background px-3.5 py-2.5 text-sm font-semibold text-brand focus:border-status-advance focus:outline-none"
               placeholder="Nombre correcto del ejercicio..."
             />
           </div>
@@ -129,21 +130,23 @@ export function ExerciseOutOfContextPromptModal({
             <button
               type="button"
               onClick={() =>
-                onConfirmClean(editableCleanName.trim() || analysis.suggestedCleanName || analysis.originalInput)
+                onConfirmClean(
+                  editableCleanName.trim() || analysis.suggestedCleanName || analysis.originalInput
+                )
               }
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:bg-emerald-500"
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-status-advance px-4 py-3 text-xs font-bold uppercase tracking-wider text-background shadow-md transition hover:opacity-90"
             >
               <Check className="h-4 w-4" />
-              Fue un error · Corregir e Investigar «{editableCleanName.trim() || analysis.suggestedCleanName}»
+              Corregir y usar «{editableCleanName.trim() || analysis.suggestedCleanName}»
             </button>
 
             <button
               type="button"
               onClick={() => onConfirmIntentional(analysis.originalInput)}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-stoneborder bg-[#1C1A22] px-4 py-2.5 text-xs font-semibold text-brand/90 transition hover:border-amber-500/40 hover:bg-[#24212C]"
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-stoneborder bg-elevated px-4 py-2.5 text-xs font-semibold text-brand transition hover:border-mode-strength/50"
             >
-              <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-              Fue con querer · Mantener «{analysis.originalInput}» e Investigar
+              <Sparkles className="h-3.5 w-3.5 text-mode-strength" />
+              Mantener «{analysis.originalInput}» tal cual
             </button>
           </div>
         </div>
@@ -161,6 +164,8 @@ interface ExerciseDeepProfileModalProps {
   deepProfile?: ExerciseDeepProfile;
   isResearching?: boolean;
   onTriggerResearch?: () => void;
+  onSaveProfile?: (updated: ExerciseDeepProfile) => void;
+  aiNotice?: string | null;
 }
 
 export function ExerciseDeepProfileModal({
@@ -172,50 +177,91 @@ export function ExerciseDeepProfileModal({
   deepProfile,
   isResearching = false,
   onTriggerResearch,
+  onSaveProfile,
+  aiNotice,
 }: ExerciseDeepProfileModalProps) {
-  if (!isOpen) return null;
+  const [isEditingMuscles, setIsEditingMuscles] = useState(false);
+  const [primaryDraft, setPrimaryDraft] = useState('');
+  const [secondaryDraft, setSecondaryDraft] = useState('');
 
   const profile: ExerciseDeepProfile =
     deepProfile ?? synthesizeExerciseDeepProfile(exerciseName, mode, catalogId);
 
+  useEffect(() => {
+    if (isOpen) {
+      setIsEditingMuscles(false);
+      setPrimaryDraft(profile.primaryMuscles.join(', '));
+      setSecondaryDraft(profile.secondaryMuscles.join(', '));
+    }
+  }, [isOpen, exerciseName, profile.primaryMuscles, profile.secondaryMuscles]);
+
+  if (!isOpen) return null;
+
+  const isVerifiedByGemini =
+    profile.researchSource === 'ai_deep_research' && Boolean(profile.isAiResearched);
+
   const stressColor =
     profile.jointStress.level === 'Alto'
-      ? 'text-rose-300 border-rose-500/40 bg-rose-500/15'
+      ? 'text-status-regress border-status-regress/40 bg-status-regress/15'
       : profile.jointStress.level === 'Moderado'
-      ? 'text-amber-300 border-amber-500/40 bg-amber-500/15'
-      : 'text-emerald-300 border-emerald-500/40 bg-emerald-500/15';
+        ? 'text-mode-strength border-mode-strength/40 bg-mode-strength/15'
+        : 'text-status-advance border-status-advance/40 bg-status-advance/15';
+
+  const handleSaveMuscles = () => {
+    if (!onSaveProfile) return;
+    const nextPrimary = primaryDraft
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const nextSecondary = secondaryDraft
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (nextPrimary.length === 0) return;
+
+    onSaveProfile({
+      ...profile,
+      primaryMuscles: nextPrimary,
+      secondaryMuscles: nextSecondary.length > 0 ? nextSecondary : profile.secondaryMuscles,
+    });
+    setIsEditingMuscles(false);
+  };
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/85 p-3 sm:p-4 backdrop-blur-md animate-fadeIn">
-      <div className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-stoneborder bg-[#131117] shadow-[0_25px_80px_rgba(0,0,0,0.95)]">
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-3 sm:p-4 backdrop-blur-md animate-fadeIn">
+      <div className="flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-stoneborder bg-surface shadow-2xl">
         {/* Header */}
-        <div className="flex items-start justify-between border-b border-stoneborder/80 bg-[#18161E] px-5 py-4">
+        <div className="flex items-start justify-between border-b border-stoneborder bg-elevated px-5 py-4">
           <div className="min-w-0 pr-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-md border border-gothic/40 bg-gothic/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-brand">
-                <Brain className="h-3 w-3 text-gothic" />
-                 Inteligencia Biomecánica KAIROS
+              <span className="inline-flex items-center gap-1 rounded-md border border-gothic/40 bg-gothic/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-gothic">
+                <Brain className="h-3 w-3" />
+                Biomecánica KAIROS
               </span>
-              {profile.isAiResearched && (
-                <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+              {isVerifiedByGemini ? (
+                <span className="inline-flex items-center gap-1 rounded-md border border-status-advance/40 bg-status-advance/15 px-2 py-0.5 text-[10px] font-semibold text-status-advance">
                   <Sparkles className="h-2.5 w-2.5" />
-                  Investigado a Profundidad
+                  Verificado con Gemini IA
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-md border border-stoneborder bg-background px-2 py-0.5 text-[10px] font-semibold text-brand-muted">
+                  Clasificación Biomecánica Local
                 </span>
               )}
             </div>
-            <h3 className="mt-1.5 truncate font-display text-lg font-bold text-brand">
+            <h3 className="mt-1.5 truncate font-gothic text-lg font-bold text-brand">
               {exerciseName}
             </h3>
-            <p className="text-[11px] text-muted">
-              Patrón: <span className="text-brand/90">{profile.movementPattern}</span> · Mecánica:{' '}
-              <span className="text-brand/90">{profile.mechanicType}</span> · Implemento:{' '}
-              <span className="text-brand/90">{profile.equipmentType}</span>
+            <p className="text-[11px] text-brand-muted">
+              Patrón: <span className="text-brand">{profile.movementPattern}</span> · Mecánica:{' '}
+              <span className="text-brand">{profile.mechanicType}</span> · Implemento:{' '}
+              <span className="text-brand">{profile.equipmentType}</span>
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-stoneborder/60 bg-[#1F1C26] p-2 text-muted transition hover:text-brand"
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl border border-stoneborder bg-background text-brand-muted transition hover:text-brand"
             aria-label="Cerrar ficha biomecánica"
           >
             <X className="h-4 w-4" />
@@ -225,183 +271,235 @@ export function ExerciseDeepProfileModal({
         {/* Scrollable Content */}
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
           {isResearching && (
-            <div className="flex items-center gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
-              <RefreshCw className="h-4 w-4 shrink-0 animate-spin text-amber-400" />
+            <div className="flex items-center gap-3 rounded-xl border border-mode-strength/40 bg-mode-strength/10 px-4 py-3 text-xs text-brand">
+              <RefreshCw className="h-4 w-4 shrink-0 animate-spin text-mode-strength" />
               <div>
-                <p className="font-bold">Investigación IA en curso...</p>
-                <p className="text-[11px] text-amber-200/80">
-                  Analizando reclutamiento motor, músculos sinergistas necesarios, perfil de resistencia y curva de fatiga.
+                <p className="font-bold">Analizando biomecánica...</p>
+                <p className="text-[11px] text-brand-muted">
+                  Evaluando reclutamiento motor, sinergistas, perfil de resistencia y curva de fatiga.
                 </p>
               </div>
             </div>
           )}
 
-          {/* 1. Mapa Anatómico de Reclutamiento Muscular */}
-          {profile.variantAnalysisNote && (
-            <div className="rounded-xl border border-gothic/40 bg-gothic/15 p-3.5 text-xs text-brand">
-              <div className="mb-1 flex items-center gap-1.5 font-bold uppercase tracking-wider text-gothic text-[10px]">
-                <Sparkles className="h-3.5 w-3.5" />
-                Análisis de Variante / Agarre Activo
-              </div>
-              <p className="leading-relaxed text-brand/95">{profile.variantAnalysisNote}</p>
+          {aiNotice && !isResearching && (
+            <div className="rounded-xl border border-stoneborder bg-elevated px-3.5 py-2.5 text-[11px] leading-relaxed text-brand-muted">
+              {aiNotice}
             </div>
           )}
 
-          <div className="space-y-3 rounded-xl border border-stoneborder/80 bg-[#0E0D10] p-4">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand">
-              <Target className="h-4 w-4 text-gothic" />
-              Anatomía Funcional y Reclutamiento Motor
+          {profile.variantAnalysisNote && (
+            <div className="rounded-xl border border-gothic/35 bg-gothic/10 p-3.5 text-xs text-brand">
+              <div className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-gothic">
+                <Sparkles className="h-3.5 w-3.5" />
+                Análisis de Variante / Agarre Activo
+              </div>
+              <p className="leading-relaxed text-brand">{profile.variantAnalysisNote}</p>
+            </div>
+          )}
+
+          {/* 1. Mapa Anatómico de Reclutamiento Muscular */}
+          <div className="space-y-3 rounded-xl border border-stoneborder bg-background p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand">
+                <Target className="h-4 w-4 text-gothic" />
+                Anatomía Funcional y Reclutamiento
+              </div>
+              {onSaveProfile && (
+                <button
+                  type="button"
+                  onClick={() => setIsEditingMuscles((v) => !v)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-stoneborder bg-elevated px-2.5 py-1 text-[10px] font-semibold text-brand-muted hover:text-brand"
+                >
+                  <Edit3 className="h-3 w-3" />
+                  {isEditingMuscles ? 'Cancelar' : 'Ajustar'}
+                </button>
+              )}
             </div>
 
-            {/* Primary Agonists */}
-            <div>
-              <div className="mb-1.5 flex items-center justify-between text-[11px]">
-                <span className="font-semibold text-rose-300">
-                  Músculos Principales (Agonistas · 100% Estímulo Directo)
-                </span>
+            {isEditingMuscles && onSaveProfile ? (
+              <div className="space-y-2.5 rounded-xl border border-gothic/35 bg-surface p-3">
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-brand-muted">
+                    Músculos principales (separados por coma)
+                  </label>
+                  <input
+                    type="text"
+                    value={primaryDraft}
+                    onChange={(e) => setPrimaryDraft(e.target.value)}
+                    className="w-full rounded-lg border border-stoneborder bg-background px-3 py-2 text-xs text-brand focus:border-gothic focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-brand-muted">
+                    Músculos secundarios / sinergistas (separados por coma)
+                  </label>
+                  <input
+                    type="text"
+                    value={secondaryDraft}
+                    onChange={(e) => setSecondaryDraft(e.target.value)}
+                    className="w-full rounded-lg border border-stoneborder bg-background px-3 py-2 text-xs text-brand focus:border-gothic focus:outline-none"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={handleSaveMuscles}
+                  className="min-h-[38px] w-full rounded-lg bg-gothic px-3 py-1.5 text-xs font-bold text-background hover:opacity-90"
+                >
+                  Guardar músculos objetivo
+                </button>
               </div>
-              <div className="flex flex-wrap gap-1.5">
-                {profile.primaryMuscles.map((m) => (
-                  <span
-                    key={m}
-                    className="rounded-lg border border-gothic/50 bg-gothic/20 px-2.5 py-1 text-xs font-bold text-brand"
-                  >
-                    {m}
-                  </span>
-                ))}
-              </div>
-            </div>
+            ) : (
+              <>
+                {/* Primary Agonists */}
+                <div>
+                  <div className="mb-1.5 text-[11px] font-semibold text-status-regress">
+                    Músculos Principales (Agonistas · 100% Estímulo Directo)
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {profile.primaryMuscles.map((m) => (
+                      <span
+                        key={m}
+                        className="rounded-lg border border-gothic/45 bg-gothic/15 px-2.5 py-1 text-xs font-bold text-brand"
+                      >
+                        {m}
+                      </span>
+                    ))}
+                  </div>
+                </div>
 
-            {/* Secondary Necessary Synergists */}
-            <div>
-              <div className="mb-1.5 flex items-center justify-between text-[11px]">
-                <span className="font-semibold text-amber-300">
-                  Músculos Necesarios (Sinergistas · ~50% Carga y Fatiga Asociada)
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {profile.secondaryMuscles.map((m) => (
-                  <span
-                    key={m}
-                    className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-200"
-                  >
-                    {m}
-                  </span>
-                ))}
-              </div>
-            </div>
+                {/* Secondary Necessary Synergists */}
+                <div>
+                  <div className="mb-1.5 text-[11px] font-semibold text-mode-strength">
+                    Músculos Secundarios (Sinergistas · ~50% Carga Asociada)
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {profile.secondaryMuscles.map((m) => (
+                      <span
+                        key={m}
+                        className="rounded-lg border border-mode-strength/35 bg-mode-strength/10 px-2.5 py-1 text-xs font-medium text-brand"
+                      >
+                        {m}
+                      </span>
+                    ))}
+                  </div>
+                </div>
 
-            {/* Stabilizers */}
-            <div>
-              <div className="mb-1.5 text-[11px] font-semibold text-sky-300">
-                Músculos Estabilizadores y Fijadores Articulares
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {profile.stabilizerMuscles.map((m) => (
-                  <span
-                    key={m}
-                    className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-[11px] text-sky-200"
-                  >
-                    {m}
-                  </span>
-                ))}
-              </div>
-            </div>
+                {/* Stabilizers */}
+                <div>
+                  <div className="mb-1.5 text-[11px] font-semibold text-mode-cardio">
+                    Músculos Estabilizadores
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {profile.stabilizerMuscles.map((m) => (
+                      <span
+                        key={m}
+                        className="rounded-lg border border-mode-cardio/35 bg-mode-cardio/10 px-2.5 py-1 text-[11px] text-brand-muted"
+                      >
+                        {m}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
           </div>
 
           {/* 2. Índices de Fatiga, SNC y SFR */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {/* SFR */}
-            <div className="rounded-xl border border-stoneborder/80 bg-[#0E0D10] p-3.5">
-              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-                <span>Ratio Estímulo/Fatiga</span>
+            <div className="rounded-xl border border-stoneborder bg-background p-3.5">
+              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-status-advance">
+                <span>Estímulo/Fatiga</span>
                 <Zap className="h-3.5 w-3.5" />
               </div>
               <div className="mt-1.5 flex items-baseline gap-1">
-                <span className="font-mono text-xl font-bold text-brand">{profile.sfrScore}</span>
-                <span className="text-xs text-muted">/ 10</span>
+                <span className="font-mono text-xl font-bold tabular-nums text-brand">
+                  {profile.sfrScore}
+                </span>
+                <span className="text-xs text-brand-muted">/ 10</span>
               </div>
-              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-elevated">
                 <div
-                  className="h-full rounded-full bg-emerald-500"
+                  className="h-full rounded-full bg-status-advance"
                   style={{ width: `${profile.sfrScore * 10}%` }}
                 />
               </div>
-              <p className="mt-1.5 text-[10px] text-muted">
+              <p className="mt-1.5 text-[10px] text-brand-muted">
                 {profile.sfrScore >= 9
-                  ? 'Altísima eficiencia hipertrófica con bajo costo sistémico.'
+                  ? 'Alta eficiencia hipertrófica con bajo costo sistémico.'
                   : profile.sfrScore >= 7
-                  ? 'Excelente balance entre tensión mecánica y fatiga.'
-                  : 'Alta demanda sistémica; dosificar volumen con precisión.'}
+                    ? 'Buen balance entre tensión mecánica y fatiga.'
+                    : 'Alta demanda sistémica; dosificar volumen.'}
               </p>
             </div>
 
             {/* CNS Fatigue */}
-            <div className="rounded-xl border border-stoneborder/80 bg-[#0E0D10] p-3.5">
-              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-amber-300">
-                <span>Fatiga SNC (Neural)</span>
+            <div className="rounded-xl border border-stoneborder bg-background p-3.5">
+              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-mode-strength">
+                <span>Fatiga SNC</span>
                 <Cpu className="h-3.5 w-3.5" />
               </div>
               <div className="mt-1.5 flex items-baseline gap-1">
-                <span className="font-mono text-xl font-bold text-brand">
+                <span className="font-mono text-xl font-bold tabular-nums text-brand">
                   {profile.cnsFatigueIndex}
                 </span>
-                <span className="text-xs text-muted">/ 10</span>
+                <span className="text-xs text-brand-muted">/ 10</span>
               </div>
-              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-elevated">
                 <div
-                  className="h-full rounded-full bg-amber-500"
+                  className="h-full rounded-full bg-mode-strength"
                   style={{ width: `${profile.cnsFatigueIndex * 10}%` }}
                 />
               </div>
-              <p className="mt-1.5 text-[10px] text-muted">
-                Coeficiente de fatiga por serie:{' '}
+              <p className="mt-1.5 text-[10px] text-brand-muted">
+                Coeficiente:{' '}
                 <strong className="text-brand">{profile.fatigueCoefficient.toFixed(2)}x</strong>
               </p>
             </div>
 
             {/* Local Muscular Fatigue */}
-            <div className="rounded-xl border border-stoneborder/80 bg-[#0E0D10] p-3.5">
-              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-rose-300">
-                <span>Fatiga Muscular Local</span>
+            <div className="rounded-xl border border-stoneborder bg-background p-3.5">
+              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-status-regress">
+                <span>Fatiga Local</span>
                 <Flame className="h-3.5 w-3.5" />
               </div>
               <div className="mt-1.5 flex items-baseline gap-1">
-                <span className="font-mono text-xl font-bold text-brand">
+                <span className="font-mono text-xl font-bold tabular-nums text-brand">
                   {profile.localFatigueIndex}
                 </span>
-                <span className="text-xs text-muted">/ 10</span>
+                <span className="text-xs text-brand-muted">/ 10</span>
               </div>
-              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-elevated">
                 <div
-                  className="h-full rounded-full bg-rose-500"
+                  className="h-full rounded-full bg-status-regress"
                   style={{ width: `${profile.localFatigueIndex * 10}%` }}
                 />
               </div>
-              <p className="mt-1.5 text-[10px] text-muted">
-                Daño miofibrilar y agotamiento de glucógeno local.
+              <p className="mt-1.5 text-[10px] text-brand-muted">
+                Daño miofibrilar y demanda metabólica local.
               </p>
             </div>
           </div>
 
           {/* 3. Variables Biomecánicas & Recuperación */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-stoneborder/80 bg-[#0E0D10] p-3.5">
-              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-muted">
+            <div className="rounded-xl border border-stoneborder bg-background p-3.5">
+              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-brand-muted">
                 <Layers className="h-3.5 w-3.5 text-gothic" />
-                Perfil de Resistencia y Rango Óptimo
+                Perfil de Resistencia y Rango
               </div>
               <p className="mt-1.5 text-xs font-bold text-brand">{profile.resistanceProfile}</p>
-              <p className="mt-1 text-[11px] text-muted">
-                Zona óptima de programación:{' '}
+              <p className="mt-1 text-[11px] text-brand-muted">
+                Zona óptima:{' '}
                 <span className="font-mono font-semibold text-brand">
                   {profile.optimalRepRange}
                 </span>
               </p>
             </div>
 
-            <div className="rounded-xl border border-stoneborder/80 bg-[#0E0D10] p-3.5">
-              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-muted">
+            <div className="rounded-xl border border-stoneborder bg-background p-3.5">
+              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-brand-muted">
                 <Clock className="h-3.5 w-3.5 text-gothic" />
                 Estrés Articular y Recuperación
               </div>
@@ -409,11 +507,11 @@ export function ExerciseDeepProfileModal({
                 <span className={`rounded-md border px-2 py-0.5 text-[10px] font-bold ${stressColor}`}>
                   Estrés {profile.jointStress.level}
                 </span>
-                <span className="rounded-md border border-stoneborder bg-[#18161E] px-2 py-0.5 font-mono text-[10px] font-semibold text-brand">
-                  Recuperación: ~{profile.recoveryHours}h
+                <span className="rounded-md border border-stoneborder bg-elevated px-2 py-0.5 font-mono text-[10px] font-semibold text-brand">
+                  ~{profile.recoveryHours}h
                 </span>
               </div>
-              <p className="mt-1 text-[11px] text-muted">
+              <p className="mt-1 text-[11px] text-brand-muted">
                 Articulaciones: {profile.jointStress.joints.join(', ')}
               </p>
             </div>
@@ -421,27 +519,27 @@ export function ExerciseDeepProfileModal({
 
           {/* 4. Directiva Biomecánica */}
           <div className="rounded-xl border border-gothic/35 bg-gothic/10 p-4">
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-brand">
-              <Info className="h-3.5 w-3.5 text-gothic" />
+            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-gothic">
+              <Info className="h-3.5 w-3.5" />
               Directiva Técnica y Biomecánica
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-brand/90">
+            <p className="mt-1.5 text-xs leading-relaxed text-brand">
               {profile.biomechanicalCue}
             </p>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-stoneborder/80 bg-[#18161E] px-5 py-3">
+        <div className="flex items-center justify-between gap-2 border-t border-stoneborder bg-elevated px-5 py-3">
           {onTriggerResearch ? (
             <button
               type="button"
               disabled={isResearching}
               onClick={onTriggerResearch}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-stoneborder bg-[#211E29] px-3 py-2 text-[11px] font-semibold text-brand transition hover:border-gothic/60 disabled:opacity-50"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-stoneborder bg-surface px-3 py-2 text-[11px] font-semibold text-brand transition hover:border-gothic/60 disabled:opacity-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isResearching ? 'animate-spin' : ''}`} />
-              {isResearching ? 'Investigando con IA...' : 'Profundizar / Recalibrar con IA'}
+              {isResearching ? 'Analizando...' : 'Recalibrar con IA'}
             </button>
           ) : (
             <div />
@@ -449,7 +547,7 @@ export function ExerciseDeepProfileModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl bg-gothic px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-gothic/90"
+            className="min-h-[40px] rounded-xl bg-gothic px-4 py-2 text-xs font-bold uppercase tracking-wider text-background transition hover:opacity-90"
           >
             Entendido
           </button>

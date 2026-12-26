@@ -1,19 +1,24 @@
 /**
  * KAIROS High-Power Anti-Saturation Gemini AI Engine
  * --------------------------------------------------
- * Guarantees 100% availability and maximum reasoning power without API saturation:
- * 1. Multi-Model Power Cascade: Automatically tries the highest-capability model
- *    available (`gemini-2.5-pro` -> `gemini-2.5-flash` -> `gemini-2.0-flash`)
- *    and fails over transparently in milliseconds if a model is rate-limited (429),
- *    overloaded (503), or unavailable on the user's tier.
- * 2. Concurrency Semaphore Queue: Caps simultaneous in-flight requests to prevent
- *    burst saturation.
- * 3. Sliding-Window Rate Limiter: Protects against RPM quota exhaustion.
- * 4. In-Flight Deduplication & LRU Response Cache: Eliminates redundant calls.
+ * Guarantees reliable availability and honest status reporting:
+ * 1. Multi-Model Cascade: Orders models for snappy latency and automatic failover
+ *    on HTTP 429 (rate limit), 503 (overload), 404/400 (model unsupported), or timeout.
+ * 2. Fast-Fail Auth Guard: Immediately aborts the cascade on HTTP 401/403 (invalid API key)
+ *    instead of burning retries across every model in the ladder.
+ * 3. Secure Header Auth: Sends GEMINI_API_KEY via `x-goog-api-key` header (never in URL).
+ * 4. Concurrency Semaphore, Sliding-Window Rate Limiter, In-Flight Deduplication & LRU Cache.
  * 5. Strict AbortController Timeouts: Ensures the UI never hangs.
  */
 
 export type GeminiPowerTier = 'pro' | 'balanced' | 'vision';
+
+export type GeminiErrorCode =
+  | 'missing_key'
+  | 'invalid_key'
+  | 'rate_limited'
+  | 'timeout'
+  | 'provider_error';
 
 export interface GeminiGenerateOptions {
   prompt: string;
@@ -36,51 +41,48 @@ export interface GeminiGenerateResult {
   modelUsed: string | null;
   fromCache: boolean;
   error?: string;
+  errorCode?: GeminiErrorCode;
 }
 
-const customModel = process.env.GEMINI_MODEL?.trim();
+export function getGeminiApiKey(): string {
+  return (process.env.GEMINI_API_KEY || '').trim();
+}
 
-const FULL_CASCADE_LADDER: readonly string[] = [
-  ...(customModel ? [customModel] : []),
-  // Escalón 1: Alta Capacidad / Baja Saturación (3.8 Flash + 3.5 Flash-Lite)
-  'gemini-3.8-flash',
-  'gemini-3.5-flash-lite',
-  // Escalón 2: Frontier Reasoning (Gemini 4 Argon) y Flash-Lite respaldo
-  'gemini-4-argon',
-  'gemini-3.1-flash-lite',
-  'gemini-4-carbon',
-  // Escalón 3: Respaldo de Alta Disponibilidad
-  'gemini-2.5-flash',
-  'gemini-2.5-pro',
-];
+export function hasGeminiApiKey(): boolean {
+  return getGeminiApiKey().length > 0;
+}
 
-const BALANCED_CASCADE_LADDER: readonly string[] = [
-  ...(customModel ? [customModel] : []),
-  'gemini-3.8-flash',
-  'gemini-3.5-flash-lite',
-  'gemini-4-argon',
-  'gemini-3.1-flash-lite',
-  'gemini-4-carbon',
-  'gemini-2.5-flash',
-  'gemini-2.5-pro',
-];
+function buildCascadeLadder(tier: GeminiPowerTier): string[] {
+  const customModel = (process.env.GEMINI_MODEL || '').trim();
+  const base: string[] =
+    tier === 'vision'
+      ? [
+          'gemini-3.8-flash',
+          'gemini-2.5-flash',
+          'gemini-3.5-flash-lite',
+          'gemini-2.5-pro',
+        ]
+      : tier === 'balanced'
+        ? [
+            'gemini-3.8-flash',
+            'gemini-3.5-flash-lite',
+            'gemini-3.1-flash-lite',
+            'gemini-2.5-flash',
+            'gemini-2.5-pro',
+          ]
+        : [
+            // `pro`: fast reliable flash models first (avoid wasting 6s timeout on deep-thinking models for JSON tasks),
+            // escalating to frontier reasoning (`gemini-4-carbon`) and `gemini-2.5-pro`.
+            'gemini-3.8-flash',
+            'gemini-2.5-flash',
+            'gemini-4-carbon',
+            'gemini-2.5-pro',
+            'gemini-3.5-flash-lite',
+          ];
 
-const VISION_CASCADE_LADDER: readonly string[] = [
-  ...(customModel ? [customModel] : []),
-  'gemini-3.8-flash',
-  'gemini-3.5-flash-lite',
-  'gemini-4-argon',
-  'gemini-3.1-flash-lite',
-  'gemini-4-carbon',
-  'gemini-2.5-flash',
-  'gemini-2.5-pro',
-];
-
-const MODEL_CASCADES: Record<GeminiPowerTier, readonly string[]> = {
-  pro: FULL_CASCADE_LADDER,
-  balanced: BALANCED_CASCADE_LADDER,
-  vision: VISION_CASCADE_LADDER,
-};
+  const ordered = customModel ? [customModel, ...base] : base;
+  return Array.from(new Set(ordered));
+}
 
 interface CacheEntry {
   text: string;
@@ -106,7 +108,7 @@ function computeRequestHash(opts: GeminiGenerateOptions): string {
   const imgTag = opts.inlineImage
     ? `|img:${opts.inlineImage.mimeType}:${opts.inlineImage.base64Data.length}:${opts.inlineImage.base64Data.slice(0, 64)}`
     : '';
-  return `${opts.tier || 'pro'}|${opts.responseMimeType || 'text/plain'}|${opts.prompt}${imgTag}`;
+  return `${opts.tier || 'pro'}|${opts.responseMimeType || 'text/plain'}|${opts.temperature ?? 0.25}|${opts.prompt}${imgTag}`;
 }
 
 function getCachedResult(hash: string): CacheEntry | null {
@@ -187,20 +189,21 @@ function markModelCooldown(model: string, status: number): void {
 export async function generateWithGeminiCascade(
   options: GeminiGenerateOptions
 ): Promise<GeminiGenerateResult> {
-  const geminiKey = process.env.GEMINI_API_KEY?.trim();
+  const geminiKey = getGeminiApiKey();
   if (!geminiKey) {
     return {
       ok: false,
       text: null,
       modelUsed: null,
       fromCache: false,
-      error: 'GEMINI_API_KEY no configurada.',
+      error: 'GEMINI_API_KEY no configurada en el servidor.',
+      errorCode: 'missing_key',
     };
   }
 
   const tier: GeminiPowerTier = options.tier ?? 'pro';
   const cacheTtlMs = options.cacheTtlMs ?? 10 * 60_000; // Default 10 minutes
-  const timeoutMs = options.timeoutPerModelMs ?? 5_800; // 5.8s per model for snappy step-down
+  const timeoutMs = options.timeoutPerModelMs ?? 7_500;
   const hash = computeRequestHash(options);
 
   // 1. Check LRU Cache first (0 quota consumption)
@@ -225,18 +228,16 @@ export async function generateWithGeminiCascade(
   const executionPromise = (async (): Promise<GeminiGenerateResult> => {
     await acquireConcurrencySlot();
     try {
-      const models = MODEL_CASCADES[tier] || MODEL_CASCADES.pro;
+      const models = buildCascadeLadder(tier);
       let lastError = 'No se pudo obtener respuesta de los modelos Gemini.';
+      let lastErrorCode: GeminiErrorCode = 'provider_error';
 
-      // Step-down strategy: try healthy models in exact cascade order (from newest/most powerful to lightest/historical)
-      // If every model happens to be marked in cooldown, don't fail: try from the most lightweight/reliable models upward
       const healthyModels = models.filter((m) => !isModelOnCooldown(m));
       const inCooldownModels = models.filter((m) => isModelOnCooldown(m));
       const candidateModels =
         healthyModels.length > 0 ? healthyModels : [...inCooldownModels].reverse();
 
       for (const model of candidateModels) {
-        // Smooth burst rate without abandoning the loop
         if (!pruneAndCheckRateWindow()) {
           await new Promise((r) => setTimeout(r, 250));
         }
@@ -268,10 +269,13 @@ export async function generateWithGeminiCascade(
           }
 
           const resp = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
             {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': geminiKey,
+              },
               body: JSON.stringify({
                 contents: [{ role: 'user', parts }],
                 generationConfig,
@@ -283,19 +287,65 @@ export async function generateWithGeminiCascade(
           clearTimeout(timer);
 
           if (!resp.ok) {
-            if (resp.status === 429 || resp.status === 503 || resp.status === 404 || resp.status === 400) {
+            // Fast-fail on invalid/unauthorized key — retrying other models won't help.
+            if (resp.status === 401 || resp.status === 403) {
+              return {
+                ok: false,
+                text: null,
+                modelUsed: null,
+                fromCache: false,
+                error: `Clave GEMINI_API_KEY inválida o sin permisos (HTTP ${resp.status}).`,
+                errorCode: 'invalid_key',
+              };
+            }
+
+            if (resp.status === 400) {
+              // Check whether 400 is actually an invalid API key vs unsupported model/payload
+              let errText = '';
+              try {
+                errText = (await resp.text()).slice(0, 400);
+              } catch {
+                // ignore body read error
+              }
+              if (/API_KEY_INVALID|API key not valid/i.test(errText)) {
+                return {
+                  ok: false,
+                  text: null,
+                  modelUsed: null,
+                  fromCache: false,
+                  error: 'GEMINI_API_KEY inválida. Verifica el valor configurado en Vercel/.env.local.',
+                  errorCode: 'invalid_key',
+                };
+              }
               markModelCooldown(model, resp.status);
+              lastError = `HTTP 400 en ${model}`;
+              lastErrorCode = 'provider_error';
+              continue;
+            }
+
+            if (resp.status === 429 || resp.status === 503 || resp.status === 404) {
+              markModelCooldown(model, resp.status);
+              lastErrorCode = resp.status === 429 ? 'rate_limited' : 'provider_error';
             }
             lastError = `HTTP ${resp.status} en ${model}`;
             continue;
           }
 
           const json = (await resp.json()) as {
-            candidates?: { content?: { parts?: { text?: string }[] } }[];
+            candidates?: {
+              content?: {
+                parts?: Array<{ text?: string; thought?: boolean }>;
+              };
+            }[];
           };
-          const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          const responseParts = json.candidates?.[0]?.content?.parts ?? [];
+          const rawText = responseParts
+            .filter((p) => !p.thought && typeof p.text === 'string')
+            .map((p) => p.text)
+            .join('\n')
+            .trim();
 
-          if (rawText && rawText.length > 0) {
+          if (rawText.length > 0) {
             if (!options.bypassCache && cacheTtlMs > 0) {
               setCachedResult(hash, rawText, model, cacheTtlMs);
             }
@@ -308,15 +358,17 @@ export async function generateWithGeminiCascade(
           }
 
           lastError = `Respuesta vacía de ${model}`;
+          lastErrorCode = 'provider_error';
         } catch (err) {
           clearTimeout(timer);
           const isAbort = err instanceof Error && err.name === 'AbortError';
           if (isAbort) {
-            // Put slow/timed-out model on brief cooldown so next requests use faster model
             modelCooldownUntil.set(model, Date.now() + 20_000);
             lastError = `Tiempo de espera agotado en ${model}`;
+            lastErrorCode = 'timeout';
           } else {
             lastError = err instanceof Error ? err.message : `Error de red en ${model}`;
+            lastErrorCode = 'provider_error';
           }
           continue;
         }
@@ -328,6 +380,7 @@ export async function generateWithGeminiCascade(
         modelUsed: null,
         fromCache: false,
         error: lastError,
+        errorCode: lastErrorCode,
       };
     } finally {
       releaseConcurrencySlot();
@@ -341,22 +394,36 @@ export async function generateWithGeminiCascade(
 
 /**
  * Safely parses JSON from an AI response, stripping optional markdown code fences if present.
+ * Supports both JSON objects (`{...}`) and arrays (`[...]`).
  */
 export function parseCleanJsonFromAi<T = unknown>(rawText: string | null): T | null {
   if (!rawText) return null;
+  const cleaned = rawText
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
   try {
-    const cleaned = rawText
-      .replace(/^```(?:json)?\s*/i, '')
-      .replace(/\s*```$/i, '')
-      .trim();
     return JSON.parse(cleaned) as T;
   } catch {
     // Try extracting the outermost JSON object or array
-    const firstBrace = rawText.indexOf('{');
-    const lastBrace = rawText.lastIndexOf('}');
-    if (firstBrace >= 0 && lastBrace > firstBrace) {
+    const firstBrace = cleaned.indexOf('{');
+    const lastBrace = cleaned.lastIndexOf('}');
+    const firstBracket = cleaned.indexOf('[');
+    const lastBracket = cleaned.lastIndexOf(']');
+
+    const tryObject =
+      firstBrace >= 0 && lastBrace > firstBrace && (firstBracket < 0 || firstBrace < firstBracket);
+    if (tryObject) {
       try {
-        return JSON.parse(rawText.slice(firstBrace, lastBrace + 1)) as T;
+        return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1)) as T;
+      } catch {
+        // Fall through
+      }
+    }
+    if (firstBracket >= 0 && lastBracket > firstBracket) {
+      try {
+        return JSON.parse(cleaned.slice(firstBracket, lastBracket + 1)) as T;
       } catch {
         return null;
       }

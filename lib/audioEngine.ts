@@ -305,8 +305,12 @@ class KairosAudioEngine {
     if (!ctx) return;
 
     const run = () => {
-      if (!this.ctx || !this.masterGain) return;
-      play(this.ctx, this.masterGain, this.ctx.currentTime + 0.012);
+      if (!this.ctx || !this.masterGain || (this.ctx.state as string) !== 'running') return;
+      try {
+        play(this.ctx, this.masterGain, this.ctx.currentTime + 0.012);
+      } catch {
+        // Ignore transient AudioContext interruption races on iOS
+      }
     };
 
     if ((ctx.state as string) === 'running') {
@@ -341,6 +345,7 @@ class KairosAudioEngine {
   }
 
   private percentToLinearGain(percent: number): number {
+    if (!Number.isFinite(percent)) return 1.0;
     const clamped = Math.max(0, Math.min(200, percent));
     if (clamped === 0) return 0;
     // Smooth curve: 100% -> 1.0, 200% -> 2.5 overdrive into compressor

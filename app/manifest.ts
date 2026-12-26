@@ -5,12 +5,12 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'KAIROS — Disciplina y Entrenamiento',
     short_name: 'KAIROS',
     description:
-      'Entrenamiento personal basado en ciencia, rutinas adaptativas y control preciso.',
+      'Entrenamiento personal inteligente, rutinas adaptativas y control preciso.',
     start_url: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#0E0D10',
-    theme_color: '#0E0D10',
+    background_color: '#0B0A0E',
+    theme_color: '#0B0A0E',
     lang: 'es-ES',
     categories: ['fitness', 'health', 'sports'],
     icons: [

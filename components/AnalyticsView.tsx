@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useKairos } from '@/lib/kairosContext';
 import { computeExecutiveStats, computeMuscleFatigueReports } from '@/lib/analyticsEngine';
 import { normalizeSearchText } from '@/lib/exerciseDatabase';
@@ -12,9 +13,14 @@ import {
 } from '@/lib/formatters';
 import { RirValue } from '@/types/kairos';
 import { VectorEvolutionChart } from '@/components/VectorEvolutionChart';
-import { ExerciseDeepProfileModal } from '@/components/ExerciseIntelligenceModal';
 import { AppUpdateButton } from '@/components/AppUpdateManager';
 import { Brain, Check, Cpu, Flame, Search, SlidersHorizontal, X, Zap } from 'lucide-react';
+
+const ExerciseDeepProfileModal = dynamic(
+  () =>
+    import('@/components/ExerciseIntelligenceModal').then((m) => m.ExerciseDeepProfileModal),
+  { ssr: false }
+);
 
 export function AnalyticsView() {
   const { sessions, evaluations, catalog, profile, saveUserProfile } = useKairos();
@@ -165,8 +171,10 @@ export function AnalyticsView() {
 
   const handleSaveBodyUpdate = async () => {
     if (!profile) return;
-    const w = parseFloat(weightInput) || profile.weightKg;
-    const h = parseFloat(heightInput) || profile.heightCm;
+    const rawW = parseFloat(weightInput);
+    const rawH = parseFloat(heightInput);
+    const w = Number.isFinite(rawW) && rawW >= 25 && rawW <= 300 ? rawW : profile.weightKg;
+    const h = Number.isFinite(rawH) && rawH >= 100 && rawH <= 250 ? rawH : profile.heightCm;
     const bf = fatInput.trim() ? parseFloat(fatInput) : undefined;
     const nextAge = getAgeFromBirthDate(birthDateInput) ?? profile.age;
     await saveUserProfile({
@@ -176,7 +184,9 @@ export function AnalyticsView() {
       weightKg: Math.round(w * 10) / 10,
       heightCm: Math.round(h * 10) / 10,
       bodyFatPercent:
-        bf !== undefined && bf >= 3 && bf <= 60 ? Math.round(bf * 10) / 10 : undefined,
+        bf !== undefined && Number.isFinite(bf) && bf >= 3 && bf <= 60
+          ? Math.round(bf * 10) / 10
+          : undefined,
       updatedAtIso: new Date().toISOString(),
     });
     setEditingBody(false);
@@ -592,6 +602,7 @@ export function AnalyticsView() {
               {searchQuery && (
                 <button
                   type="button"
+                  aria-label="Limpiar búsqueda"
                   onClick={() => setSearchQuery('')}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-brand-muted"
                 >
@@ -658,7 +669,7 @@ export function AnalyticsView() {
 
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       <div>
-                        <span className="block text-[10px] font-semibold uppercase tracking-wider text-rose-300">
+                        <span className="block text-[10px] font-semibold uppercase tracking-wider text-status-regress">
                           Músculos Principales (Agonistas)
                         </span>
                         <p className="mt-0.5 font-semibold text-brand">
@@ -666,10 +677,10 @@ export function AnalyticsView() {
                         </p>
                       </div>
                       <div>
-                        <span className="block text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                        <span className="block text-[10px] font-semibold uppercase tracking-wider text-mode-strength">
                           Músculos Necesarios (Sinergistas)
                         </span>
-                        <p className="mt-0.5 text-brand/90">
+                        <p className="mt-0.5 text-brand">
                           {activeDeepProfile.secondaryMuscles.join(', ')}
                         </p>
                       </div>
@@ -677,7 +688,7 @@ export function AnalyticsView() {
 
                     <div className="grid grid-cols-3 gap-2 pt-1">
                       <div className="rounded-lg border border-stoneborder/70 bg-surface px-2.5 py-1.5">
-                        <span className="flex items-center gap-1 text-[10px] text-emerald-300">
+                        <span className="flex items-center gap-1 text-[10px] text-status-advance font-medium">
                           <Zap className="h-3 w-3" /> SFR
                         </span>
                         <span className="font-mono text-xs font-bold text-brand">
@@ -685,7 +696,7 @@ export function AnalyticsView() {
                         </span>
                       </div>
                       <div className="rounded-lg border border-stoneborder/70 bg-surface px-2.5 py-1.5">
-                        <span className="flex items-center gap-1 text-[10px] text-amber-300">
+                        <span className="flex items-center gap-1 text-[10px] text-mode-strength font-medium">
                           <Cpu className="h-3 w-3" /> Fatiga SNC
                         </span>
                         <span className="font-mono text-xs font-bold text-brand">
@@ -693,7 +704,7 @@ export function AnalyticsView() {
                         </span>
                       </div>
                       <div className="rounded-lg border border-stoneborder/70 bg-surface px-2.5 py-1.5">
-                        <span className="flex items-center gap-1 text-[10px] text-rose-300">
+                        <span className="flex items-center gap-1 text-[10px] text-status-regress font-medium">
                           <Flame className="h-3 w-3" /> Fatiga Local
                         </span>
                         <span className="font-mono text-xs font-bold text-brand">
@@ -729,21 +740,21 @@ export function AnalyticsView() {
                 {muscleFatigueReports.map((rep) => {
                   const barColor =
                     rep.status === 'Sobrecarga Crítica'
-                      ? 'bg-rose-500'
+                      ? 'bg-status-regress'
                       : rep.status === 'Fatiga Alta'
-                      ? 'bg-amber-500'
+                      ? 'bg-mode-strength'
                       : rep.status === 'Carga Productiva'
                       ? 'bg-gothic'
-                      : 'bg-emerald-500';
+                      : 'bg-status-advance';
 
                   const badgeColor =
                     rep.status === 'Sobrecarga Crítica'
-                      ? 'border-rose-500/40 bg-rose-500/15 text-rose-300'
+                      ? 'border-status-regress/45 bg-status-regress/15 text-brand'
                       : rep.status === 'Fatiga Alta'
-                      ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
+                      ? 'border-mode-strength/45 bg-mode-strength/15 text-brand'
                       : rep.status === 'Carga Productiva'
-                      ? 'border-gothic/40 bg-gothic/15 text-brand'
-                      : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
+                      ? 'border-gothic/45 bg-gothic/15 text-brand'
+                      : 'border-status-advance/45 bg-status-advance/15 text-brand';
 
                   return (
                     <div
@@ -759,7 +770,7 @@ export function AnalyticsView() {
                         </span>
                       </div>
 
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-elevated">
                         <div
                           className={`h-full rounded-full transition-all ${barColor}`}
                           style={{ width: `${rep.accumulatedFatiguePct}%` }}
@@ -810,7 +821,7 @@ export function AnalyticsView() {
         </>
       )}
 
-      {activeEvaluation && activeDeepProfile && (
+      {showDeepModal && activeEvaluation && activeDeepProfile && (
         <ExerciseDeepProfileModal
           isOpen={showDeepModal}
           onClose={() => setShowDeepModal(false)}

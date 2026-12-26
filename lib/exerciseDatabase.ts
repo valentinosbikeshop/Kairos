@@ -35,7 +35,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_db_shoulder_press',
     name: 'Press Militar con Mancuernas',
-    aliases: ['press militar mancuernas', 'press de hombros', 'shoulder press', 'press hombro sentado', 'press arnold', 'press militar con mancuernas (sentado)', 'press militar con mancuernas sentado', 'press militar sentado'],
+    aliases: ['press militar mancuernas', 'press de hombros', 'shoulder press', 'press hombro sentado', 'press militar con mancuernas (sentado)', 'press militar con mancuernas sentado', 'press militar sentado'],
     mode: 'hypertrophy',
     muscleGroup: 'Deltoide Anterior',
     defaultRestSeconds: 120,
@@ -71,7 +71,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_reverse_pec_deck',
     name: 'Pájaros en Máquina',
-    aliases: ['pajaros', 'vuelos posteriores', 'rear delt', 'pec deck inverso', 'hombro posterior', 'pájaros en máquina / deltoide posterior', 'deltoide posterior maquina'],
+    aliases: ['pajaros', 'vuelos posteriores', 'rear delt', 'rear delt fly machine', 'rear delt machine', 'pec deck inverso', 'hombro posterior', 'pájaros en máquina / deltoide posterior', 'deltoide posterior maquina'],
     mode: 'hypertrophy',
     muscleGroup: 'Deltoide Posterior',
     defaultRestSeconds: 75,
@@ -147,7 +147,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_incline_db_press',
     name: 'Press Inclinado con Mancuernas',
-    aliases: ['pecho inclinado', 'banca inclinada mancuernas', 'incline press', 'press superior', 'press inclinado con mancuernas (30°)', 'press inclinado 30'],
+    aliases: ['pecho inclinado', 'banca inclinada mancuernas', 'incline press', 'incline dumbbell press', 'incline dumbbell bench press', 'incline db press', 'press superior', 'press inclinado con mancuernas (30°)', 'press inclinado 30'],
     mode: 'hypertrophy',
     muscleGroup: 'Pectoral Superior',
     defaultRestSeconds: 120,
@@ -190,7 +190,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
       'press plano maquina',
       'press plano en maquina',
       'press pecho maquina',
-      'press en maquina',
+      'press banca en maquina',
       'press horizontal maquina',
     ],
     mode: 'hypertrophy',
@@ -210,7 +210,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_pec_deck',
     name: 'Aperturas en Pec Deck',
-    aliases: ['mariposa pecho', 'contractora pecho', 'cristos', 'aperturas pecho', 'flyes', 'aperturas en pec deck / cristos', 'pec deck'],
+    aliases: ['mariposa pecho', 'contractora pecho', 'cristos', 'aperturas pecho', 'flyes', 'aperturas en pec deck / cristos', 'pec deck', 'peck deck', 'aperturas en peck deck'],
     mode: 'hypertrophy',
     muscleGroup: 'Pectoral',
     defaultRestSeconds: 90,
@@ -230,7 +230,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_neutral_lat_pulldown',
     name: 'Jalón al Pecho Agarre Neutro',
-    aliases: ['jalon pecho', 'polea al pecho', 'lat pulldown', 'jalon cerrado', 'jalon triangulo', 'jalón al pecho agarre neutro / cerrado', 'jalon neutro'],
+    aliases: ['jalon pecho', 'polea al pecho', 'lat pulldown', 'lat pulldown neutral grip', 'jalon cerrado', 'jalon triangulo', 'jalón al pecho agarre neutro / cerrado', 'jalon neutro'],
     mode: 'hypertrophy',
     muscleGroup: 'Dorsal Ancho',
     defaultRestSeconds: 120,
@@ -266,7 +266,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_low_cable_row',
     name: 'Remo en Polea Baja',
-    aliases: ['remo sentado', 'remo gironda', 'polea baja espalda', 'seated row', 'remo en polea baja (gironda)', 'gironda'],
+    aliases: ['remo sentado', 'remo gironda', 'polea baja espalda', 'seated row', 'seated cable row', 'remo en polea baja (gironda)', 'gironda'],
     mode: 'hypertrophy',
     muscleGroup: 'Dorsal / Romboides',
     defaultRestSeconds: 105,
@@ -275,7 +275,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_chest_supported_row',
     name: 'Remo con Pecho Apoyado',
-    aliases: ['remo t', 'remo en punta', 'remo pecho apoyado', 't bar row', 'hammer espalda', 'remo con pecho apoyado (t-bar / máquina)', 'remo t-bar', 'remo maquina apoyado'],
+    aliases: ['remo pecho apoyado', 'remo con pecho apoyado en maquina', 'hammer espalda', 'remo maquina apoyado'],
     mode: 'hypertrophy',
     muscleGroup: 'Espalda Alta / Trapecio Medio',
     defaultRestSeconds: 120,
@@ -304,7 +304,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_preacher_curl',
     name: 'Curl Predicador en Banco Scott',
-    aliases: ['banco scott', 'predicador', 'scott curl', 'biceps predicador'],
+    aliases: ['banco scott', 'predicador', 'scott curl', 'biceps predicador', 'preacher curl', 'preacher curl ez bar', 'curl predicador con barra z'],
     mode: 'hypertrophy',
     muscleGroup: 'Bíceps / Braquial',
     defaultRestSeconds: 90,
@@ -369,7 +369,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_bulgarian_split_squat',
     name: 'Sentadilla Búlgara',
-    aliases: ['bulgaras', 'estocada bulgara', 'split squat'],
+    aliases: ['bulgaras', 'estocada bulgara', 'split squat', 'bulgarian split squat', 'bulgarian squat'],
     mode: 'hypertrophy',
     muscleGroup: 'Cuádriceps / Glúteo',
     defaultRestSeconds: 120,
@@ -387,7 +387,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_seated_leg_curl',
     name: 'Curl Femoral Sentado',
-    aliases: ['isquios sentado', 'camilla sentado', 'femoral sentado', 'leg curl sentado'],
+    aliases: ['isquios sentado', 'camilla sentado', 'femoral sentado', 'leg curl sentado', 'seated leg curl'],
     mode: 'hypertrophy',
     muscleGroup: 'Isquiosurales',
     defaultRestSeconds: 90,
@@ -396,7 +396,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_lying_leg_curl',
     name: 'Curl Femoral Tumbado',
-    aliases: ['camilla femoral', 'isquios acostado', 'femoral acostado'],
+    aliases: ['camilla femoral', 'isquios acostado', 'femoral acostado', 'femoral tumbado', 'lying leg curl', 'curl femoral acostado'],
     mode: 'hypertrophy',
     muscleGroup: 'Isquiosurales',
     defaultRestSeconds: 90,
@@ -405,7 +405,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_rdl',
     name: 'Peso Muerto Rumano',
-    aliases: ['rumano', 'pmr', 'peso muerto piernas semirrigidas', 'isquios barra', 'peso muerto rumano (rdl)', 'rdl'],
+    aliases: ['rumano', 'pmr', 'peso muerto piernas semirrigidas', 'isquios barra', 'peso muerto rumano (rdl)', 'peso muerto rumano con barra', 'rdl', 'romanian deadlift'],
     mode: 'hypertrophy',
     muscleGroup: 'Isquiosurales / Glúteo',
     defaultRestSeconds: 150,
@@ -423,7 +423,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_standing_calf_raise',
     name: 'Elevación de Talones de Pie',
-    aliases: ['gemelos', 'pantorrilla de pie', 'pantorrillas', 'calf raise', 'elevación de talones de pie (gemelos)', 'gemelos de pie'],
+    aliases: ['gemelos', 'pantorrilla de pie', 'pantorrillas de pie', 'calf raise', 'standing calf raise', 'elevación de talones de pie (gemelos)', 'gemelos de pie'],
     mode: 'hypertrophy',
     muscleGroup: 'Gastrocnemio / Pantorrilla',
     defaultRestSeconds: 75,
@@ -432,7 +432,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_seated_calf_raise',
     name: 'Elevación de Talones Sentado',
-    aliases: ['costurera', 'soleo', 'pantorrilla sentado', 'gemelo sentado', 'elevación de talones sentado (sóleo / costurera)'],
+    aliases: ['costurera', 'soleo', 'pantorrilla sentado', 'pantorrillas sentado', 'seated calf raise', 'gemelo sentado', 'elevación de talones sentado (sóleo / costurera)'],
     mode: 'hypertrophy',
     muscleGroup: 'Sóleo',
     defaultRestSeconds: 75,
@@ -441,7 +441,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_cable_crunch',
     name: 'Crunch Abdominal en Polea Alta',
-    aliases: ['abdominales polea', 'abs con peso', 'crunch arrodillado'],
+    aliases: ['abdominales polea', 'abs con peso', 'crunch arrodillado', 'cable crunch'],
     mode: 'hypertrophy',
     muscleGroup: 'Recto Abdominal',
     defaultRestSeconds: 75,
@@ -469,7 +469,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_hip_adductor_machine',
     name: 'Aductor de Cadera en Máquina',
-    aliases: ['aductor de cadera', 'aductores en maquina', 'maquina de aductores', 'hip adduction', 'cierre de piernas'],
+    aliases: ['aductor de cadera', 'aduccion de cadera en maquina', 'aduccion de cadera', 'aductores en maquina', 'maquina de aductores', 'hip adduction', 'hip adductor machine', 'cierre de piernas'],
     mode: 'hypertrophy',
     muscleGroup: 'Aductores (Mayor, Largo y Corto)',
     defaultRestSeconds: 90,
@@ -478,7 +478,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_hip_abductor_machine',
     name: 'Abductor de Cadera en Máquina',
-    aliases: ['abductor de cadera', 'abductores en maquina', 'maquina de abductores', 'hip abduction', 'apertura de piernas'],
+    aliases: ['abductor de cadera', 'abduccion de cadera en maquina', 'abduccion de cadera', 'abductores en maquina', 'maquina de abductores', 'hip abduction', 'hip abductor machine', 'apertura de piernas'],
     mode: 'hypertrophy',
     muscleGroup: 'Glúteo Medio y Menor',
     defaultRestSeconds: 90,
@@ -622,7 +622,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_calf_leg_press',
     name: 'Elevación de Talones en Prensa 45°',
-    aliases: ['gemelos en prensa', 'pantorrillas en prensa'],
+    aliases: ['gemelos en prensa', 'pantorrillas en prensa', 'pantorrilla en prensa', 'calf raise on leg press', 'leg press calf raise'],
     mode: 'hypertrophy',
     muscleGroup: 'Pantorrillas (Gemelos)',
     defaultRestSeconds: 75,
@@ -659,7 +659,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_smith_incline_press',
     name: 'Press Inclinado en Multipower (Smith)',
-    aliases: ['press inclinado smith', 'inclinado en multipower', 'smith incline press'],
+    aliases: ['press inclinado smith', 'inclinado en multipower', 'smith incline press', 'banca inclinada en multipower', 'banca inclinada en smith'],
     mode: 'hypertrophy',
     muscleGroup: 'Pectoral Superior (Clavicular)',
     defaultRestSeconds: 120,
@@ -741,7 +741,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_tbar_row',
     name: 'Remo en Barra T con Apoyo (T-Bar Row)',
-    aliases: ['remo en t', 't bar row', 'remo gironda barra t', 'remo con apoyo al pecho'],
+    aliases: ['remo en t', 'remos en t', 'remo t', 't bar row', 'remo barra t', 'remo gironda barra t', 'remo con apoyo al pecho'],
     mode: 'hypertrophy',
     muscleGroup: 'Espalda Media y Dorsal',
     defaultRestSeconds: 120,
@@ -1004,7 +1004,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_reverse_curl_ez',
     name: 'Curl Prono (Invertido) con Barra Z',
-    aliases: ['curl invertido', 'curl prono', 'reverse curl', 'antebrazo barra'],
+    aliases: ['curl invertido', 'curl inverso', 'curl inverso con barra z', 'curl prono', 'reverse curl', 'antebrazo barra', 'curl de antebrazo con barra'],
     mode: 'hypertrophy',
     muscleGroup: 'Braquiorradial y Antebrazo',
     defaultRestSeconds: 75,
@@ -1023,25 +1023,16 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_triceps_rope_pushdown',
     name: 'Extensión de Tríceps en Polea con Cuerda',
-    aliases: ['triceps con cuerda', 'polea cuerda triceps', 'rope pushdown', 'extension cuerda'],
+    aliases: ['triceps con cuerda', 'polea cuerda triceps', 'rope pushdown', 'tricep rope pushdown', 'triceps rope pushdown', 'extension cuerda'],
     mode: 'hypertrophy',
     muscleGroup: 'Tríceps (Cabeza Lateral)',
     defaultRestSeconds: 75,
     biomechanicalCue: 'Separa los cabos de la cuerda junto a los muslos al bloquear para máxima contracción.',
   },
   {
-    id: 'hyp_single_arm_triceps_pushdown',
-    name: 'Extensión de Tríceps Unilateral en Polea Alta',
-    aliases: ['triceps unilateral polea', 'extension a una mano', 'single arm pushdown'],
-    mode: 'hypertrophy',
-    muscleGroup: 'Tríceps Braquial',
-    defaultRestSeconds: 75,
-    biomechanicalCue: 'Agarre directo al mosquetón o con D-handle sin barra, alineando muñeca, codo y cable.',
-  },
-  {
     id: 'hyp_overhead_cable_triceps',
     name: 'Extensión de Tríceps Tras Nuca en Polea con Cuerda',
-    aliases: ['extension tras nuca polea', 'overhead cable extension', 'triceps cabeza larga polea'],
+    aliases: ['extension tras nuca polea', 'overhead cable extension', 'overhead cable tricep extension', 'overhead cable triceps extension', 'triceps cabeza larga polea'],
     mode: 'hypertrophy',
     muscleGroup: 'Tríceps (Cabeza Larga)',
     defaultRestSeconds: 90,
@@ -1096,11 +1087,83 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyp_woodchopper_cable',
     name: 'Leñadores / Rotación de Tronco en Polea (Woodchopper)',
-    aliases: ['woodchopper', 'lenadores polea', 'oblicuos en polea', 'pallof press'],
+    aliases: ['woodchopper', 'cable woodchopper', 'lenadores polea', 'oblicuos en polea', 'rotacion de tronco en polea'],
     mode: 'hypertrophy',
     muscleGroup: 'Oblicuos y Core',
     defaultRestSeconds: 75,
     biomechanicalCue: 'Rota desde la caja torácica manteniendo cadera estable y brazos semi-extendidos.',
+  },
+  {
+    id: 'hyp_pallof_press',
+    name: 'Pallof Press en Polea',
+    aliases: ['pallof press', 'press pallof', 'antirrotacion polea'],
+    mode: 'hypertrophy',
+    muscleGroup: 'Core Antirrotacional / Oblicuos',
+    defaultRestSeconds: 60,
+    biomechanicalCue: 'Extiende los brazos frente al esternón resistiendo la rotación de la pelvis y el tronco.',
+  },
+  {
+    id: 'hyp_side_plank',
+    name: 'Plancha Lateral',
+    aliases: ['plancha lateral', 'side plank', 'plancha oblicuos'],
+    mode: 'hypertrophy',
+    muscleGroup: 'Oblicuos / Core Lateral',
+    defaultRestSeconds: 60,
+    biomechanicalCue: 'Mantén cabeza, torso, cadera y tobillos alineados elevando la cadera sin colapsar el hombro.',
+  },
+  {
+    id: 'hyp_good_morning',
+    name: 'Good Morning (Buenos Días)',
+    aliases: ['good morning', 'buenos dias', 'buenos dias con barra'],
+    mode: 'hypertrophy',
+    muscleGroup: 'Isquiosurales / Erectores / Glúteo',
+    defaultRestSeconds: 150,
+    biomechanicalCue: 'Bisagra de cadera estricta con rodillas semiflexionadas y columna neutra hasta estiramiento isquiosural.',
+  },
+  {
+    id: 'hyp_thruster',
+    name: 'Thrusters',
+    aliases: ['thruster', 'thrusters', 'thrusters con barra', 'thrusters con mancuernas'],
+    mode: 'hyrox',
+    muscleGroup: 'Cuádriceps / Glúteo / Deltoides',
+    defaultRestSeconds: 90,
+    biomechanicalCue: 'Conecta la extensión explosiva de la sentadilla frontal directamente con el empuje vertical.',
+  },
+  {
+    id: 'hyp_ghd_raise',
+    name: 'Glute Ham Raise (GHD)',
+    aliases: ['glute ham raise', 'ghd', 'glute ham raise ghd', 'ghr'],
+    mode: 'hypertrophy',
+    muscleGroup: 'Isquiosurales / Glúteos',
+    defaultRestSeconds: 120,
+    biomechanicalCue: 'Mantén la cadera alineada al extender y flexionar rodillas para máxima demanda isquiosural.',
+  },
+  {
+    id: 'hyp_bench_dips',
+    name: 'Fondos entre Bancos',
+    aliases: ['fondos entre bancos', 'bench dips', 'dips en banco'],
+    mode: 'hypertrophy',
+    muscleGroup: 'Tríceps Braquial',
+    defaultRestSeconds: 75,
+    biomechanicalCue: 'Baja con la espalda cerca del banco sin exagerar la extensión de hombro.',
+  },
+  {
+    id: 'hyp_wrist_extension',
+    name: 'Extensión de Muñeca (Antebrazo)',
+    aliases: ['extension de muneca', 'extension de muneca con mancuerna', 'wrist extension', 'extensores antebrazo'],
+    mode: 'hypertrophy',
+    muscleGroup: 'Antebrazo (Extensores)',
+    defaultRestSeconds: 60,
+    biomechanicalCue: 'Apoya el antebrazo con la palma hacia abajo y eleva el dorso de la mano con control.',
+  },
+  {
+    id: 'crd_battle_rope',
+    name: 'Cuerda de Batalla (Battle Rope)',
+    aliases: ['battle rope', 'battle ropes', 'cuerda battle rope', 'cuerda de batalla', 'cuerdas de batalla'],
+    mode: 'hyrox',
+    muscleGroup: 'Deltoides / Core / Antebrazo',
+    defaultRestSeconds: 60,
+    biomechanicalCue: 'Postura atlética semi-flexionada generando ondas potentes y continuas desde hombros y core.',
   },
   {
     id: 'hyp_ab_crunch_machine',
@@ -1541,7 +1604,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'hyx_farmers_carry_200',
     name: 'Farmers Carry 200m',
-    aliases: ['paseo granjero', 'caminata pesas', 'farmers walk', 'farmers carry 200m (paseo del granjero)', 'paseo del granjero'],
+    aliases: ['paseo granjero', 'caminata granjero', 'caminata de granjero', 'caminata del granjero', 'caminata del granjero con mancuernas', 'caminata pesas', 'farmers walk', 'farmers carry', 'farmers carry 200m (paseo del granjero)', 'paseo del granjero'],
     mode: 'hyrox',
     muscleGroup: 'Agarre / Trapecio / Core',
     defaultRestSeconds: 45,
@@ -1633,7 +1696,7 @@ export const BUILTIN_EXERCISES: ExerciseCatalogItem[] = [
   {
     id: 'crd_run_incline_treadmill',
     name: 'Caminadora con Inclinación',
-    aliases: ['cinta correr', 'caminata inclinada', 'treadmill', 'caminadora / cinta con inclinación', 'cinta con inclinacion'],
+    aliases: ['cinta correr', 'caminata inclinada', 'caminar en cinta inclinada', 'caminar cinta inclinada', 'treadmill', 'incline treadmill walk', 'caminadora / cinta con inclinación', 'cinta con inclinacion'],
     mode: 'cardio',
     cardioDiscipline: 'running',
     muscleGroup: 'Cardio Bajo Impacto',
@@ -1740,16 +1803,15 @@ function diceSimilarity(a: string, b: string): number {
 export interface SmartSearchMatch {
   item: ExerciseCatalogItem;
   score: number;
+  rawScore: number;
   matchedAlias?: string;
   isCrossMode: boolean;
 }
 
 /**
- * Context-Aware + Synonym-Aware + Fuzzy Exercise Search Engine.
- * - Matches standard names, regional Spanish/English gym nicknames ("rompe cabezas" -> "Press Francés"),
- *   compound vs split words ("rompecabezas" == "rompe cabezas"), and typos.
- * - Prioritizes the active block's mode, while also surfacing strong matches from other modes so no exercise
- *   like "Press Militar" or "Dominadas" is ever hidden from the user.
+ * Stopwords and generic equipment/posture tokens that MUST NEVER trigger a solo match
+ * against an unrelated exercise (e.g., "maquina" alone must never hijack "Abducción de cadera en máquina"
+ * into "Pájaros en Máquina").
  */
 const SEARCH_STOPWORDS = new Set([
   'de',
@@ -1768,6 +1830,103 @@ const SEARCH_STOPWORDS = new Set([
   'una',
   'y',
   'o',
+  'on',
+  'in',
+  'of',
+  'to',
+  'at',
+]);
+
+const GENERIC_MODIFIER_TOKENS = new Set([
+  'maquina',
+  'machine',
+  'mancuerna',
+  'mancuernas',
+  'dumbbell',
+  'dumbbells',
+  'db',
+  'barra',
+  'barbell',
+  'bar',
+  'ez',
+  'polea',
+  'poleas',
+  'cable',
+  'cables',
+  'smith',
+  'multipower',
+  'banco',
+  'bench',
+  'sentado',
+  'sentada',
+  'seated',
+  'pie',
+  'parado',
+  'standing',
+  'tumbado',
+  'tumbada',
+  'acostado',
+  'acostada',
+  'lying',
+  'inclinado',
+  'inclinada',
+  'incline',
+  'declinado',
+  'declinada',
+  'decline',
+  'plano',
+  'plana',
+  'flat',
+  'agarre',
+  'grip',
+  'neutro',
+  'prono',
+  'supino',
+  'ancho',
+  'cerrado',
+  'estrecho',
+  'unilateral',
+  'bilateral',
+  'single',
+  'arm',
+  'alto',
+  'alta',
+  'bajo',
+  'baja',
+  'high',
+  'low',
+  'libre',
+  'peso',
+  'disco',
+  'cuerda',
+  'rope',
+  'lateral',
+  'laterales',
+  'frontal',
+  'frontales',
+  'posterior',
+  'posteriores',
+  'extension',
+  'extensiones',
+  'elevacion',
+  'elevaciones',
+  'raise',
+  'raises',
+  'curl',
+  'press',
+  'cadera',
+  'pierna',
+  'piernas',
+  'brazo',
+  'brazos',
+  'lastrada',
+  'lastradas',
+  'lastrado',
+  'lastrados',
+  'weighted',
+  '45',
+  '30',
+  '90',
 ]);
 
 function escapeRegExp(str: string): string {
@@ -1781,9 +1940,10 @@ function hasWordMatch(haystackNorm: string, needleNorm: string): boolean {
 
 /**
  * Smart semantic + fuzzy search across the full catalog.
- * - Filters Spanish stopwords ("de", "en", "con") so irrelevant prepositions never inflate scores.
- * - Enforces word-boundary checks for short aliases so substrings like "du" never hijack "aductor".
- * - Penalizes cross-mode matches so hypertrophy searches prioritize hypertrophy exercises.
+ * - Filters Spanish/English stopwords ("de", "en", "con", "on") and prevents generic modifiers
+ *   ("maquina", "mancuernas", "barra", "curl", "lateral") from falsely matching unrelated movements.
+ * - Separates raw match quality (`rawScore`) from mode weighting (`score`) so classifiers never
+ *   mistake a weak same-mode overlap for a 100% canonical match.
  */
 export function smartSearchExercises(
   catalog: ExerciseCatalogItem[],
@@ -1796,6 +1956,7 @@ export function smartSearchExercises(
   const qWordsAll = qNorm ? qNorm.split(' ').filter(Boolean) : [];
   const qTokens = qWordsAll.filter((t) => t.length >= 2 && !SEARCH_STOPWORDS.has(t));
   const effectiveTokens = qTokens.length > 0 ? qTokens : qWordsAll.filter((t) => t.length >= 2);
+  const coreTokens = effectiveTokens.filter((t) => !GENERIC_MODIFIER_TOKENS.has(t));
   const qWordSet = new Set(qWordsAll);
 
   // Default browsing when query is empty: show active mode exercises cleanly
@@ -1809,7 +1970,7 @@ export function smartSearchExercises(
         return true;
       })
       .slice(0, 30)
-      .map((item) => ({ item, score: 100, isCrossMode: false }));
+      .map((item) => ({ item, score: 100, rawScore: 100, isCrossMode: false }));
   }
 
   const scored: SmartSearchMatch[] = [];
@@ -1822,8 +1983,8 @@ export function smartSearchExercises(
     const nameNorm = normalizeSearchText(item.name);
     const nameCompact = nameNorm.replace(/\s+/g, '');
     const muscleNorm = normalizeSearchText(item.muscleGroup);
-    const nameWords = nameNorm.split(' ').filter(Boolean);
-    const muscleWords = muscleNorm.split(' ').filter(Boolean);
+    const nameWords = nameNorm.split(' ').filter((w) => !SEARCH_STOPWORDS.has(w) && w.length >= 1);
+    const muscleWords = muscleNorm.split(' ').filter((w) => !SEARCH_STOPWORDS.has(w) && w.length >= 2);
     const combinedWords = [...nameWords, ...muscleWords];
 
     let bestScore = 0;
@@ -1832,46 +1993,101 @@ export function smartSearchExercises(
     // 1. Direct name matching
     if (nameNorm === qNorm || nameCompact === qCompact) {
       bestScore = 120;
-    } else if (nameNorm.startsWith(qNorm)) {
-      bestScore = 105;
+    } else if (nameNorm.startsWith(qNorm) && qWordsAll.length >= 2) {
+      bestScore = 104;
+    } else if (nameNorm.startsWith(qNorm) && qCompact.length >= 4) {
+      bestScore = 90;
     } else if (qCompact.length >= 4 && (nameNorm.includes(qNorm) || nameCompact.includes(qCompact))) {
       bestScore = 92;
     }
 
-    // 2. Token coverage on name + muscle using whole-word or prefix match (never arbitrary middle substrings)
+    // 2. Token coverage on name (+ muscle as weak tie-breaker) using whole-word / prefix match
     if (effectiveTokens.length > 0) {
-      const matchedCount = effectiveTokens.filter((tok) =>
-        combinedWords.some((w) => w === tok || w.startsWith(tok) || (tok.length >= 4 && w.includes(tok)))
+      const nameMatched = effectiveTokens.filter((tok) =>
+        nameWords.some((w) => w === tok || (tok.length >= 4 && w.length >= 4 && w.startsWith(tok)))
       ).length;
-      if (matchedCount === effectiveTokens.length) {
+      const combinedMatched = effectiveTokens.filter((tok) =>
+        combinedWords.some((w) => w === tok || (tok.length >= 4 && w.length >= 4 && w.startsWith(tok)))
+      ).length;
+
+      // Require that every non-generic core word appears in the exercise name to award high coverage
+      const coreMatchedInName =
+        coreTokens.length === 0
+          ? nameMatched
+          : coreTokens.filter((tok) =>
+              nameWords.some((w) => w === tok || (tok.length >= 4 && w.length >= 4 && w.startsWith(tok)))
+            ).length;
+
+      if (nameMatched === effectiveTokens.length && effectiveTokens.length >= 1) {
+        bestScore = Math.max(bestScore, effectiveTokens.length >= 2 ? 96 : 86);
+      } else if (combinedMatched === effectiveTokens.length && effectiveTokens.length >= 2 && coreMatchedInName === coreTokens.length) {
         bestScore = Math.max(bestScore, 88);
-      } else if (matchedCount > 0) {
-        bestScore = Math.max(bestScore, (matchedCount / effectiveTokens.length) * 62);
+      } else if (coreTokens.length > 0 && coreMatchedInName === coreTokens.length && nameMatched / effectiveTokens.length >= 0.65) {
+        bestScore = Math.max(bestScore, Math.round(68 + (nameMatched / effectiveTokens.length) * 18));
+      } else if (combinedMatched > 0 && coreMatchedInName > 0) {
+        // Partial match: capped below auto-canonical threshold so UI can show suggestion without hijacking
+        bestScore = Math.max(bestScore, Math.round((combinedMatched / effectiveTokens.length) * 60));
       }
     }
 
-    // 3. Alias / Synonym matching (word-boundary safe so short codes cannot match inside unrelated words)
+    // 3. Alias / Synonym matching (strict word-boundary & token coverage guard)
     if (item.aliases?.length) {
       for (const alias of item.aliases) {
         const aNorm = normalizeSearchText(alias);
         const aCompact = aNorm.replace(/\s+/g, '');
-        const aWords = aNorm.split(' ').filter((w) => !SEARCH_STOPWORDS.has(w) && w.length >= 2);
+        const aWords = aNorm.split(' ').filter((w) => !SEARCH_STOPWORDS.has(w) && w.length >= 1);
+        const aCoreWords = aWords.filter((w) => w.length >= 2 && !GENERIC_MODIFIER_TOKENS.has(w));
 
         let aliasScore = 0;
         if (aNorm === qNorm || aCompact === qCompact) {
           aliasScore = 115;
-        } else if (qCompact.length >= 4 && (aNorm.includes(qNorm) || aCompact.includes(qCompact))) {
-          aliasScore = 96;
-        } else if (aNorm.length >= 4 && hasWordMatch(qNorm, aNorm)) {
+        } else if (
+          qCompact.length >= 4 &&
+          qWordsAll.length <= aWords.length + 1 &&
+          (aNorm.includes(qNorm) || aCompact.includes(qCompact)) &&
+          Math.abs(aCompact.length - qCompact.length) <= Math.max(6, Math.round(qCompact.length * 0.6))
+        ) {
           aliasScore = 94;
-        } else if (effectiveTokens.length > 0 && aWords.length > 0 && effectiveTokens.every((t) => aWords.some((aw) => aw === t || aw.startsWith(t)))) {
-          aliasScore = 90;
-        } else if (aNorm.length >= 2 && aNorm.length <= 3 && qWordSet.has(aNorm)) {
+        } else if (
+          aNorm.length >= 4 &&
+          aWords.length >= 2 &&
+          hasWordMatch(qNorm, aNorm)
+        ) {
+          // Only give high score when the alias covers most of the user's query tokens (prevents "bench press" overriding "incline dumbbell bench press")
+          const aliasCoverage = aWords.length / Math.max(1, effectiveTokens.length);
+          if (aliasCoverage >= 0.72) {
+            aliasScore = 95;
+          } else if (aliasCoverage >= 0.45) {
+            aliasScore = 76;
+          }
+        } else if (
+          effectiveTokens.length > 0 &&
+          aWords.length > 0 &&
+          effectiveTokens.every((t) =>
+            aWords.some((aw) => aw === t || (t.length >= 4 && aw.length >= 4 && aw.startsWith(t)))
+          )
+        ) {
+          aliasScore = 92;
+        } else if (aNorm.length >= 2 && aNorm.length <= 3 && qWordSet.has(aNorm) && effectiveTokens.length <= 2) {
           aliasScore = 88;
-        } else if (qCompact.length >= 5 && aCompact.length >= 5) {
-          const sim = diceSimilarity(qCompact, aCompact);
-          if (sim >= 0.72) {
-            aliasScore = Math.round(sim * 95);
+        } else if (
+          qCompact.length >= 6 &&
+          aCompact.length >= 6 &&
+          Math.abs(qCompact.length - aCompact.length) <= 4 &&
+          Math.abs(effectiveTokens.length - aWords.length) <= 1
+        ) {
+          // Require shared core token similarity so "remosent" != "remosentado" and "abduccion" != "aduccion"
+          const sharedPrefixOk =
+            aCoreWords.length === 0 ||
+            coreTokens.length === 0 ||
+            coreTokens.every((ct) =>
+              aCoreWords.some((ac) => ct === ac || (ct.length >= 5 && ac.length >= 5 && diceSimilarity(ct, ac) >= 0.85 && ct.slice(0, 2) === ac.slice(0, 2)))
+            );
+          if (sharedPrefixOk) {
+            const sim = diceSimilarity(qCompact, aCompact);
+            if (sim >= 0.8) {
+              aliasScore = Math.round(sim * 95);
+            }
           }
         }
 
@@ -1884,44 +2100,50 @@ export function smartSearchExercises(
       }
     }
 
-    // 4. Fuzzy typo tolerance against exercise name
-    if (bestScore < 70 && qCompact.length >= 4) {
+    // 4. Fuzzy typo tolerance against FULL exercise name (requires high overall coverage — never 1 word out of 3!)
+    if (bestScore < 70 && qCompact.length >= 5) {
       const nameSim = diceSimilarity(qCompact, nameCompact);
-      if (nameSim >= 0.65) {
+      if (nameSim >= 0.72 && Math.abs(effectiveTokens.length - nameWords.length) <= 1) {
         bestScore = Math.max(bestScore, Math.round(nameSim * 88));
-      }
-      // Also check individual meaningful tokens against words in name for typo tolerance
-      for (const word of nameWords) {
-        if (word.length >= 4) {
-          for (const tok of effectiveTokens) {
-            if (tok.length >= 4) {
-              const wSim = diceSimilarity(tok, word);
-              if (wSim >= 0.78) {
-                bestScore = Math.max(bestScore, Math.round(wSim * 84));
-              }
-            }
+      } else if (effectiveTokens.length >= 2 && coreTokens.length > 0) {
+        let fuzzyMatched = 0;
+        let coreFuzzyMatched = 0;
+        for (const tok of effectiveTokens) {
+          if (tok.length < 4) continue;
+          const isMatch = nameWords.some(
+            (word) =>
+              word.length >= 4 &&
+              (word === tok || (tok.slice(0, 2) === word.slice(0, 2) && diceSimilarity(tok, word) >= 0.82))
+          );
+          if (isMatch) {
+            fuzzyMatched++;
+            if (!GENERIC_MODIFIER_TOKENS.has(tok)) coreFuzzyMatched++;
           }
+        }
+        const ratio = fuzzyMatched / effectiveTokens.length;
+        if (coreFuzzyMatched === coreTokens.length && ratio >= 0.75) {
+          bestScore = Math.max(bestScore, Math.round(ratio * 82));
         }
       }
     }
 
-    // Mode relevance weighting
+    // Mode relevance weighting (applied ONLY to ranking score, NEVER overwriting rawScore!)
     if (bestScore >= 52) {
       let finalScore = bestScore;
       if (isSameMode && isSameDiscipline) {
-        finalScore += 25;
+        finalScore += 18;
       } else if (isSameMode) {
-        finalScore += 12;
-      } else if (bestScore < 82) {
-        // Only surface cross-mode results when they are genuinely strong matches
+        finalScore += 8;
+      } else if (bestScore < 72) {
         continue;
       } else {
-        finalScore -= 15;
+        finalScore -= 6;
       }
 
       scored.push({
         item,
         score: finalScore,
+        rawScore: Math.min(100, bestScore),
         matchedAlias,
         isCrossMode: !isSameMode,
       });

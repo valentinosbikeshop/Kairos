@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import './gabi-theme.css';
 
 @tailwind base;
 @tailwind components;
@@ -6,9 +6,25 @@
 
 :root {
   color-scheme: dark;
-  --font-gothic: 'Cinzel', Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --k-bg: 11 10 14;
+  --k-surface: 20 19 26;
+  --k-elevated: 29 27 38;
+  --k-border: 42 39 54;
+  --k-brand: 244 240 232;
+  --k-brand-muted: 163 158 147;
+  --k-brand-subtle: 138 133 125;
+  --k-gothic: 222 184 104;
+  --k-gothic-muted: 168 137 72;
+  --k-crimson: 225 29 72;
+  --k-mode-hypertrophy: 96 165 250;
+  --k-mode-strength: 245 158 11;
+  --k-mode-calisthenics: 16 185 129;
+  --k-mode-hyrox: 249 115 22;
+  --k-mode-cardio: 56 189 248;
+  --k-status-advance: 16 185 129;
+  --k-status-regress: 244 63 94;
+  --k-card-highlight: 255 255 255;
+  --k-shadow-rgb: 0 0 0;
 }
 
 html {
@@ -16,10 +32,17 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html,
+  .smooth-scroll-container {
+    scroll-behavior: auto;
+  }
+}
+
 html,
 body {
-  background-color: #0B0A0E;
-  color: #F4F0E8;
+  background-color: rgb(var(--k-bg));
+  color: rgb(var(--k-brand));
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   overscroll-behavior-y: contain;
@@ -31,12 +54,12 @@ body {
   background-image:
     radial-gradient(
       ellipse 90% 260px at 50% -10%,
-      rgba(222, 184, 104, 0.14),
+      rgb(var(--k-gothic) / 0.14),
       transparent 75%
     ),
     radial-gradient(
       ellipse 70% 200px at 85% 5%,
-      rgba(96, 165, 250, 0.05),
+      rgb(var(--k-mode-hypertrophy) / 0.05),
       transparent 70%
     );
 }
@@ -47,7 +70,7 @@ body {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(222, 184, 104, 0.35) 50%,
+    rgb(var(--k-gothic) / 0.35) 50%,
     transparent 100%
   );
 }
@@ -55,8 +78,14 @@ body {
 /* Specular card depth for tactile elevation */
 .kairos-card-alive {
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
-    0 8px 24px -6px rgba(0, 0, 0, 0.55);
+    inset 0 1px 0 0 rgb(var(--k-card-highlight) / 0.06),
+    0 8px 24px -6px rgb(var(--k-shadow-rgb) / 0.55);
+}
+
+@layer utilities {
+  .kairos-chassis-shadow {
+    box-shadow: 0 0 80px rgb(var(--k-shadow-rgb) / 0.45);
+  }
 }
 
 /* Prevent horizontal digit jumping without harsh terminal aesthetics */
@@ -88,8 +117,17 @@ input[type="range"]::-webkit-slider-thumb {
   width: 18px;
   height: 18px;
   border-radius: 9999px;
-  background: #B5A082;
-  border: 2px solid #0E0D10;
+  background: rgb(var(--k-gothic));
+  border: 2px solid rgb(var(--k-bg));
+  cursor: pointer;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: rgb(var(--k-gothic));
+  border: 2px solid rgb(var(--k-bg));
   cursor: pointer;
 }
 

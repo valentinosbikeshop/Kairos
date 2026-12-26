@@ -94,6 +94,7 @@ export function HeartRateTelemetryProvider({ children }: { children: React.React
 
   const bluetoothDeviceRef = useRef<any>(null);
   const gattServerRef = useRef<any>(null);
+  const characteristicRef = useRef<any>(null);
 
   const detectedBrand = useMemo(() => {
     if (!deviceName) return null;
@@ -166,15 +167,44 @@ export function HeartRateTelemetryProvider({ children }: { children: React.React
   }, []);
 
   const handleHeartRateCharacteristicValueChanged = useCallback((event: any) => {
-    const value: DataView = event.target.value;
+    const value: DataView | undefined = event?.target?.value;
+    if (!value) return;
     const packet = parseBluetoothHeartRatePacket(value);
     if (packet.bpm > 0) {
       setBpm(packet.bpm);
     }
   }, []);
 
+  const cleanupBluetoothListeners = useCallback(() => {
+    try {
+      if (characteristicRef.current) {
+        characteristicRef.current.removeEventListener(
+          'characteristicvaluechanged',
+          handleHeartRateCharacteristicValueChanged
+        );
+        characteristicRef.current = null;
+      }
+      if (bluetoothDeviceRef.current) {
+        bluetoothDeviceRef.current.removeEventListener('gattserverdisconnected', onDisconnected);
+        bluetoothDeviceRef.current = null;
+      }
+      if (gattServerRef.current && gattServerRef.current.connected) {
+        gattServerRef.current.disconnect();
+      }
+      gattServerRef.current = null;
+    } catch {
+      // Ignore BLE teardown errors
+    }
+  }, [handleHeartRateCharacteristicValueChanged, onDisconnected]);
+
+  useEffect(() => {
+    return () => {
+      cleanupBluetoothListeners();
+    };
+  }, [cleanupBluetoothListeners]);
+
   const connectBluetoothHeartRate = useCallback(
-    async (target: 'standard' | 'huawei' | 'extended' | boolean = 'standard') => {
+    async (_target: 'standard' | 'huawei' | 'extended' | boolean = 'standard') => {
       setBleError(null);
       setShowNotFoundHelp(false);
 
@@ -188,31 +218,7 @@ export function HeartRateTelemetryProvider({ children }: { children: React.React
 
       try {
         setIsConnecting(true);
-
-        const isHuawei = target === 'huawei';
-        const isExtended = target === true || target === 'extended' || scanMode === 'extended';
-
-        const standardFilters = [
-          { services: ['heart_rate'] },
-          { namePrefix: 'Huawei' },
-          { namePrefix: 'HUAWEI' },
-          { namePrefix: 'huawei' },
-          { namePrefix: 'Band' },
-          { namePrefix: 'band' },
-          { namePrefix: 'HONOR' },
-          { namePrefix: 'Honor' },
-          { namePrefix: 'Watch' },
-          { namePrefix: 'watch' },
-          { namePrefix: 'FIT' },
-          { namePrefix: 'Fit' },
-          { namePrefix: 'Mi ' },
-          { namePrefix: 'Xiaomi' },
-          { namePrefix: 'Redmi' },
-          { namePrefix: 'Polar' },
-          { namePrefix: 'Garmin' },
-          { namePrefix: 'Heart' },
-          { namePrefix: 'Echo' },
-        ];
+        cleanupBluetoothListeners();
 
         const commonOptionalServices = [
           'heart_rate',
@@ -266,6 +272,7 @@ export function HeartRateTelemetryProvider({ children }: { children: React.React
         }
 
         if (!service) {
+          cleanupBluetoothListeners();
           throw new Error(
             'El dispositivo se vinculó, pero no está transmitiendo frecuencia cardíaca. En tu reloj o pulsera activa "Transmitir FC" o "Compartir frecuencia cardíaca" (o inicia una sesión de ejercicio).'
           );
@@ -283,6 +290,7 @@ export function HeartRateTelemetryProvider({ children }: { children: React.React
         }
 
         await characteristic.startNotifications();
+        characteristicRef.current = characteristic;
         characteristic.addEventListener(
           'characteristicvaluechanged',
           handleHeartRateCharacteristicValueChanged
@@ -294,8 +302,7 @@ export function HeartRateTelemetryProvider({ children }: { children: React.React
         setShowIosModal(false);
       } catch (err: any) {
         setIsConnecting(false);
-        if (err.name === 'NotFoundError') {
-          // El usuario canceló o el dispositivo no se visualizó en el diálogo del navegador
+        if (err?.name === 'NotFoundError') {
           setShowNotFoundHelp(true);
           return;
         }
@@ -304,19 +311,15 @@ export function HeartRateTelemetryProvider({ children }: { children: React.React
         );
       }
     },
-    [handleHeartRateCharacteristicValueChanged, onDisconnected, scanMode]
+    [cleanupBluetoothListeners, handleHeartRateCharacteristicValueChanged, onDisconnected]
   );
 
   const disconnectBluetooth = useCallback(() => {
-    try {
-      if (gattServerRef.current && gattServerRef.current.connected) {
-        gattServerRef.current.disconnect();
-      }
-    } catch {}
+    cleanupBluetoothListeners();
     setDeviceConnected(false);
     setDeviceName(null);
     setBpm(0);
-  }, []);
+  }, [cleanupBluetoothListeners]);
 
   const resetCalories = useCallback(() => {
     setAccumulatedCalories(0);
@@ -469,13 +472,13 @@ export function FloatingHeartRateHUD() {
           </button>
 
           <div className="flex items-center gap-1.5 shrink-0 pl-2 border-l border-stoneborder/70">
-            <Flame className="h-3.5 w-3.5 text-amber-400 fill-amber-500/20" />
+            <Flame className="h-3.5 w-3.5 text-mode-strength fill-mode-strength/20" />
             <div className="text-right">
               <div className="font-mono text-sm font-bold tabular-nums text-brand leading-none">
                 {accumulatedCalories.toFixed(0)}{' '}
                 <span className="text-[10px] font-normal text-brand-muted">kcal</span>
               </div>
-              <div className="font-mono text-[9px] tabular-nums text-amber-400/90 leading-tight">
+              <div className="font-mono text-[9px] tabular-nums text-mode-strength leading-tight">
                 {instantKcalPerMin.toFixed(1)}/min
               </div>
             </div>
@@ -513,6 +516,23 @@ export function HeartRateMonitorWidget({
 
   const [showGuideModal, setShowGuideModal] = useState<boolean>(false);
   const [activeGuideTab, setActiveGuideTab] = useState<BrandTab>('huawei');
+
+  useEffect(() => {
+    if (!showIosModal && !showGuideModal) return;
+    const orig = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowIosModal(false);
+        setShowGuideModal(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = orig;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [showIosModal, showGuideModal, setShowIosModal]);
 
   useEffect(() => {
     if (onBpmChange) {
@@ -571,9 +591,9 @@ export function HeartRateMonitorWidget({
             <button
               type="button"
               onClick={disconnectBluetooth}
-              className="flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20 active:scale-95 transition-all"
+              className="flex items-center gap-1.5 rounded-xl border border-status-advance/50 bg-status-advance/15 px-3 py-1.5 text-xs font-medium text-brand hover:bg-status-advance/25 active:scale-95 transition-all"
             >
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
+              <span className="h-2 w-2 rounded-full bg-status-advance animate-ping" />
               <span>{deviceName ?? 'Reloj Conectado'}</span>
             </button>
           ) : (
@@ -602,11 +622,17 @@ export function HeartRateMonitorWidget({
 
       {/* 1. Alerta interactiva para iOS Safari (iPhone) */}
       {showIosModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md animate-fade-up">
-          <div className="w-full max-w-md rounded-3xl border border-stoneborder bg-[#121115] p-5 space-y-4 shadow-2xl">
+        <div
+          onClick={() => setShowIosModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md animate-fade-up"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-3xl border border-stoneborder bg-surface p-5 space-y-4 shadow-2xl"
+          >
             <div className="flex items-center justify-between border-b border-stoneborder/70 pb-3">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-mode-strength/15 text-mode-strength border border-mode-strength/35">
                   <Bluetooth className="h-4 w-4" />
                 </div>
                 <div>
@@ -620,8 +646,9 @@ export function HeartRateMonitorWidget({
               </div>
               <button
                 type="button"
+                aria-label="Cerrar aviso de iOS"
                 onClick={() => setShowIosModal(false)}
-                className="rounded-lg p-1 text-brand-muted hover:text-brand"
+                className="rounded-lg p-1.5 text-brand-muted hover:text-brand"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -637,8 +664,8 @@ export function HeartRateMonitorWidget({
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-sky-500/30 bg-sky-500/10 p-3.5 space-y-2">
-                <p className="font-semibold text-sky-200 text-xs">
+              <div className="rounded-2xl border border-mode-cardio/40 bg-mode-cardio/12 p-3.5 space-y-2">
+                <p className="font-semibold text-brand text-xs">
                   Plataformas con vinculación Bluetooth directa:
                 </p>
                 <ul className="text-[11px] text-brand-muted space-y-1.5 list-disc list-inside">
@@ -667,14 +694,15 @@ export function HeartRateMonitorWidget({
 
       {/* 2. Dispositivo no encontrado o diálogo cancelado */}
       {showNotFoundHelp && (
-        <div className="rounded-2xl border border-sky-500/40 bg-sky-500/10 p-3.5 space-y-2.5 animate-fade-up">
+        <div className="rounded-2xl border border-mode-cardio/45 bg-mode-cardio/12 p-3.5 space-y-2.5 animate-fade-up">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sky-300 font-semibold text-xs">
-              <Sparkles className="h-4 w-4 shrink-0 text-sky-400" />
+            <div className="flex items-center gap-2 text-brand font-semibold text-xs">
+              <Sparkles className="h-4 w-4 shrink-0 text-mode-cardio" />
               <span>¿No ves tu reloj en la lista de dispositivos?</span>
             </div>
             <button
               type="button"
+              aria-label="Cerrar ayuda de conexión"
               onClick={() => setShowNotFoundHelp(false)}
               className="rounded-lg p-1 text-brand-muted hover:text-brand"
             >
@@ -708,9 +736,9 @@ export function HeartRateMonitorWidget({
                 setShowNotFoundHelp(false);
                 void connectBluetoothHeartRate(true);
               }}
-              className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-sky-500/25 border border-sky-500/50 py-2 px-3 text-[11px] font-semibold text-sky-200 hover:bg-sky-500/35 active:scale-95 transition-all shadow-sm"
+              className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-mode-cardio/20 border border-mode-cardio/50 py-2 px-3 text-[11px] font-semibold text-brand hover:bg-mode-cardio/30 active:scale-95 transition-all shadow-sm"
             >
-              <RefreshCw className="h-3.5 w-3.5 text-sky-400" />
+              <RefreshCw className="h-3.5 w-3.5 text-mode-cardio" />
               <span>Reintentar Búsqueda de Relojes</span>
             </button>
             <button
@@ -729,14 +757,15 @@ export function HeartRateMonitorWidget({
 
       {/* 3. BLE Error Banner Prominente (Arriba del pliegue) */}
       {bleError && (
-        <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3.5 space-y-2 text-xs animate-fade-up">
+        <div className="rounded-2xl border border-mode-strength/45 bg-mode-strength/12 p-3.5 space-y-2 text-xs animate-fade-up">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-amber-300 font-semibold">
-              <AlertTriangle className="h-4 w-4 shrink-0" />
+            <div className="flex items-center gap-1.5 text-brand font-semibold">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-mode-strength" />
               <span>Aviso de conexión Bluetooth</span>
             </div>
             <button
               type="button"
+              aria-label="Cerrar error Bluetooth"
               onClick={() => setBleError(null)}
               className="rounded-lg p-1 text-brand-muted hover:text-brand"
             >
@@ -814,7 +843,7 @@ export function HeartRateMonitorWidget({
             <span className="text-xs font-mono font-medium text-brand-muted">Kcal</span>
           </div>
 
-          <div className="pt-1 text-[10px] text-amber-400 font-mono tabular-nums">
+          <div className="pt-1 text-[10px] text-mode-strength font-mono tabular-nums">
             {deviceConnected && bpm > 0
               ? `${instantKcalPerMin.toFixed(1)} kcal/min`
               : '0.0 kcal/min'}
@@ -886,8 +915,14 @@ export function HeartRateMonitorWidget({
 
       {/* Interactive Step-by-Step Device Pairing Wizard Modal */}
       {showGuideModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md animate-fade-up">
-          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border border-stoneborder bg-surface p-5 space-y-4 shadow-2xl">
+        <div
+          onClick={() => setShowGuideModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md animate-fade-up"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-3xl border border-stoneborder bg-surface p-5 space-y-4 shadow-2xl pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+          >
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-stoneborder/70 pb-3">
               <div className="flex items-center gap-2">
@@ -898,8 +933,9 @@ export function HeartRateMonitorWidget({
               </div>
               <button
                 type="button"
+                aria-label="Cerrar guía de conexión"
                 onClick={() => setShowGuideModal(false)}
-                className="rounded-lg p-1 text-brand-muted hover:text-brand"
+                className="rounded-lg p-1.5 text-brand-muted hover:text-brand"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -973,9 +1009,9 @@ export function HeartRateMonitorWidget({
               {activeGuideTab === 'huawei' && (
                 <div className="space-y-3 animate-fade-up">
                   {/* Badge de Compatibilidad Total */}
-                  <div className="rounded-2xl border border-sky-500/40 bg-sky-500/10 p-3.5 space-y-1.5">
-                    <div className="flex items-center gap-2 text-sky-300 font-semibold text-xs">
-                      <Sparkles className="h-4 w-4 shrink-0 text-sky-400" />
+                  <div className="rounded-2xl border border-mode-cardio/45 bg-mode-cardio/12 p-3.5 space-y-1.5">
+                    <div className="flex items-center gap-2 text-brand font-semibold text-xs">
+                      <Sparkles className="h-4 w-4 shrink-0 text-mode-cardio" />
                       <span>100% Compatible con Huawei Band 11, Band 10, Band 9, Band 8 y Watch FIT</span>
                     </div>
                     <p className="text-[11px] text-brand-muted leading-relaxed">
@@ -986,7 +1022,7 @@ export function HeartRateMonitorWidget({
                   {/* Paso 1 */}
                   <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
                     <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-sky-500/20 text-sky-300 text-[11px] font-bold">1</span>
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-mode-cardio/20 text-brand text-[11px] font-bold">1</span>
                       En tu Huawei Band 11 (Pantalla del reloj)
                     </span>
                     <p className="text-[11px] text-brand-muted leading-relaxed">
@@ -1000,7 +1036,7 @@ export function HeartRateMonitorWidget({
                   {/* Paso 2 */}
                   <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2.5">
                     <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-sky-500/20 text-sky-300 text-[11px] font-bold">2</span>
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-mode-cardio/20 text-brand text-[11px] font-bold">2</span>
                       Toca &quot;Vincular Huawei Band 11&quot; en KAIROS
                     </span>
                     <p className="text-[11px] text-brand-muted leading-relaxed">
@@ -1012,16 +1048,16 @@ export function HeartRateMonitorWidget({
                         setShowGuideModal(false);
                         void connectBluetoothHeartRate('huawei');
                       }}
-                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-sky-500/20 border border-sky-500/50 py-2.5 px-3 text-xs font-semibold text-sky-200 hover:bg-sky-500/30 active:scale-95 transition-all shadow-sm"
+                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-mode-cardio/20 border border-mode-cardio/50 py-2.5 px-3 text-xs font-semibold text-brand hover:bg-mode-cardio/30 active:scale-95 transition-all shadow-sm"
                     >
-                      <Bluetooth className="h-4 w-4 text-sky-400" />
+                      <Bluetooth className="h-4 w-4 text-mode-cardio" />
                       <span>Vincular Huawei Band 11 Ahora</span>
                     </button>
                   </div>
 
                   {/* Solución a interferencia con app Salud de Huawei */}
-                  <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 space-y-1.5">
-                    <span className="font-semibold text-amber-300 text-xs flex items-center gap-1.5">
+                  <div className="rounded-2xl border border-mode-strength/35 bg-mode-strength/12 p-3 space-y-1.5">
+                    <span className="font-semibold text-brand text-xs flex items-center gap-1.5">
                       <span>⚡</span> Tip de 5 segundos si tu pulsera no aparece de inmediato
                     </span>
                     <p className="text-[11px] text-brand-muted leading-relaxed">
@@ -1130,7 +1166,7 @@ export function HeartRateMonitorWidget({
               {activeGuideTab === 'browser' && (
                 <div className="space-y-3 animate-fade-up">
                   <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
-                    <span className="font-semibold text-brand text-xs flex items-center gap-1.5 text-emerald-400">
+                    <span className="font-semibold text-xs flex items-center gap-1.5 text-status-advance">
                       ✓ Teléfonos Android (Samsung, Xiaomi, Huawei, Motorola)
                     </span>
                     <p className="text-[11px] text-brand-muted">
@@ -1139,7 +1175,7 @@ export function HeartRateMonitorWidget({
                   </div>
 
                   <div className="rounded-2xl border border-stoneborder bg-background p-3.5 space-y-2">
-                    <span className="font-semibold text-brand text-xs flex items-center gap-1.5 text-amber-400">
+                    <span className="font-semibold text-xs flex items-center gap-1.5 text-mode-strength">
                       ⚠ Teléfonos iPhone (iOS)
                     </span>
                     <p className="text-[11px] text-brand-muted">

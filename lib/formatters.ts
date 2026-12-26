@@ -99,43 +99,90 @@ export const LEVERAGE_FACTORS: Record<CalisthenicsProgression, number> = {
 };
 
 export function calculateE1RM(weightKg: number, reps: number): number {
-  if (weightKg <= 0 || reps <= 0) return 0;
+  if (!Number.isFinite(weightKg) || !Number.isFinite(reps) || weightKg <= 0 || reps <= 0) return 0;
   if (reps === 1) return Math.round(weightKg * 10) / 10;
   return Math.round(weightKg * (1 + reps / 30) * 10) / 10;
 }
 
 export function calculatePercentOf1RM(weightKg: number, reference1RmKg: number): number {
-  if (weightKg <= 0 || reference1RmKg <= 0) return 0;
+  if (
+    !Number.isFinite(weightKg) ||
+    !Number.isFinite(reference1RmKg) ||
+    weightKg <= 0 ||
+    reference1RmKg <= 0
+  ) {
+    return 0;
+  }
   return Math.min(120, Math.round((weightKg / reference1RmKg) * 1000) / 10);
 }
 
 export function calculateJumpRopeRpm(jumps: number, durationSeconds: number): number {
-  if (jumps <= 0 || durationSeconds <= 0) return 0;
+  if (
+    !Number.isFinite(jumps) ||
+    !Number.isFinite(durationSeconds) ||
+    jumps <= 0 ||
+    durationSeconds <= 0
+  ) {
+    return 0;
+  }
   return Math.round((jumps / durationSeconds) * 60);
 }
 
-export function estimateJumpRopeKcal(jumps: number, durationSeconds: number): number {
-  if (durationSeconds <= 0 || jumps <= 0) return 0;
+export function estimateJumpRopeKcal(
+  jumps: number,
+  durationSeconds: number,
+  weightKg = 75
+): number {
+  if (
+    !Number.isFinite(jumps) ||
+    !Number.isFinite(durationSeconds) ||
+    durationSeconds <= 0 ||
+    jumps <= 0
+  ) {
+    return 0;
+  }
+  const safeWeight = Number.isFinite(weightKg) && weightKg > 20 ? weightKg : 75;
   const rpm = calculateJumpRopeRpm(jumps, durationSeconds);
   const met = rpm >= 150 ? 12.3 : rpm >= 120 ? 11.0 : 9.2;
   const hours = durationSeconds / 3600;
-  return Math.round(met * 75 * hours);
+  return Math.round(met * safeWeight * hours);
 }
 
 export function calculateRunningPaceSecPerKm(distanceMeters: number, durationSeconds: number): number {
-  if (distanceMeters <= 0 || durationSeconds <= 0) return 0;
+  if (
+    !Number.isFinite(distanceMeters) ||
+    !Number.isFinite(durationSeconds) ||
+    distanceMeters <= 0 ||
+    durationSeconds <= 0
+  ) {
+    return 0;
+  }
   return (durationSeconds / distanceMeters) * 1000;
 }
 
 export function calculateSpeedKmh(distanceMeters: number, durationSeconds: number): number {
-  if (distanceMeters <= 0 || durationSeconds <= 0) return 0;
+  if (
+    !Number.isFinite(distanceMeters) ||
+    !Number.isFinite(durationSeconds) ||
+    distanceMeters <= 0 ||
+    durationSeconds <= 0
+  ) {
+    return 0;
+  }
   const km = distanceMeters / 1000;
   const hours = durationSeconds / 3600;
   return Math.round((km / hours) * 10) / 10;
 }
 
 export function calculateSwimPaceSecPer100m(totalMeters: number, durationSeconds: number): number {
-  if (totalMeters <= 0 || durationSeconds <= 0) return 0;
+  if (
+    !Number.isFinite(totalMeters) ||
+    !Number.isFinite(durationSeconds) ||
+    totalMeters <= 0 ||
+    durationSeconds <= 0
+  ) {
+    return 0;
+  }
   return (durationSeconds / totalMeters) * 100;
 }
 
@@ -144,9 +191,10 @@ export function calculateIsometricScore(
   progression: CalisthenicsProgression,
   addedWeightKg: number
 ): number {
-  if (seconds <= 0) return 0;
+  if (!Number.isFinite(seconds) || seconds <= 0) return 0;
   const factor = LEVERAGE_FACTORS[progression] ?? 1.0;
-  const loadMultiplier = Math.max(0.5, 1 + addedWeightKg / 40);
+  const safeAdded = Number.isFinite(addedWeightKg) ? addedWeightKg : 0;
+  const loadMultiplier = Math.max(0.5, 1 + safeAdded / 40);
   return Math.round(seconds * factor * loadMultiplier * 10) / 10;
 }
 
@@ -155,14 +203,14 @@ export function isEffectiveRir(rir: RirValue): boolean {
 }
 
 export function formatMmSs(totalSeconds: number): string {
-  const safe = Math.max(0, Math.round(totalSeconds));
+  const safe = Number.isFinite(totalSeconds) ? Math.max(0, Math.round(totalSeconds)) : 0;
   const mins = Math.floor(safe / 60);
   const secs = safe % 60;
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
 export function formatHhMmSs(totalSeconds: number): string {
-  const safe = Math.max(0, Math.floor(totalSeconds));
+  const safe = Number.isFinite(totalSeconds) ? Math.max(0, Math.floor(totalSeconds)) : 0;
   const hrs = Math.floor(safe / 3600);
   const mins = Math.floor((safe % 3600) / 60);
   const secs = safe % 60;
@@ -173,7 +221,7 @@ export function formatHhMmSs(totalSeconds: number): string {
 }
 
 export function formatTimerMs(ms: number, showTenths = true): string {
-  const safeMs = Math.max(0, ms);
+  const safeMs = Number.isFinite(ms) ? Math.max(0, ms) : 0;
   const totalSeconds = Math.floor(safeMs / 1000);
   const mins = Math.floor(totalSeconds / 60);
   const secs = totalSeconds % 60;
@@ -187,9 +235,9 @@ export function parseMmSsInput(raw: string): number {
   if (!trimmed) return 0;
   if (trimmed.includes(':')) {
     const parts = trimmed.split(':');
-    const mins = parseInt(parts[0] || '0', 10) || 0;
-    const secs = parseInt(parts[1] || '0', 10) || 0;
-    return Math.max(0, mins * 60 + secs);
+    const mins = Math.max(0, parseInt(parts[0] || '0', 10) || 0);
+    const secs = Math.max(0, parseInt(parts[1] || '0', 10) || 0);
+    return mins * 60 + secs;
   }
   const num = parseFloat(trimmed);
   return Number.isFinite(num) ? Math.max(0, Math.round(num)) : 0;
@@ -197,6 +245,7 @@ export function parseMmSsInput(raw: string): number {
 
 export function formatShortDateEs(isoString: string): string {
   const d = new Date(isoString);
+  if (Number.isNaN(d.getTime())) return '—';
   return d.toLocaleDateString('es-ES', {
     day: '2-digit',
     month: 'short',
@@ -205,6 +254,7 @@ export function formatShortDateEs(isoString: string): string {
 
 export function formatFullDateEs(isoString: string): string {
   const d = new Date(isoString);
+  if (Number.isNaN(d.getTime())) return '—';
   return d.toLocaleDateString('es-ES', {
     weekday: 'short',
     day: 'numeric',
@@ -282,5 +332,73 @@ export function getResolvedWorkoutDefaults(
 }
 
 export function uid(prefix = 'k'): string {
+  if (typeof globalThis !== 'undefined' && globalThis.crypto?.randomUUID) {
+    return `${prefix}_${globalThis.crypto.randomUUID().slice(0, 12)}`;
+  }
   return `${prefix}_${Math.random().toString(36).slice(2, 9)}_${Date.now().toString(36)}`;
+}
+
+export interface KairosQuote {
+  id: string;
+  text: string;
+  principle: string;
+}
+
+export const KAIROS_QUOTES: KairosQuote[] = [
+  {
+    id: 'q1',
+    text: 'El hierro no escucha excusas ni promesas; solo responde a la constancia en silencio.',
+    principle: 'Constancia',
+  },
+  {
+    id: 'q2',
+    text: 'La disciplina comienza justo en el instante en que desaparecen las ganas.',
+    principle: 'Templanza',
+  },
+  {
+    id: 'q3',
+    text: 'Forja tu cuerpo con la paciencia de quien talla piedra: sin prisa y sin pausa.',
+    principle: 'Paciencia',
+  },
+  {
+    id: 'q4',
+    text: 'Cada serie ejecutada con rigor hoy es una deuda menos con quien quieres llegar a ser.',
+    principle: 'Propósito',
+  },
+  {
+    id: 'q5',
+    text: 'No entrenes para impresionar la mirada ajena; entrena para sostener tu propia palabra.',
+    principle: 'Integridad',
+  },
+  {
+    id: 'q6',
+    text: 'El cansancio pasa en horas; el orgullo de haber cumplido permanece.',
+    principle: 'Firmeza',
+  },
+  {
+    id: 'q7',
+    text: 'Domina el descanso con la misma seriedad con la que dominas el esfuerzo.',
+    principle: 'Equilibrio',
+  },
+  {
+    id: 'q8',
+    text: 'Un día ordinario cumplido con excelencia vale más que diez planes perfectos sin empezar.',
+    principle: 'Ejecución',
+  },
+  {
+    id: 'q9',
+    text: 'La verdadera fuerza nace en la calma antes de levantar la carga.',
+    principle: 'Serenidad',
+  },
+  {
+    id: 'q10',
+    text: 'Tu único rival real es la versión de ayer que intentó conformarse.',
+    principle: 'Superación',
+  },
+];
+
+export function getDailyMotivationalQuote(date = new Date()): KairosQuote {
+  const daySeed =
+    date.getFullYear() * 372 + (date.getMonth() + 1) * 31 + date.getDate();
+  return KAIROS_QUOTES[Math.abs(daySeed) % KAIROS_QUOTES.length];
 }

@@ -13,7 +13,18 @@ export interface GabiUserCandidate {
   } | null;
 }
 
-const GABI_EXACT_TOKENS = new Set(['gabi', 'gaby', 'gabriela', 'gabriella']);
+const GABI_TOKEN_PATTERNS = [
+  /^gabi+\d*$/,
+  /^gaby+\d*$/,
+  /^gabriell?a\d*$/,
+  // Match glued usernames/handles like "Gabiicelestevillamil", "gabiceleste", "gabrielavillamil"
+  // while still rejecting unrelated words like "gabinetes" or "gabilan".
+  /^gabi{2,}[a-z0-9]*$/,
+  /^gaby{2,}[a-z0-9]*$/,
+  /^gabriell?a[a-z0-9]*$/,
+  /^gabi+(?:celeste|villamil)[a-z0-9]*$/,
+  /^gaby+(?:celeste|villamil)[a-z0-9]*$/,
+];
 
 function normalizeText(raw: string): string {
   return raw
@@ -31,13 +42,12 @@ function matchesGabiToken(raw?: string | null): boolean {
   // If email-like, inspect only the local-part before '@'
   const base = normalized.includes('@') ? normalized.split('@')[0] : normalized;
 
-  // Split on whitespace and common separators (dots, underscores, dashes, digits boundaries)
+  // Split on whitespace and common separators (dots, underscores, dashes)
   const tokens = base.split(/[^a-z0-9]+/).filter(Boolean);
   for (const token of tokens) {
-    if (GABI_EXACT_TOKENS.has(token)) return true;
-    // Allow trailing digits (e.g. gabi24, gabriela99) while rejecting "gabinetes" / "gabilan"
-    const alphaOnly = token.replace(/\d+$/, '');
-    if (alphaOnly.length >= 4 && GABI_EXACT_TOKENS.has(alphaOnly)) return true;
+    if (GABI_TOKEN_PATTERNS.some((pattern) => pattern.test(token))) {
+      return true;
+    }
   }
 
   return false;
